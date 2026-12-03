@@ -7,3 +7,4 @@
 - Her oyunda sol altta 🏠 düğmesi ana sayfaya döner; Pet World profilleri Lale & Ela; Lulu Land ebeveyn PIN'i 1234
 - Sade arayüz: Pet World / Bloom / Lulu Land'e "lx-simple" blok eklendi (yazısız ikonlar, ek düğmeler ⋯ menüsünde); Bloom'da iki parmakla yakınlaştırma; Bloom ve Lulu varsayılan Türkçe, Lulu profilleri Ela/Lale/Baba
 - Tam ekran + yön: js/tam-ekran.js (ilk dokunuşta tam ekran; <html data-yon="yatay"> sayfalar yatay kilit, kilit yoksa "Telefonu yan çevir" ekranı). Yatay: Kart Yarışı (#kart), 3D Dünya, Pet World, Bloom, Lulu Land. Manifest display: fullscreen
+- Kapak görselleri: img/kapak/*.webp (Gemini ile üretildi, 13 adet)
