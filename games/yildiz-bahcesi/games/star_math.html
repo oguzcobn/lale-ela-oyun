@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="../sdk.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Yıldız Matematiği</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #FFF3F8 0%, #EFE8FF 55%, #FFF8E6 100%);
+    color: #2B1E38; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .card {
+    width: 100%; max-width: 440px; background: rgba(255,255,255,0.95);
+    border-radius: 28px; padding: 22px; box-shadow: 0 14px 36px rgba(123,92,230,0.16);
+    text-align: center; border: 2px solid #FFD9E5;
+  }
+  .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .pill {
+    background: #FFF0CE; color: #5A3800; padding: 6px 14px; border-radius: 99px;
+    font-weight: 800; font-size: 14px;
+  }
+  .pill.lvl { background: #E9E2FF; color: #3D2199; }
+  h1 { margin: 6px 0 4px; font-size: 24px; color: #E84A7F; }
+  .sub { color: #6B5B7B; font-size: 14px; margin-bottom: 18px; }
+  .question-box {
+    background: linear-gradient(135deg, #E84A7F, #7B5CE6);
+    color: white; border-radius: 24px; padding: 26px 16px;
+    font-size: 42px; font-weight: 900; letter-spacing: 2px;
+    box-shadow: 0 10px 24px rgba(232,74,127,0.28); margin-bottom: 18px;
+  }
+  .stars-row { font-size: 22px; margin-bottom: 14px; min-height: 30px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button.opt {
+    border: none; border-radius: 20px; padding: 18px 12px;
+    font-size: 26px; font-weight: 800; color: #2B1E38;
+    background: #FFF4EE; box-shadow: 0 5px 0 #F2C8D8;
+    cursor: pointer; transition: transform 0.1s;
+  }
+  button.opt:active { transform: translateY(3px); }
+  button.opt.correct { background: #25A87E; color: white; box-shadow: 0 5px 0 #167556; }
+  button.opt.wrong { background: #FF6B8A; color: white; box-shadow: 0 5px 0 #C43A59; }
+  .msg { min-height: 28px; margin-top: 14px; font-weight: 800; font-size: 16px; color: #7B5CE6; }
+  .progress { height: 10px; background: #F0E6F6; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #F5A623, #E84A7F); transition: width 0.3s; }
+  .btn-next {
+    margin-top: 14px; width: 100%; border: none; border-radius: 18px; padding: 14px;
+    background: #25A87E; color: white; font-size: 16px; font-weight: 800; display: none;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top-row">
+    <span class="pill lvl" id="lvlBadge">Seviye 1</span>
+    <span class="pill" id="scoreBadge">⭐ 0 Puan</span>
+  </div>
+  <h1>Yıldız Matematiği</h1>
+  <div class="sub" id="greeting">Doğru cevabı bul, yıldızları topla!</div>
+  <div class="stars-row" id="streakStars">✨ ✨ ✨ ✨ ✨</div>
+  <div class="question-box" id="question">3 + 4 = ?</div>
+  <div class="grid" id="options"></div>
+  <div class="msg" id="feedback"></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <button class="btn-next" id="nextRoundBtn" onclick="startRound()">Yeni Tur Başlat 🚀</button>
+</div>
+<script>
+  let state = { level: 1, score: 0, totalSolved: 0 };
+  let roundSolved = 0;
+  let roundStars = 0;
+  let correctAns = 0;
+  const ROUND_SIZE = 5;
+
+  function initGame() {
+    if (window.PlatformSDK) {
+      const child = window.PlatformSDK.getChildProfile();
+      if (child && child.name) {
+        document.getElementById('greeting').textContent = 'Harikasın ' + child.name + '! Yıldızları topla!';
+      }
+      const saved = window.PlatformSDK.loadState();
+      if (saved && saved.level) {
+        state.level = Number(saved.level) || 1;
+        state.score = Number(saved.score) || 0;
+        state.totalSolved = Number(saved.totalSolved) || 0;
+      }
+    }
+    updateHeader();
+    nextQuestion();
+  }
+
+  function updateHeader() {
+    document.getElementById('lvlBadge').textContent = 'Seviye ' + state.level;
+    document.getElementById('scoreBadge').textContent = '⭐ ' + state.score + ' Puan';
+    document.getElementById('bar').style.width = ((roundSolved / ROUND_SIZE) * 100) + '%';
+    let s = '';
+    for (let i = 0; i < ROUND_SIZE; i++) s += (i < roundStars ? '🌟 ' : '☆ ');
+    document.getElementById('streakStars').textContent = s.trim();
+  }
+
+  function nextQuestion() {
+    const maxNum = 6 + state.level * 4;
+    const isSub = state.level >= 2 && Math.random() > 0.55;
+    let a = Math.floor(Math.random() * maxNum) + 2;
+    let b = Math.floor(Math.random() * maxNum) + 1;
+    if (isSub && b > a) [a, b] = [b, a];
+    correctAns = isSub ? (a - b) : (a + b);
+    document.getElementById('question').textContent = a + (isSub ? ' − ' : ' + ') + b + ' = ?';
+
+    const opts = new Set([correctAns]);
+    while (opts.size < 4) {
+      const delta = Math.floor(Math.random() * 9) - 4;
+      const cand = Math.max(0, correctAns + (delta === 0 ? 3 : delta));
+      opts.add(cand);
+    }
+    const list = Array.from(opts).sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('options');
+    grid.innerHTML = '';
+    document.getElementById('feedback').textContent = '';
+
+    list.forEach(val => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = val;
+      btn.onclick = () => checkAnswer(val, btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(val, btn) {
+    const btns = document.querySelectorAll('button.opt');
+    btns.forEach(b => b.disabled = true);
+    if (val === correctAns) {
+      btn.classList.add('correct');
+      roundSolved++;
+      roundStars++;
+      state.score += 20 * state.level;
+      state.totalSolved++;
+      document.getElementById('feedback').textContent = 'Harika! Süpersin 🌟';
+      if (window.PlatformSDK) {
+        window.PlatformSDK.reportScore(state.score, state.level, 1, 15);
+        window.PlatformSDK.saveState(state);
+      }
+      updateHeader();
+      if (roundSolved >= ROUND_SIZE) {
+        finishRound();
+      } else {
+        setTimeout(nextQuestion, 750);
+      }
+    } else {
+      btn.classList.add('wrong');
+      document.getElementById('feedback').textContent = 'Tekrar dene, yapabilirsin! 💪';
+      setTimeout(() => {
+        btn.classList.remove('wrong');
+        btns.forEach(b => b.disabled = false);
+      }, 650);
+    }
+  }
+
+  function finishRound() {
+    state.level++;
+    if (window.PlatformSDK) {
+      window.PlatformSDK.saveState(state);
+      window.PlatformSDK.completeRound(state.score, 3, 45, 'Seviye ' + (state.level - 1) + ' matematik turu tamamlandı!');
+    }
+    document.getElementById('feedback').textContent = '🎉 Tebrikler! Seviye ' + state.level + ' açıldı!';
+    document.getElementById('nextRoundBtn').style.display = 'block';
+  }
+
+  function startRound() {
+    roundSolved = 0;
+    roundStars = 0;
+    document.getElementById('nextRoundBtn').style.display = 'none';
+    updateHeader();
+    nextQuestion();
+  }
+
+  window.addEventListener('DOMContentLoaded', initGame);
+</script>
+</body>
+</html>

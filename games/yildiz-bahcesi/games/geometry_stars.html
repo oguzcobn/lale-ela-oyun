@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="../sdk.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Geometri Yıldız Avı</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #FFF3F8 0%, #E9E2FF 100%);
+    color: #2B1E38; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .card {
+    width: 100%; max-width: 450px; background: white; border-radius: 28px;
+    padding: 16px; box-shadow: 0 14px 34px rgba(232,74,127,0.18); text-align: center;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .pill { background: #FFD9E5; color: #5C102B; padding: 5px 12px; border-radius: 99px; font-weight: 800; font-size: 13px; }
+  .pill.time { background: #E9E2FF; color: #3D2199; }
+  .target-bar {
+    background: linear-gradient(135deg, #E84A7F, #7B5CE6); color: white;
+    border-radius: 18px; padding: 11px 14px; font-size: 17px; font-weight: 900; margin-bottom: 10px;
+  }
+  canvas {
+    width: 100%; height: 340px; border-radius: 22px; display: block;
+    background: linear-gradient(180deg, #2B1E38 0%, #482E6B 100%);
+    touch-action: none; margin-bottom: 10px;
+  }
+  .btn {
+    width: 100%; border: none; border-radius: 16px; padding: 13px;
+    background: #25A87E; color: white; font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .msg { font-weight: 800; color: #7B5CE6; min-height: 22px; margin-bottom: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <span class="pill" id="scorePill">⭐ 0 Puan</span>
+    <span class="pill time" id="timePill">⏱️ 30 sn</span>
+  </div>
+  <div class="target-bar" id="targetBar">🎯 Hedef: Sadece ÜÇGEN şekilleri yakala!</div>
+  <canvas id="arena" width="400" height="340"></canvas>
+  <div class="msg" id="msg">Hazırsan Başlat’a dokun ve doğru şekillere tıkla!</div>
+  <button class="btn" id="startBtn" onclick="startGame()">🚀 Avı Başlat</button>
+</div>
+<script>
+  const SHAPES = [
+    { key: 'TRI', label: 'ÜÇGEN', color: '#FF7AA8' },
+    { key: 'SQR', label: 'KARE', color: '#3E8EDE' },
+    { key: 'CIR', label: 'DAİRE', color: '#25A87E' },
+    { key: 'STR', label: 'YILDIZ', color: '#F5A623' }
+  ];
+
+  const canvas = document.getElementById('arena');
+  const ctx = canvas.getContext('2d');
+  let items = [], sparks = [], running = false, score = 0, bestScore = 0, timeLeft = 30, combo = 0, level = 1;
+  let targetShape = SHAPES[0], timerInt = null;
+
+  function init() {
+    if (window.PlatformSDK) {
+      const s = window.PlatformSDK.loadState();
+      if (s && s.bestScore) bestScore = Number(s.bestScore) || 0;
+      if (s && s.level) level = Number(s.level) || 1;
+    }
+    drawIdle();
+  }
+
+  function pickNewTarget() {
+    targetShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    document.getElementById('targetBar').textContent = '🎯 Hedef (Seviye ' + level + '): ' + targetShape.label + ' yakala!';
+  }
+
+  function spawnItem() {
+    const isTarget = Math.random() < 0.45;
+    const shape = isTarget ? targetShape : SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    const r = Math.max(24, 34 - level * 1.5);
+    items.push({
+      x: r + Math.random() * (canvas.width - r * 2),
+      y: canvas.height + r,
+      vy: -(1.25 + Math.random() * 1.1 + level * 0.15),
+      vx: (Math.random() - 0.5) * 0.9,
+      r: r,
+      shape: shape
+    });
+  }
+
+  function startGame() {
+    items = []; sparks = []; score = 0; combo = 0; timeLeft = 30; running = true;
+    pickNewTarget();
+    document.getElementById('scorePill').textContent = '⭐ 0 Puan';
+    document.getElementById('timePill').textContent = '⏱️ 30 sn';
+    document.getElementById('msg').textContent = 'Hızlı ol, hedef şekilleri yakala!';
+    document.getElementById('startBtn').style.display = 'none';
+    for (let i = 0; i < 4; i++) spawnItem();
+
+    clearInterval(timerInt);
+    timerInt = setInterval(() => {
+      if (!running) return;
+      timeLeft--;
+      document.getElementById('timePill').textContent = '⏱️ ' + timeLeft + ' sn';
+      if (timeLeft === 15) pickNewTarget();
+      if (timeLeft <= 0) finishGame();
+    }, 1000);
+    requestAnimationFrame(loop);
+  }
+
+  function drawShape(it) {
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.fillStyle = it.shape.color;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    const r = it.r;
+    if (it.shape.key === 'CIR') {
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+    } else if (it.shape.key === 'SQR') {
+      ctx.roundRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7, 10);
+    } else if (it.shape.key === 'TRI') {
+      ctx.moveTo(0, -r); ctx.lineTo(r * 0.95, r * 0.82); ctx.lineTo(-r * 0.95, r * 0.82); ctx.closePath();
+    } else {
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.48;
+        const ang = (Math.PI / 5) * i - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath();
+    }
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop() {
+    if (!running) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Twinkling background stars
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 14; i++) {
+      ctx.fillRect((i * 53) % 390, (i * 71) % 330, 3, 3);
+    }
+
+    if (items.length < 6 && Math.random() < 0.08) spawnItem();
+
+    items.forEach(it => {
+      it.x += it.vx; it.y += it.vy;
+      if (it.x < it.r || it.x > canvas.width - it.r) it.vx *= -1;
+      drawShape(it);
+    });
+    items = items.filter(it => it.y > -45);
+
+    sparks.forEach(sp => {
+      sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.05;
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    sparks = sparks.filter(sp => sp.life > 0);
+
+    requestAnimationFrame(loop);
+  }
+
+  function drawIdle() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨ Renkli şekilleri yakalamaya hazır mısın? ✨', 200, 170);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!running) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      const d = Math.hypot(x - it.x, y - it.y);
+      if (d <= it.r + 10) {
+        if (it.shape.key === targetShape.key) {
+          combo++;
+          score += 20 + combo * 5;
+          for (let k = 0; k < 8; k++) {
+            sparks.push({ x: it.x, y: it.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, life: 1, color: '#FFD66B' });
+          }
+          document.getElementById('scorePill').textContent = '⭐ ' + score + ' Puan';
+          document.getElementById('msg').textContent = '🌟 Süper! Seri x' + combo;
+          if (window.PlatformSDK && combo % 3 === 0) {
+            window.PlatformSDK.reportScore(score, level, 1, 15);
+          }
+        } else {
+          combo = 0;
+          document.getElementById('msg').textContent = 'Dikkat! Hedef şekil: ' + targetShape.label;
+        }
+        items.splice(i, 1);
+        break;
+      }
+    }
+  });
+
+  function finishGame() {
+    running = false;
+    clearInterval(timerInt);
+    if (score >= 100) level++;
+    bestScore = Math.max(bestScore, score);
+    document.getElementById('msg').textContent = '🎉 Süre bitti! Toplam ' + score + ' puan kazandın!';
+    document.getElementById('startBtn').style.display = 'block';
+    document.getElementById('startBtn').textContent = 'Yeni Tur Oyna 🌟';
+    if (window.PlatformSDK) {
+      window.PlatformSDK.saveState({ bestScore: bestScore, level: level });
+      window.PlatformSDK.completeRound(score, score >= 120 ? 3 : 2, 50, 'Geometri Yıldız Avında ' + score + ' puan toplandı!');
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

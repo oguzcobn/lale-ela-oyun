@@ -1,0 +1,3719 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PET WORLD. — Little Paws, Big Happiness</title>
+  <script src="../vendor/three-r128.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink: #E8BCCB;
+      --pink-deep: #D98FA8;
+      --mint: #C1DFC9;
+      --mint-deep: #78B98D;
+      --blue: #C2DDF0;
+      --blue-deep: #6FA8D6;
+      --lavender: #D5C9EE;
+      --lavender-deep: #9B85CC;
+      --peach: #F4CBB5;
+      --peach-deep: #E59872;
+      --yellow: #F6E4A6;
+      --cream: #F5EDE1;
+      --sage: #AEC5A7;
+      --white: #FAF8F4;
+      --ink: #3E3645;
+      --ink-soft: #6D6277;
+      --glass: rgba(250, 248, 244, 0.88);
+      --glass-strong: rgba(250, 248, 244, 0.96);
+      --shadow: 0 10px 30px rgba(62, 54, 69, 0.14);
+      --shadow-sm: 0 4px 14px rgba(62, 54, 69, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #9AD0F5;
+      font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-container.dragging { cursor: grabbing; }
+    #canvas-container.mode-pet { cursor: pointer; }
+    #canvas-container.mode-brush { cursor: crosshair; }
+    #canvas-container.mode-bath { cursor: cell; }
+
+    h1, h2, h3, .brand-font { font-family: 'Fredoka', 'Nunito', sans-serif; }
+
+    /* Profile / Welcome Overlay */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(145deg, rgba(154, 208, 245, 0.62), rgba(232, 188, 203, 0.62), rgba(246, 228, 166, 0.62));
+      backdrop-filter: blur(10px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .overlay-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      width: min(560px, 100%);
+      background: var(--glass-strong);
+      border: 3px solid #FFFFFF;
+      border-radius: 32px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(62, 54, 69, 0.18);
+      text-align: center;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #F6E4A6, #F4CBB5);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .welcome-title {
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .welcome-sub {
+      font-size: 15px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+      margin-bottom: 22px;
+      font-weight: 600;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .profile-card {
+      background: #FFFFFF;
+      border: 3px solid var(--cream);
+      border-radius: 24px;
+      padding: 18px 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink-deep);
+      box-shadow: var(--shadow);
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.06);
+    }
+
+    .profile-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .profile-meta {
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .welcome-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+
+    #hud.zen-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .pet-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 26px;
+      padding: 8px 16px 8px 10px;
+      box-shadow: var(--shadow);
+      max-width: min(330px, 65vw);
+    }
+
+    .pet-avatar-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      background: linear-gradient(135deg, var(--peach), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .pet-avatar-btn:hover { transform: scale(1.07); }
+
+    .pet-info { min-width: 0; }
+
+    .pet-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pet-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mood-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .bond-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .bond-hearts {
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #E06D94;
+    }
+
+    .bond-bar {
+      width: 82px;
+      height: 7px;
+      background: rgba(62, 54, 69, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bond-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #E882A8, #F4A27E);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-pill {
+      height: 44px;
+      padding: 0 13px;
+      border-radius: 22px;
+      border: 2.5px solid #FFFFFF;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .icon-pill:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+    }
+
+    .icon-btn-sq {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .zone-switcher {
+      position: absolute;
+      top: 76px;
+      left: 14px;
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .zone-chip {
+      border: 2px solid #FFFFFF;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .zone-chip.active { background: var(--mint); }
+    .zone-chip:hover { transform: translateY(-1px); }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 28px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hud-bottom::-webkit-scrollbar { display: none; }
+
+    .dock-btn {
+      flex-shrink: 0;
+      min-width: 60px;
+      height: 56px;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .dock-btn .em { font-size: 22px; line-height: 1; }
+    .dock-btn .lbl { font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .dock-btn:hover { transform: translateY(-3px); background: #FFFFFF; }
+    .dock-btn.active {
+      background: linear-gradient(135deg, #FCE3EC, #F8D5E2);
+      border-color: var(--pink-deep);
+      box-shadow: 0 6px 14px rgba(217, 143, 168, 0.30);
+    }
+
+    .dock-divider {
+      width: 2px;
+      height: 34px;
+      background: rgba(62, 54, 69, 0.12);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .hint-pill {
+      position: absolute;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(62, 54, 69, 0.80);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hint-pill.visible { opacity: 1; }
+
+    #zen-exit-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 35;
+      display: none;
+      border: 2.5px solid #FFFFFF;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    #zen-exit-btn.visible { display: inline-flex; align-items: center; gap: 8px; }
+
+    #photo-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(14px);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 28px;
+      padding: 10px 18px;
+      box-shadow: var(--shadow);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #photo-bar.visible { display: flex; }
+
+    .photo-frame-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+      border: 18px solid rgba(250, 248, 244, 0.92);
+      box-shadow: inset 0 0 0 4px var(--pink);
+    }
+
+    .photo-frame-overlay.visible { display: block; }
+
+    /* Modal Panels */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(62, 54, 69, 0.34);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 3px solid #FFFFFF;
+      border-radius: 30px;
+      padding: 22px 22px 24px;
+      box-shadow: 0 24px 60px rgba(62, 54, 69, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover { background: var(--pink); }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-soft);
+      margin: 14px 0 8px;
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--cream);
+      border-radius: 18px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-card:hover { border-color: var(--blue-deep); transform: translateY(-2px); }
+    .choice-card.selected {
+      border-color: var(--pink-deep);
+      background: #FFF6F9;
+      box-shadow: 0 6px 14px rgba(217, 143, 168, 0.22);
+    }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.selected { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 2.5px solid var(--cream);
+      background: #FFFFFF;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--pink-deep); }
+
+    .primary-btn {
+      border: none;
+      background: linear-gradient(135deg, #E882A8, #F4A27E);
+      color: #FFFFFF;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(232, 130, 168, 0.35);
+      transition: transform 0.18s ease;
+    }
+
+    .primary-btn:hover { transform: translateY(-2px); }
+
+    .soft-btn {
+      border: 2px solid var(--cream);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .soft-btn:hover { background: var(--cream); }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      border: 2px solid var(--cream);
+    }
+
+    .setting-row label { font-weight: 800; font-size: 14px; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--cream);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    input[type="range"] { accent-color: var(--pink-deep); cursor: pointer; }
+
+    #toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 70;
+      background: var(--glass-strong);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 18;
+      overflow: hidden;
+    }
+
+    .float-fx {
+      position: absolute;
+      font-size: 22px;
+      animation: floatUp 1.1s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+      20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -68px) scale(0.95); opacity: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .profile-grid { grid-template-columns: 1fr; }
+      .icon-pill .txt { display: none; }
+      .icon-pill { padding: 0 11px; }
+      .pet-pill { padding: 6px 12px 6px 8px; }
+      .dock-btn { min-width: 54px; height: 52px; padding: 4px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="fx-layer"></div>
+  <div id="photo-frame" class="photo-frame-overlay"></div>
+  <div id="toast"></div>
+
+  <!-- Profile Selector / Welcome Overlay -->
+  <div id="welcome-overlay" class="overlay-screen">
+    <div class="welcome-card">
+      <div class="logo-badge">🐾 <span data-i18n="tagline">Küçük Patiler, Büyük Mutluluk</span></div>
+      <h1 class="welcome-title">PET WORLD.</h1>
+      <p class="welcome-sub" data-i18n="chooseProfile">Sıcacık evine ve sevimli dostlarına ulaşmak için profilini seç</p>
+      <div class="profile-grid" id="profile-cards"></div>
+      <div class="welcome-footer">
+        <button class="soft-btn" id="welcome-lang-btn">🌐 Türkçe / English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Gameplay HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pet-pill">
+        <button class="pet-avatar-btn" id="open-pets-btn" title="My Pets">🐱</button>
+        <div class="pet-info">
+          <div class="pet-name-row">
+            <span class="pet-name" id="hud-pet-name">Mochi</span>
+            <span class="mood-badge" id="hud-pet-mood">😴 Uykulu</span>
+          </div>
+          <div class="bond-row">
+            <span class="bond-hearts" id="hud-bond-hearts">♥ Lv.1</span>
+            <div class="bond-bar"><div class="bond-fill" id="hud-bond-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-pill" id="btn-adopt"><span>🏡</span><span class="txt" data-i18n="adopt">Sahiplen</span></button>
+        <button class="icon-pill" id="btn-fashion"><span>🎀</span><span class="txt" data-i18n="fashion">Moda</span></button>
+        <button class="icon-pill" id="btn-home"><span>🛋️</span><span class="txt" data-i18n="home">Evim</span></button>
+        <button class="icon-pill icon-btn-sq" id="btn-zen" title="Zen Mode">🌿</button>
+        <button class="icon-pill icon-btn-sq" id="btn-photo" title="Photo Mode">📷</button>
+        <button class="icon-pill icon-btn-sq" id="btn-audio" title="Audio">🔊</button>
+        <button class="icon-pill icon-btn-sq" id="btn-settings" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="zone-switcher">
+      <button class="zone-chip active" id="zone-room-btn">🏠 <span data-i18n="livingRoom">Oturma Odası</span></button>
+      <button class="zone-chip" id="zone-garden-btn">🌸 <span data-i18n="garden">Bahçe</span></button>
+      <button class="zone-chip" id="call-pet-btn">👋 <span data-i18n="callPet">Çağır</span></button>
+    </div>
+
+    <div class="hint-pill" id="hint-pill"></div>
+
+    <div class="hud-bottom" id="action-dock">
+      <button class="dock-btn active" data-mode="pet">
+        <span class="em">✋</span>
+        <span class="lbl" data-i18n="modePet">Sev</span>
+      </button>
+      <button class="dock-btn" data-mode="brush">
+        <span class="em">🪮</span>
+        <span class="lbl" data-i18n="modeBrush">Fırçala</span>
+      </button>
+      <button class="dock-btn" data-mode="bath">
+        <span class="em">🫧</span>
+        <span class="lbl" data-i18n="modeBath">Köpük</span>
+      </button>
+      <div class="dock-divider"></div>
+      <button class="dock-btn" data-mode="ball">
+        <span class="em">🎾</span>
+        <span class="lbl" data-i18n="modeBall">Top At</span>
+      </button>
+      <button class="dock-btn" data-mode="feather">
+        <span class="em">🪶</span>
+        <span class="lbl" data-i18n="modeFeather">Tüy</span>
+      </button>
+      <button class="dock-btn" data-mode="treat">
+        <span class="em">🍪</span>
+        <span class="lbl" data-i18n="modeTreat">Ödül</span>
+      </button>
+      <button class="dock-btn" data-mode="walk">
+        <span class="em">🐾</span>
+        <span class="lbl" data-i18n="modeWalk">Yürü</span>
+      </button>
+      <div class="dock-divider"></div>
+      <button class="dock-btn" id="btn-trick">
+        <span class="em">✨</span>
+        <span class="lbl" data-i18n="trick">Numara</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Zen Exit -->
+  <button id="zen-exit-btn">🌿 <span data-i18n="exitZen">Zen Modundan Çık</span></button>
+
+  <!-- Photo Mode Bar -->
+  <div id="photo-bar">
+    <label style="font-size:12px;font-weight:800;">FOV <input type="range" id="photo-fov" min="26" max="62" value="42" /></label>
+    <button class="soft-btn" id="photo-frame-toggle">🖼️ <span data-i18n="frame">Çerçeve</span></button>
+    <button class="primary-btn" id="photo-snap-btn">📸 <span data-i18n="takePhoto">Fotoğraf Çek</span></button>
+    <button class="soft-btn" id="photo-exit-btn">✕ <span data-i18n="close">Kapat</span></button>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Modal</div>
+        <button class="close-btn" id="modal-close-btn">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    /* =========================================================================
+       1. LOCALIZATION MANAGER (Turkish & English)
+       ========================================================================= */
+    const I18N = {
+      tr: {
+        tagline: 'Küçük Patiler, Büyük Mutluluk',
+        chooseProfile: 'Sıcacık evine ve sevimli dostlarına ulaşmak için profilini seç',
+        adopt: 'Sahiplen',
+        fashion: 'Moda',
+        home: 'Evim',
+        livingRoom: 'Oturma Odası',
+        garden: 'Bahçe',
+        callPet: 'Çağır',
+        modePet: 'Sev',
+        modeBrush: 'Fırçala',
+        modeBath: 'Köpük',
+        modeBall: 'Top At',
+        modeFeather: 'Tüy',
+        modeTreat: 'Ödül',
+        modeWalk: 'Yürü',
+        trick: 'Numara',
+        exitZen: 'Zen Modundan Çık',
+        frame: 'Çerçeve',
+        takePhoto: 'Fotoğraf Çek',
+        close: 'Kapat',
+        petsCount: 'Dost',
+        myPets: 'Evcil Hayvanlarım',
+        adoptTitle: 'Evcil Hayvan Sahiplenme Merkezi',
+        fashionTitle: 'Evcil Hayvan Moda Stüdyosu',
+        homeTitle: 'Ev & Atmosfer Tasarımı',
+        settingsTitle: 'Ayarlar & Profiller',
+        species: 'Tür Seç',
+        coatColor: 'Tüy Rengi',
+        eyeColor: 'Göz Rengi',
+        petName: 'İsim Ver',
+        adoptNow: 'Eve Götür 🐾',
+        activePet: 'Aktif Dost',
+        switchPet: 'Seç',
+        accessory: 'Aksesuar',
+        accColor: 'Aksesuar Rengi',
+        accNone: 'Yok',
+        accCollar: 'Tasma',
+        accBow: 'Papyon',
+        accCrown: 'Çiçek Taç',
+        accBeret: 'Bere',
+        wallColor: 'Duvar Rengi',
+        rugColor: 'Halı Rengi',
+        timeOfDay: 'Günün Saati',
+        weather: 'Hava Durumu',
+        morning: 'Sabah',
+        afternoon: 'Öğleden Sonra',
+        sunset: 'Gün Batımı',
+        evening: 'Yıldızlı Akşam',
+        clear: 'Açık & Güneşli',
+        petals: 'Çiçek Yaprakları',
+        rain: 'Hafif Yağmur',
+        snow: 'Yumuşak Kar',
+        language: 'Dil',
+        graphics: 'Grafik Kalitesi',
+        musicVol: 'Müzik',
+        sfxVol: 'Hayvan Sesleri',
+        ambienceVol: 'Doğa Sesleri',
+        switchProfile: 'Profil Değiştir',
+        exportSave: 'Kaydı İndir',
+        importSave: 'Kayıt Yükle',
+        saveExported: 'Kayıt dosyası indirildi!',
+        saveImported: 'Kayıt başarıyla yüklendi!',
+        photoSaved: 'Fotoğraf kaydedildi! 📸',
+        bondUp: 'Arkadaşlık Seviyesi Arttı!',
+        cat: 'Kedi Yavrusu',
+        dog: 'Köpek Yavrusu',
+        rabbit: 'Tavşan',
+        moods: {
+          sleepy: '😴 Uykulu',
+          happy: '😊 Mutlu',
+          playful: '🎾 Oyuncu',
+          curious: '🦋 Meraklı',
+          affectionate: '💖 Sevgi Dolu',
+          relaxed: '🌿 Huzurlu',
+          excited: '✨ Heyecanlı'
+        },
+        hints: {
+          pet: 'Kediye tıkla veya tüylerini okşamak için üzerinde sürükle',
+          brush: 'Tüyleri parlatmak için fırçayı üzerinde gezdir',
+          bath: 'Sevimli köpükler çıkarmak için üzerinde gezdir',
+          ball: 'Topu fırlatmak için zemine veya bahçeye tıkla!',
+          feather: 'Tüyü hareket ettir — dostun bakışlarıyla takip edecek!',
+          treat: 'Lezzetli ödül vermek için tıkla!',
+          walk: 'Dostunun gitmesini istediğin yere tıkla'
+        },
+        bios: {
+          cat: 'Sıcak güneş ışığında mırıldamayı, tüyleri kovalamayı ve yumuşak minderlerde uyumayı sever.',
+          dog: 'Neşeli, sadık ve oyun dolu! Top yakalamaya ve pati vermeye bayılır.',
+          rabbit: 'Nazik ve meraklı bir dost. Bahçedeki çiçeklerin arasında zıplamayı çok sever.'
+        }
+      },
+      en: {
+        tagline: 'Little Paws, Big Happiness',
+        chooseProfile: 'Choose your profile to visit your cozy home & pets',
+        adopt: 'Adopt',
+        fashion: 'Fashion',
+        home: 'Home',
+        livingRoom: 'Living Room',
+        garden: 'Garden',
+        callPet: 'Call Pet',
+        modePet: 'Pet',
+        modeBrush: 'Brush',
+        modeBath: 'Bubbles',
+        modeBall: 'Ball',
+        modeFeather: 'Feather',
+        modeTreat: 'Treat',
+        modeWalk: 'Walk To',
+        trick: 'Trick',
+        exitZen: 'Exit Zen Mode',
+        frame: 'Frame',
+        takePhoto: 'Save Photo',
+        close: 'Close',
+        petsCount: 'Pets',
+        myPets: 'My Pets',
+        adoptTitle: 'Pet Adoption Center',
+        fashionTitle: 'Pet Fashion Studio',
+        homeTitle: 'Home & Atmosphere',
+        settingsTitle: 'Settings & Profiles',
+        species: 'Choose Species',
+        coatColor: 'Fur Coat',
+        eyeColor: 'Eye Color',
+        petName: 'Name Your Pet',
+        adoptNow: 'Bring Home 🐾',
+        activePet: 'Active Pet',
+        switchPet: 'Play With',
+        accessory: 'Accessory',
+        accColor: 'Accessory Color',
+        accNone: 'None',
+        accCollar: 'Collar',
+        accBow: 'Bow Tie',
+        accCrown: 'Flower Crown',
+        accBeret: 'Cozy Beret',
+        wallColor: 'Wall Color',
+        rugColor: 'Rug Color',
+        timeOfDay: 'Time of Day',
+        weather: 'Weather',
+        morning: 'Morning',
+        afternoon: 'Afternoon',
+        sunset: 'Golden Sunset',
+        evening: 'Starry Evening',
+        clear: 'Clear & Sunny',
+        petals: 'Blossom Breeze',
+        rain: 'Gentle Rain',
+        snow: 'Soft Snow',
+        language: 'Language',
+        graphics: 'Graphics Quality',
+        musicVol: 'Music',
+        sfxVol: 'Pet Sounds',
+        ambienceVol: 'Nature Ambience',
+        switchProfile: 'Switch Profile',
+        exportSave: 'Export Save',
+        importSave: 'Import Save',
+        saveExported: 'Save file downloaded!',
+        saveImported: 'Save imported successfully!',
+        photoSaved: 'Photo saved! 📸',
+        bondUp: 'Friendship Level Up!',
+        cat: 'Fluffy Kitten',
+        dog: 'Golden Puppy',
+        rabbit: 'Holland Lop Bunny',
+        moods: {
+          sleepy: '😴 Sleepy',
+          happy: '😊 Happy',
+          playful: '🎾 Playful',
+          curious: '🦋 Curious',
+          affectionate: '💖 Affectionate',
+          relaxed: '🌿 Relaxed',
+          excited: '✨ Excited'
+        },
+        hints: {
+          pet: 'Click or drag across your pet to gently stroke their fur',
+          brush: 'Drag gently across your pet to brush their coat',
+          bath: 'Rub softly to make sparkling pastel bubbles',
+          ball: 'Click the floor or garden to toss the ball!',
+          feather: 'Move the feather wand — your pet will track & pounce!',
+          treat: 'Click anywhere near your pet to offer a yummy treat!',
+          walk: 'Click anywhere on the floor or garden to walk there'
+        },
+        bios: {
+          cat: 'Loves purring in warm afternoon sunbeams, chasing feathers, and napping on soft cushions.',
+          dog: 'Cheerful, loyal, and playful! Adores fetching tennis balls and giving happy paw shakes.',
+          rabbit: 'Gentle and curious. Loves hopping happily among pastel garden flowers.'
+        }
+      }
+    };
+
+    let currentLang = 'tr';
+    function t(key) {
+      const parts = key.split('.');
+      let cur = I18N[currentLang];
+      for (const p of parts) {
+        if (!cur || cur[p] === undefined) return key;
+        cur = cur[p];
+      }
+      return cur;
+    }
+
+    /* =========================================================================
+       2. SAVE & PROFILE MANAGER (2 Independent Local Profiles)
+       ========================================================================= */
+    const STORAGE_KEY = 'pet_world_v1_profiles';
+
+    const COAT_PRESETS = [
+      { id: 'cream', name: 'Cream Peach', primary: '#F5E4CF', secondary: '#E8B892', belly: '#FFF9F0', nose: '#F09AA8' },
+      { id: 'ginger', name: 'Honey Ginger', primary: '#E8A86B', secondary: '#C97B3D', belly: '#FCECD9', nose: '#E88B8B' },
+      { id: 'silver', name: 'British Silver', primary: '#C6CDD6', secondary: '#96A0AD', belly: '#EEF2F6', nose: '#D98E9D' },
+      { id: 'snow', name: 'Cloud White', primary: '#FAF8F4', secondary: '#E8E1D8', belly: '#FFFFFF', nose: '#F4A6B4' },
+      { id: 'cocoa', name: 'Warm Cocoa', primary: '#A87D5C', secondary: '#7D573B', belly: '#EAD7C5', nose: '#4A3832' },
+      { id: 'calico', name: 'Pastel Calico', primary: '#FAF3EA', secondary: '#E59F71', belly: '#FFFFFF', nose: '#F09AA8' }
+    ];
+
+    const EYE_PRESETS = [
+      { id: 'emerald', hex: '#49B57D' },
+      { id: 'sky', hex: '#5BA9E1' },
+      { id: 'amber', hex: '#E39A3B' },
+      { id: 'violet', hex: '#9A7FD4' },
+      { id: 'hazel', hex: '#967648' }
+    ];
+
+    const WALL_PRESETS = ['#F5EDE1', '#F7E3EA', '#E3F2E8', '#E2EFF9', '#ECE6F8'];
+    const RUG_PRESETS = ['#E8BCCB', '#C1DFC9', '#C2DDF0', '#D5C9EE', '#F6E4A6'];
+    const ACC_COLORS = ['#E882A8', '#78B98D', '#6FA8D6', '#9B85CC', '#F2C14E', '#F4976C'];
+
+    function createDefaultProfile(id, name, avatar, color) {
+      return {
+        id,
+        name,
+        avatar,
+        color,
+        activePetId: 'pet_mochi',
+        pets: [
+          {
+            id: 'pet_mochi',
+            species: 'cat',
+            name: id === 'p1' ? 'Mochi' : 'Pamuk',
+            coatId: id === 'p1' ? 'cream' : 'snow',
+            eyeId: id === 'p1' ? 'emerald' : 'sky',
+            accessory: 'collar',
+            accColor: '#E882A8',
+            bondXp: 25,
+            bondLevel: 1,
+            personality: {
+              playfulness: 0.72,
+              curiosity: 0.85,
+              affection: 0.90,
+              calmness: 0.68,
+              energy: 0.70
+            }
+          }
+        ],
+        home: {
+          wallColor: '#F5EDE1',
+          rugColor: '#E8BCCB',
+          timeOfDay: 'afternoon',
+          weather: 'clear'
+        },
+        settings: {
+          lang: 'tr',
+          graphics: 'high',
+          musicVol: 0.45,
+          sfxVol: 0.75,
+          ambienceVol: 0.45
+        }
+      };
+    }
+
+    const SaveManager = {
+      data: null,
+      activeProfileId: 'p1',
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.profiles && parsed.profiles.p1 && parsed.profiles.p2) {
+              this.data = parsed;
+              return;
+            }
+          }
+        } catch (e) {}
+        this.data = {
+          version: 1,
+          profiles: {
+            p1: createDefaultProfile('p1', 'Lale', '🌷', '#D5C9EE'),
+            p2: createDefaultProfile('p2', 'Ela', '🌸', '#E8BCCB')
+          }
+        };
+      },
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+        } catch (e) {}
+      },
+      getProfile() {
+        return this.data.profiles[this.activeProfileId];
+      },
+      getActivePet() {
+        const p = this.getProfile();
+        return p.pets.find(x => x.id === p.activePetId) || p.pets[0];
+      }
+    };
+    SaveManager.load();
+
+    /* =========================================================================
+       3. WEB AUDIO SYNTHESIZER (Cozy Piano, Purr, Meow, Bark, Brush, Bubbles)
+       ========================================================================= */
+    const AudioManager = {
+      ctx: null,
+      muted: false,
+      musicTimer: null,
+      rainNode: null,
+      rainGain: null,
+      unlocked: false,
+
+      unlock() {
+        if (this.unlocked) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.unlocked = true;
+          this.startMusicLoop();
+          this.setupAmbience();
+        } catch (e) {}
+      },
+
+      getVol(type) {
+        if (this.muted) return 0;
+        const s = SaveManager.getProfile().settings;
+        return s[type] !== undefined ? s[type] : 0.5;
+      },
+
+      startMusicLoop() {
+        if (this.musicTimer) clearInterval(this.musicTimer);
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+        const pattern = [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 5, 7, 5, 4, 2, 0];
+        let step = 0;
+        this.musicTimer = setInterval(() => {
+          if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+          const vol = this.getVol('musicVol');
+          if (vol <= 0.01) return;
+          const freq = scale[pattern[step % pattern.length]];
+          step++;
+          if (Math.random() < 0.22) return;
+          this.playPianoNote(freq, vol * 0.14, 1.8);
+          if (step % 4 === 1) {
+            this.playPianoNote(freq * 0.5, vol * 0.09, 2.4);
+          }
+        }, 950);
+      },
+
+      playPianoNote(freq, gainAmt, dur) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc2.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        const g2 = this.ctx.createGain();
+        g2.gain.setValueAtTime(0.18, now);
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainAmt, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(g);
+        osc2.connect(g2);
+        g2.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
+      },
+
+      setupAmbience() {
+        if (!this.ctx || this.rainNode) return;
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.4;
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1100;
+        filter.Q.value = 0.7;
+        const g = this.ctx.createGain();
+        g.gain.value = 0;
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(this.ctx.destination);
+        src.start();
+        this.rainNode = src;
+        this.rainGain = g;
+      },
+
+      updateWeatherAmbience(weather) {
+        if (!this.rainGain || !this.ctx) return;
+        const target = weather === 'rain' ? this.getVol('ambienceVol') * 0.14 : 0;
+        this.rainGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+      },
+
+      playPurr() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        if (vol <= 0.01) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(52, now);
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(24, now);
+        lfoGain.gain.setValueAtTime(0.08 * vol, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160, now);
+
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11 * vol, now + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(g.gain);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.9);
+        lfo.stop(now + 0.9);
+      },
+
+      playMeow() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        if (vol <= 0.01) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(510, now + 0.42);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1200, now);
+        filter.Q.value = 2.0;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.16 * vol, now + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      },
+
+      playBark() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        if (vol <= 0.01) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
+        const filt = this.ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = 1100;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.15 * vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      },
+
+      playChirp() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        if (vol <= 0.01) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(720, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.09);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.10 * vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      },
+
+      playPetVoice(species) {
+        if (species === 'dog') this.playBark();
+        else if (species === 'rabbit') this.playChirp();
+        else this.playMeow();
+      },
+
+      playBubble() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const base = 420 + Math.random() * 480;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.9, now + 0.09);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11 * vol, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      },
+
+      playSparkle() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        [880, 1174, 1567].forEach((f, idx) => {
+          setTimeout(() => this.playPianoNote(f, vol * 0.10, 0.35), idx * 55);
+        });
+      },
+
+      playBounce() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.11);
+        g.gain.setValueAtTime(0.13 * vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      },
+
+      playCrunch() {
+        if (!this.ctx || this.muted) return;
+        const vol = this.getVol('sfxVol');
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const buf = this.ctx.createBuffer(1, 2400, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.exp(-j / 650);
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const filt = this.ctx.createBiquadFilter();
+            filt.type = 'bandpass';
+            filt.frequency.value = 1800 + Math.random() * 600;
+            const g = this.ctx.createGain();
+            g.gain.value = 0.18 * vol;
+            src.connect(filt);
+            filt.connect(g);
+            g.connect(this.ctx.destination);
+            src.start(now);
+          }, i * 160);
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. PROCEDURAL PBR TEXTURE FACTORY (Fur, Shell Alpha, Iris, Wood, Grass)
+       ========================================================================= */
+    const TextureFactory = {
+      cache: {},
+
+      createFurTextures(coat) {
+        const key = 'fur_' + coat.id;
+        if (this.cache[key]) return this.cache[key];
+
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = coat.primary;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.save();
+        ctx.globalAlpha = coat.id === 'calico' ? 0.55 : 0.24;
+        for (let i = 0; i < 14; i++) {
+          const x = (i * 97) % 512;
+          const y = (i * 131) % 512;
+          const grd = ctx.createRadialGradient(x, y, 8, x, y, 95);
+          grd.addColorStop(0, coat.secondary);
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd;
+          ctx.fillRect(0, 0, 512, 512);
+        }
+        ctx.restore();
+
+        for (let i = 0; i < 3600; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const len = 10 + Math.random() * 14;
+          const ang = Math.PI * 0.5 + (Math.random() - 0.5) * 0.24;
+          ctx.strokeStyle = i % 3 === 0 ? coat.belly : (i % 2 === 0 ? coat.secondary : coat.primary);
+          ctx.globalAlpha = 0.25 + Math.random() * 0.35;
+          ctx.lineWidth = 1.1 + Math.random() * 1.2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+          ctx.stroke();
+        }
+
+        const map = new THREE.CanvasTexture(c);
+        map.encoding = THREE.sRGBEncoding;
+        map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
+        const b = document.createElement('canvas');
+        b.width = 256; b.height = 256;
+        const bctx = b.getContext('2d');
+        bctx.fillStyle = '#808080';
+        bctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 2400; i++) {
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          const v = 100 + Math.floor(Math.random() * 130);
+          bctx.strokeStyle = `rgb(${v},${v},${v})`;
+          bctx.lineWidth = 1.2;
+          bctx.beginPath();
+          bctx.moveTo(x, y);
+          bctx.lineTo(x + (Math.random() - 0.5) * 3, y + 7 + Math.random() * 6);
+          bctx.stroke();
+        }
+        const bumpMap = new THREE.CanvasTexture(b);
+        bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+
+        const out = { map, bumpMap };
+        this.cache[key] = out;
+        return out;
+      },
+
+      createFurShellAlpha(layerIndex, totalLayers) {
+        const key = `shell_${layerIndex}_${totalLayers}`;
+        if (this.cache[key]) return this.cache[key];
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 256, 256);
+
+        const density = Math.floor(3800 * (1 - (layerIndex / (totalLayers + 1)) * 0.58));
+        const radius = Math.max(1.1, 2.5 - layerIndex * 0.25);
+        ctx.fillStyle = '#FFFFFF';
+        for (let i = 0; i < density; i++) {
+          const x = Math.random() * 256;
+          const y = Math.random() * 256;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        this.cache[key] = tex;
+        return tex;
+      },
+
+      createEyeTexture(hex, species) {
+        const key = `eye_${hex}_${species}`;
+        if (this.cache[key]) return this.cache[key];
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fillRect(0, 0, 256, 256);
+
+        const cx = 128, cy = 128;
+        const grd = ctx.createRadialGradient(cx, cy, 18, cx, cy, 98);
+        grd.addColorStop(0, '#FFF8D6');
+        grd.addColorStop(0.28, hex);
+        grd.addColorStop(0.84, hex);
+        grd.addColorStop(1, '#26212B');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 98, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let i = 0; i < 90; i++) {
+          const a = (i / 90) * Math.PI * 2;
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(20,20,30,0.18)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
+          ctx.lineTo(Math.cos(a) * 90, Math.sin(a) * 90);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = '#141118';
+        ctx.beginPath();
+        if (species === 'cat') {
+          ctx.ellipse(cx, cy, 24, 52, 0, 0, Math.PI * 2);
+        } else {
+          ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(cx - 26, cy - 28, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx + 22, cy + 20, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        this.cache[key] = tex;
+        return tex;
+      },
+
+      createWoodTexture() {
+        if (this.cache.wood) return this.cache.wood;
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#DFBA93';
+        ctx.fillRect(0, 0, 512, 512);
+
+        const planks = 6;
+        const ph = 512 / planks;
+        for (let p = 0; p < planks; p++) {
+          const y = p * ph;
+          const shade = ['#E3C099', '#D9B187', '#E7C7A3', '#DCBA92'][p % 4];
+          ctx.fillStyle = shade;
+          ctx.fillRect(0, y, 512, ph);
+          ctx.strokeStyle = 'rgba(145, 98, 56, 0.16)';
+          ctx.lineWidth = 1.4;
+          for (let g = 0; g < 16; g++) {
+            const gy = y + Math.random() * ph;
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.bezierCurveTo(170, gy + (Math.random() - 0.5) * 6, 340, gy + (Math.random() - 0.5) * 6, 512, gy);
+            ctx.stroke();
+          }
+          ctx.fillStyle = 'rgba(115, 76, 44, 0.28)';
+          ctx.fillRect(0, y, 512, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(4, 4);
+        this.cache.wood = tex;
+        return tex;
+      },
+
+      createGrassTexture() {
+        if (this.cache.grass) return this.cache.grass;
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#9ED096';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 4200; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          ctx.fillStyle = i % 3 === 0 ? '#B5DFAA' : (i % 2 === 0 ? '#8BC284' : '#A6D69E');
+          ctx.fillRect(x, y, 2, 7 + Math.random() * 6);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(6, 6);
+        this.cache.grass = tex;
+        return tex;
+      },
+
+      createFabricTexture(baseHex) {
+        const key = 'fab_' + baseHex;
+        if (this.cache[key]) return this.cache[key];
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        for (let y = 0; y < 256; y += 6) ctx.fillRect(0, y, 256, 2);
+        ctx.fillStyle = 'rgba(62,54,69,0.05)';
+        for (let x = 0; x < 256; x += 6) ctx.fillRect(x, 0, 2, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        this.cache[key] = tex;
+        return tex;
+      }
+    };
+
+    /* =========================================================================
+       5. ARTICULATED 3D PET BUILDER (Kitten, Puppy, Rabbit + Shell Fur)
+       ========================================================================= */
+    class PetEntity {
+      constructor(petData, graphicsPreset) {
+        this.data = petData;
+        this.root = new THREE.Group();
+        this.root.name = 'PetRoot';
+        this.rig = {};
+        this.furShells = [];
+        this.interactMeshes = [];
+        this.state = 'sleeping';
+        this.mood = 'sleepy';
+        this.stateTimer = 0;
+        this.blinkTimer = 2.5;
+        this.blinkAmount = 0;
+        this.petReaction = 0;
+        this.targetPos = null;
+        this.animTime = 0;
+        this.onSofa = true;
+
+        this.buildMesh(graphicsPreset);
+      }
+
+      getShellCount(preset) {
+        if (preset === 'low') return 0;
+        if (preset === 'medium') return 2;
+        if (preset === 'ultra') return 5;
+        return 3;
+      }
+
+      addFurShells(geometry, parent, coat, shellCount, maxOffset) {
+        const furTex = TextureFactory.createFurTextures(coat);
+        for (let i = 1; i <= shellCount; i++) {
+          const frac = i / shellCount;
+          const alphaMap = TextureFactory.createFurShellAlpha(i, shellCount);
+          const mat = new THREE.MeshStandardMaterial({
+            map: furTex.map,
+            alphaMap: alphaMap,
+            alphaTest: 0.35,
+            transparent: false,
+            roughness: 0.92,
+            metalness: 0.0,
+            side: THREE.FrontSide
+          });
+          const shell = new THREE.Mesh(geometry, mat);
+          const s = 1 + maxOffset * frac;
+          shell.scale.set(s, s, s);
+          shell.castShadow = false;
+          shell.receiveShadow = true;
+          parent.add(shell);
+          this.furShells.push({ mesh: shell, baseScale: s, frac });
+        }
+      }
+
+      buildMesh(graphicsPreset) {
+        while (this.root.children.length) this.root.remove(this.root.children[0]);
+        this.furShells = [];
+        this.interactMeshes = [];
+        this.rig = {};
+
+        const species = this.data.species || 'cat';
+        const coat = COAT_PRESETS.find(c => c.id === this.data.coatId) || COAT_PRESETS[0];
+        const eyePreset = EYE_PRESETS.find(e => e.id === this.data.eyeId) || EYE_PRESETS[0];
+        const furTex = TextureFactory.createFurTextures(coat);
+        const shellCount = this.getShellCount(graphicsPreset);
+
+        const furMat = new THREE.MeshStandardMaterial({
+          map: furTex.map,
+          bumpMap: furTex.bumpMap,
+          bumpScale: 0.014,
+          roughness: 0.86,
+          metalness: 0.02
+        });
+
+        const bellyMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(coat.belly),
+          bumpMap: furTex.bumpMap,
+          bumpScale: 0.01,
+          roughness: 0.9,
+          metalness: 0.0
+        });
+
+        const innerEarMat = new THREE.MeshStandardMaterial({ color: '#F5B5C3', roughness: 0.72 });
+        const noseMat = new THREE.MeshPhysicalMaterial({ color: coat.nose, roughness: 0.28, clearcoat: 0.65, clearcoatRoughness: 0.22 });
+        const pawPadMat = new THREE.MeshStandardMaterial({ color: '#F2A3B3', roughness: 0.55 });
+
+        const bodyGroup = new THREE.Group();
+        bodyGroup.position.y = species === 'rabbit' ? 0.24 : 0.34;
+        this.root.add(bodyGroup);
+        this.rig.body = bodyGroup;
+
+        // Sculpted anatomical torso via LatheGeometry
+        const torsoPoints = species === 'rabbit'
+          ? [
+              new THREE.Vector2(0.001, -0.26),
+              new THREE.Vector2(0.14, -0.23),
+              new THREE.Vector2(0.22, -0.10),
+              new THREE.Vector2(0.23, 0.04),
+              new THREE.Vector2(0.18, 0.19),
+              new THREE.Vector2(0.11, 0.26),
+              new THREE.Vector2(0.001, 0.28)
+            ]
+          : [
+              new THREE.Vector2(0.001, -0.34),
+              new THREE.Vector2(0.13, -0.30),
+              new THREE.Vector2(0.19, -0.16),
+              new THREE.Vector2(0.185, 0.02),
+              new THREE.Vector2(0.20, 0.18),
+              new THREE.Vector2(0.15, 0.30),
+              new THREE.Vector2(0.001, 0.35)
+            ];
+        const torsoGeo = new THREE.LatheGeometry(torsoPoints, 28);
+        torsoGeo.rotateX(Math.PI / 2);
+        torsoGeo.scale(0.95, 0.92, 1.0);
+        const torso = new THREE.Mesh(torsoGeo, furMat);
+        torso.castShadow = true;
+        torso.receiveShadow = true;
+        torso.userData.zone = 'back';
+        bodyGroup.add(torso);
+        this.interactMeshes.push(torso);
+        this.addFurShells(torsoGeo, torso, coat, shellCount, 0.055);
+
+        const chestGeo = new THREE.SphereGeometry(species === 'rabbit' ? 0.145 : 0.155, 22, 18);
+        chestGeo.scale(0.92, 1.05, 0.85);
+        const chest = new THREE.Mesh(chestGeo, bellyMat);
+        chest.position.set(0, -0.02, species === 'rabbit' ? 0.17 : 0.22);
+        chest.castShadow = true;
+        chest.userData.zone = 'chin';
+        bodyGroup.add(chest);
+        this.interactMeshes.push(chest);
+
+        // Neck & Head Rig
+        const neckPivot = new THREE.Group();
+        neckPivot.position.set(0, species === 'rabbit' ? 0.11 : 0.14, species === 'rabbit' ? 0.20 : 0.28);
+        bodyGroup.add(neckPivot);
+        this.rig.neck = neckPivot;
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 0.09, 0.06);
+        neckPivot.add(headGroup);
+        this.rig.head = headGroup;
+
+        const headGeo = new THREE.SphereGeometry(0.195, 30, 24);
+        if (species === 'cat') headGeo.scale(1.06, 0.94, 0.98);
+        else if (species === 'dog') headGeo.scale(0.98, 0.96, 1.08);
+        else headGeo.scale(0.94, 0.96, 1.05);
+        const headMesh = new THREE.Mesh(headGeo, furMat);
+        headMesh.castShadow = true;
+        headMesh.receiveShadow = true;
+        headMesh.userData.zone = 'head';
+        headGroup.add(headMesh);
+        this.interactMeshes.push(headMesh);
+        this.addFurShells(headGeo, headMesh, coat, shellCount, 0.05);
+
+        // Cheek Fluff Tufts
+        const cheekGeo = new THREE.SphereGeometry(0.088, 16, 14);
+        cheekGeo.scale(1.15, 0.78, 0.82);
+        [-1, 1].forEach(side => {
+          const ch = new THREE.Mesh(cheekGeo, bellyMat);
+          ch.position.set(side * 0.125, -0.045, 0.06);
+          ch.userData.zone = 'head';
+          headGroup.add(ch);
+          this.interactMeshes.push(ch);
+        });
+
+        // Muzzle & Whisker Pads
+        const muzzleGeo = new THREE.SphereGeometry(species === 'dog' ? 0.085 : 0.068, 20, 16);
+        muzzleGeo.scale(1.12, 0.82, species === 'dog' ? 1.35 : 0.95);
+        const muzzle = new THREE.Mesh(muzzleGeo, bellyMat);
+        muzzle.position.set(0, -0.042, 0.145 + (species === 'dog' ? 0.035 : 0));
+        muzzle.castShadow = true;
+        muzzle.userData.zone = 'head';
+        headGroup.add(muzzle);
+
+        const padGeo = new THREE.SphereGeometry(0.042, 14, 12);
+        [-1, 1].forEach(side => {
+          const pad = new THREE.Mesh(padGeo, bellyMat);
+          pad.position.set(side * 0.036, -0.054, 0.18 + (species === 'dog' ? 0.04 : 0));
+          headGroup.add(pad);
+        });
+
+        // Glossy Nose
+        const noseGeo = new THREE.SphereGeometry(species === 'dog' ? 0.030 : 0.021, 16, 14);
+        noseGeo.scale(1.25, 0.85, 0.85);
+        const nose = new THREE.Mesh(noseGeo, noseMat);
+        nose.position.set(0, -0.026, 0.205 + (species === 'dog' ? 0.055 : 0));
+        headGroup.add(nose);
+        this.rig.nose = nose;
+
+        // Whiskers
+        if (species !== 'dog') {
+          const whiskerMat = new THREE.MeshBasicMaterial({ color: '#FFFDF9' });
+          [-1, 1].forEach(side => {
+            for (let w = -1; w <= 1; w++) {
+              const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(side * 0.055, -0.048 + w * 0.012, 0.185),
+                new THREE.Vector3(side * 0.14, -0.046 + w * 0.020, 0.195),
+                new THREE.Vector3(side * 0.22, -0.058 + w * 0.028, 0.165)
+              ]);
+              const wg = new THREE.TubeGeometry(curve, 6, 0.0022, 4, false);
+              headGroup.add(new THREE.Mesh(wg, whiskerMat));
+            }
+          });
+        }
+
+        // Reflective Eyes + Eyelids
+        const eyeTex = TextureFactory.createEyeTexture(eyePreset.hex, species);
+        const eyeMat = new THREE.MeshPhysicalMaterial({
+          map: eyeTex,
+          roughness: 0.06,
+          metalness: 0.0,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04
+        });
+        const eyeGeo = new THREE.SphereGeometry(0.046, 20, 16);
+        const lidGeo = new THREE.SphereGeometry(0.049, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.54);
+        const lidMat = new THREE.MeshStandardMaterial({ color: coat.primary, roughness: 0.85 });
+
+        this.rig.eyelids = [];
+        [-1, 1].forEach(side => {
+          const eyePivot = new THREE.Group();
+          eyePivot.position.set(side * 0.082, 0.028, 0.155);
+          eyePivot.rotation.y = side * 0.24;
+          headGroup.add(eyePivot);
+
+          const eyeball = new THREE.Mesh(eyeGeo, eyeMat);
+          eyeball.rotation.y = -Math.PI / 2;
+          eyePivot.add(eyeball);
+
+          const lid = new THREE.Mesh(lidGeo, lidMat);
+          lid.rotation.x = -0.85;
+          eyePivot.add(lid);
+          this.rig.eyelids.push(lid);
+        });
+
+        // Articulated Species-Accurate Ears
+        this.rig.ears = [];
+        [-1, 1].forEach(side => {
+          const earPivot = new THREE.Group();
+          if (species === 'cat') {
+            earPivot.position.set(side * 0.115, 0.145, -0.01);
+            earPivot.rotation.z = -side * 0.24;
+            earPivot.rotation.y = side * 0.18;
+            const earOuter = new THREE.ConeGeometry(0.068, 0.155, 16);
+            earOuter.scale(1.0, 1.0, 0.58);
+            const eMesh = new THREE.Mesh(earOuter, furMat);
+            eMesh.position.y = 0.06;
+            eMesh.castShadow = true;
+            earPivot.add(eMesh);
+
+            const earInner = new THREE.ConeGeometry(0.042, 0.11, 12);
+            earInner.scale(1.0, 1.0, 0.4);
+            const iMesh = new THREE.Mesh(earInner, innerEarMat);
+            iMesh.position.set(0, 0.052, 0.022);
+            earPivot.add(iMesh);
+          } else if (species === 'dog') {
+            earPivot.position.set(side * 0.16, 0.09, -0.01);
+            earPivot.rotation.z = side * 0.18;
+            const earGeo = new THREE.SphereGeometry(0.072, 16, 14);
+            earGeo.scale(0.45, 1.65, 0.92);
+            const eMesh = new THREE.Mesh(earGeo, furMat);
+            eMesh.position.set(side * 0.02, -0.09, 0.01);
+            eMesh.castShadow = true;
+            earPivot.add(eMesh);
+          } else {
+            earPivot.position.set(side * 0.08, 0.155, -0.02);
+            earPivot.rotation.z = -side * 0.22;
+            const earGeo = new THREE.SphereGeometry(0.055, 16, 16);
+            earGeo.scale(0.82, 2.7, 0.45);
+            const eMesh = new THREE.Mesh(earGeo, furMat);
+            eMesh.position.y = 0.13;
+            eMesh.castShadow = true;
+            earPivot.add(eMesh);
+            const inGeo = new THREE.SphereGeometry(0.034, 12, 12);
+            inGeo.scale(0.8, 2.2, 0.25);
+            const iMesh = new THREE.Mesh(inGeo, innerEarMat);
+            iMesh.position.set(0, 0.125, 0.018);
+            earPivot.add(iMesh);
+          }
+          headGroup.add(earPivot);
+          this.rig.ears.push({ pivot: earPivot, side, baseRotZ: earPivot.rotation.z });
+        });
+
+        // Articulated Legs & Sculpted Paws
+        this.rig.legs = [];
+        const legHeight = species === 'rabbit' ? 0.20 : 0.30;
+        const legPositions = species === 'rabbit'
+          ? [
+              { name: 'fl', x: -0.09, y: -0.06, z: 0.14, front: true },
+              { name: 'fr', x:  0.09, y: -0.06, z: 0.14, front: true },
+              { name: 'bl', x: -0.12, y: -0.05, z: -0.13, front: false },
+              { name: 'br', x:  0.12, y: -0.05, z: -0.13, front: false }
+            ]
+          : [
+              { name: 'fl', x: -0.105, y: -0.06, z: 0.20, front: true },
+              { name: 'fr', x:  0.105, y: -0.06, z: 0.20, front: true },
+              { name: 'bl', x: -0.11, y: -0.05, z: -0.20, front: false },
+              { name: 'br', x:  0.11, y: -0.05, z: -0.20, front: false }
+            ];
+
+        legPositions.forEach(lp => {
+          const hip = new THREE.Group();
+          hip.position.set(lp.x, lp.y, lp.z);
+          bodyGroup.add(hip);
+
+          const upperGeo = new THREE.CylinderGeometry(0.048, 0.038, legHeight, 14);
+          const upper = new THREE.Mesh(upperGeo, furMat);
+          upper.position.y = -legHeight * 0.45;
+          upper.castShadow = true;
+          hip.add(upper);
+
+          const pawGroup = new THREE.Group();
+          pawGroup.position.set(0, -legHeight * 0.90, species === 'rabbit' && !lp.front ? 0.045 : 0.025);
+          hip.add(pawGroup);
+
+          const pawGeo = new THREE.SphereGeometry(0.046, 14, 12);
+          pawGeo.scale(1.0, 0.62, species === 'rabbit' && !lp.front ? 1.85 : 1.25);
+          const paw = new THREE.Mesh(pawGeo, bellyMat);
+          paw.castShadow = true;
+          pawGroup.add(paw);
+
+          const pPad = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), pawPadMat);
+          pPad.scale.set(1.1, 0.35, 1.1);
+          pPad.position.set(0, -0.022, 0.005);
+          pawGroup.add(pPad);
+
+          this.rig.legs.push({ hip, pawGroup, ...lp });
+        });
+
+        // Articulated Multi-Segment Tail
+        this.rig.tailSegs = [];
+        const tailBase = new THREE.Group();
+        tailBase.position.set(0, 0.05, species === 'rabbit' ? -0.24 : -0.30);
+        bodyGroup.add(tailBase);
+
+        if (species === 'rabbit') {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 16), bellyMat);
+          puff.position.set(0, 0.02, -0.04);
+          puff.castShadow = true;
+          tailBase.add(puff);
+          this.rig.tailSegs.push(tailBase);
+        } else {
+          let parentSeg = tailBase;
+          const segCount = 5;
+          for (let s = 0; s < segCount; s++) {
+            const pivot = new THREE.Group();
+            if (s > 0) pivot.position.set(0, 0.095, 0);
+            parentSeg.add(pivot);
+            const rTop = 0.036 * (1 - s * 0.10);
+            const rBot = 0.040 * (1 - s * 0.10);
+            const segGeo = new THREE.CylinderGeometry(rTop, rBot, 0.11, 12);
+            const segMesh = new THREE.Mesh(segGeo, furMat);
+            segMesh.position.y = 0.052;
+            segMesh.castShadow = true;
+            pivot.add(segMesh);
+            if (s === segCount - 1) {
+              const tip = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.18, 12, 10), bellyMat);
+              tip.position.y = 0.105;
+              pivot.add(tip);
+            }
+            this.rig.tailSegs.push(pivot);
+            parentSeg = pivot;
+          }
+          tailBase.rotation.x = -0.55;
+        }
+
+        this.buildAccessory();
+
+        // Crisp Grounding Contact Shadow
+        const shadowCanvas = document.createElement('canvas');
+        shadowCanvas.width = 128; shadowCanvas.height = 128;
+        const sctx = shadowCanvas.getContext('2d');
+        const sgrd = sctx.createRadialGradient(64, 64, 10, 64, 64, 60);
+        sgrd.addColorStop(0, 'rgba(55, 45, 65, 0.34)');
+        sgrd.addColorStop(1, 'rgba(55, 45, 65, 0.0)');
+        sctx.fillStyle = sgrd;
+        sctx.fillRect(0, 0, 128, 128);
+        const shadowMat = new THREE.MeshBasicMaterial({
+          map: new THREE.CanvasTexture(shadowCanvas),
+          transparent: true,
+          depthWrite: false
+        });
+        const contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.96), shadowMat);
+        contactShadow.rotation.x = -Math.PI / 2;
+        contactShadow.position.y = 0.012;
+        this.root.add(contactShadow);
+        this.rig.contactShadow = contactShadow;
+      }
+
+      buildAccessory() {
+        if (this.rig.accGroup && this.rig.accGroup.parent) {
+          this.rig.accGroup.parent.remove(this.rig.accGroup);
+        }
+        const type = this.data.accessory || 'none';
+        if (type === 'none') return;
+        const col = new THREE.Color(this.data.accColor || '#E882A8');
+        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.42 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: '#F6D365', roughness: 0.25, metalness: 0.65 });
+
+        const g = new THREE.Group();
+        if (type === 'collar' || type === 'bow') {
+          const torus = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.022, 12, 28), mat);
+          torus.rotation.x = Math.PI / 2 + 0.32;
+          torus.position.set(0, -0.01, 0.01);
+          g.add(torus);
+          if (type === 'collar') {
+            const bell = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 12), goldMat);
+            bell.position.set(0, -0.055, 0.145);
+            g.add(bell);
+          } else {
+            const wingGeo = new THREE.ConeGeometry(0.042, 0.075, 10);
+            [-1, 1].forEach(s => {
+              const w = new THREE.Mesh(wingGeo, mat);
+              w.rotation.z = s * Math.PI / 2;
+              w.position.set(s * 0.042, -0.04, 0.15);
+              g.add(w);
+            });
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), mat);
+            knot.position.set(0, -0.04, 0.155);
+            g.add(knot);
+          }
+          this.rig.neck.add(g);
+        } else if (type === 'crown') {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.014, 10, 24), new THREE.MeshStandardMaterial({ color: '#78B98D', roughness: 0.6 }));
+          ring.rotation.x = Math.PI / 2;
+          ring.position.set(0, 0.165, 0.02);
+          g.add(ring);
+          const flCols = ['#F4A6B4', '#F6E4A6', '#D5C9EE', '#FAF8F4', '#F4CBB5'];
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const fl = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshStandardMaterial({ color: flCols[i % flCols.length], roughness: 0.5 }));
+            fl.position.set(Math.cos(a) * 0.105, 0.175, 0.02 + Math.sin(a) * 0.105);
+            g.add(fl);
+          }
+          this.rig.head.add(g);
+        } else if (type === 'beret') {
+          const hat = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 14), mat);
+          hat.scale.set(1.1, 0.42, 1.1);
+          hat.position.set(0.02, 0.185, 0.01);
+          hat.rotation.z = -0.18;
+          g.add(hat);
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.035, 8), mat);
+          stem.position.set(0.02, 0.235, 0.01);
+          g.add(stem);
+          this.rig.head.add(g);
+        }
+        this.rig.accGroup = g;
+      }
+
+      setState(newState, mood) {
+        this.state = newState;
+        this.stateTimer = 0;
+        if (mood) this.mood = mood;
+      }
+
+      update(dt, elapsed, ballObj, featherPos, cameraPos) {
+        this.animTime += dt;
+        this.stateTimer += dt;
+        this.petReaction = Math.max(0, this.petReaction - dt * 1.4);
+
+        const species = this.data.species || 'cat';
+        const baseY = species === 'rabbit' ? 0.24 : 0.34;
+
+        // Blinking & Slow-Blink
+        this.blinkTimer -= dt;
+        if (this.state === 'sleeping') {
+          this.blinkAmount += (1 - this.blinkAmount) * Math.min(1, dt * 6);
+        } else if (this.petReaction > 0.25) {
+          this.blinkAmount += (0.72 - this.blinkAmount) * Math.min(1, dt * 7);
+        } else {
+          if (this.blinkTimer <= 0) {
+            this.blinkAmount = 1;
+            if (this.blinkTimer <= -0.14) this.blinkTimer = 2.4 + Math.random() * 3.5;
+          } else {
+            this.blinkAmount += (0 - this.blinkAmount) * Math.min(1, dt * 14);
+          }
+        }
+        if (this.rig.eyelids) {
+          this.rig.eyelids.forEach(lid => { lid.rotation.x = -0.88 + this.blinkAmount * 0.92; });
+        }
+
+        // Locomotion
+        let isMoving = false;
+        const moveSpeed = this.state === 'running' ? 2.5 : 1.35;
+        if (this.targetPos) {
+          const dx = this.targetPos.x - this.root.position.x;
+          const dz = this.targetPos.z - this.root.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.18) {
+            isMoving = true;
+            this.onSofa = false;
+            const step = Math.min(dist, moveSpeed * dt);
+            this.root.position.x += (dx / dist) * step;
+            this.root.position.z += (dz / dist) * step;
+            this.root.position.y += (0 - this.root.position.y) * Math.min(1, dt * 8);
+            const targetYaw = Math.atan2(dx, dz);
+            let diff = targetYaw - this.root.rotation.y;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            this.root.rotation.y += diff * Math.min(1, dt * 8);
+          } else {
+            this.targetPos = null;
+            if (this.state === 'walking' || this.state === 'running') this.setState('idle', 'happy');
+          }
+        }
+
+        // Procedural Body & Limb Animation
+        const breath = Math.sin(elapsed * 2.4) * 0.012;
+        const body = this.rig.body;
+        const neck = this.rig.neck;
+        const head = this.rig.head;
+
+        if (this.state === 'sleeping') {
+          body.position.y += ((baseY * 0.50) - body.position.y) * Math.min(1, dt * 5);
+          body.rotation.x += (0 - body.rotation.x) * Math.min(1, dt * 5);
+          body.rotation.z += (0.18 - body.rotation.z) * Math.min(1, dt * 4);
+          body.scale.set(1 + breath * 1.4, 1 - breath * 0.8, 1 + breath);
+          neck.rotation.x += (0.35 - neck.rotation.x) * Math.min(1, dt * 5);
+          neck.rotation.y += (0.55 - neck.rotation.y) * Math.min(1, dt * 4);
+          this.rig.legs.forEach(l => {
+            l.hip.rotation.x += ((l.front ? -1.1 : 1.1) - l.hip.rotation.x) * Math.min(1, dt * 6);
+          });
+        } else if (isMoving) {
+          const freq = this.state === 'running' ? 12.5 : 7.8;
+          const phase = elapsed * freq;
+          body.rotation.z += (0 - body.rotation.z) * Math.min(1, dt * 8);
+          body.scale.set(1, 1, 1);
+
+          if (species === 'rabbit') {
+            const hop = Math.max(0, Math.sin(phase));
+            body.position.y = baseY + hop * 0.16;
+            body.rotation.x = -Math.cos(phase) * 0.18;
+            this.rig.legs.forEach(l => { l.hip.rotation.x = l.front ? -hop * 0.7 : hop * 0.85; });
+          } else {
+            body.position.y = baseY + Math.abs(Math.sin(phase)) * 0.032;
+            body.rotation.x = Math.sin(phase * 2) * 0.03;
+            this.rig.legs.forEach(l => {
+              const offset = (l.name === 'fl' || l.name === 'br') ? 0 : Math.PI;
+              l.hip.rotation.x = Math.sin(phase + offset) * (this.state === 'running' ? 0.65 : 0.42);
+            });
+          }
+          neck.rotation.x += (-0.06 - neck.rotation.x) * Math.min(1, dt * 8);
+          neck.rotation.y += (0 - neck.rotation.y) * Math.min(1, dt * 6);
+        } else if (this.state === 'sitting') {
+          body.position.y += ((baseY * 0.84) - body.position.y) * Math.min(1, dt * 6);
+          body.rotation.x += (-0.42 - body.rotation.x) * Math.min(1, dt * 6);
+          body.rotation.z += (0 - body.rotation.z) * Math.min(1, dt * 6);
+          body.scale.set(1, 1 + breath, 1);
+          neck.rotation.x += (0.36 - neck.rotation.x) * Math.min(1, dt * 6);
+          this.rig.legs.forEach(l => {
+            l.hip.rotation.x += ((l.front ? 0.35 : -1.05) - l.hip.rotation.x) * Math.min(1, dt * 6);
+          });
+        } else if (this.state === 'stretching') {
+          body.position.y += ((baseY * 0.78) - body.position.y) * Math.min(1, dt * 5);
+          body.rotation.x += (0.28 - body.rotation.x) * Math.min(1, dt * 5);
+          this.rig.legs.forEach(l => {
+            l.hip.rotation.x += ((l.front ? -0.95 : 0.25) - l.hip.rotation.x) * Math.min(1, dt * 6);
+          });
+          if (this.stateTimer > 2.2) this.setState('idle', 'relaxed');
+        } else if (this.state === 'eating') {
+          body.position.y += (baseY - body.position.y) * Math.min(1, dt * 6);
+          body.rotation.x += (0.18 - body.rotation.x) * Math.min(1, dt * 6);
+          neck.rotation.x = 0.58 + Math.sin(elapsed * 9) * 0.12;
+          this.rig.legs.forEach(l => l.hip.rotation.x *= 0.85);
+          if (this.stateTimer > 3.2) this.setState('idle', 'happy');
+        } else if (this.state === 'trick') {
+          const tFrac = Math.min(1, this.stateTimer / 1.4);
+          body.position.y = baseY + Math.sin(tFrac * Math.PI) * 0.28;
+          this.root.rotation.y += dt * 4.4;
+          this.rig.legs.forEach(l => { l.hip.rotation.x = l.front ? -0.85 : 0.45; });
+          if (this.stateTimer > 1.45) this.setState('sitting', 'excited');
+        } else {
+          const arch = this.petReaction * 0.05;
+          body.position.y += ((baseY + breath + arch) - body.position.y) * Math.min(1, dt * 7);
+          body.rotation.x += ((-arch * 1.4) - body.rotation.x) * Math.min(1, dt * 7);
+          body.rotation.z += (0 - body.rotation.z) * Math.min(1, dt * 7);
+          body.scale.set(1 + breath * 0.6, 1 + breath * 0.6, 1);
+          neck.rotation.x += ((Math.sin(elapsed * 1.1) * 0.05) - neck.rotation.x) * Math.min(1, dt * 5);
+          this.rig.legs.forEach(l => { l.hip.rotation.x += (0 - l.hip.rotation.x) * Math.min(1, dt * 8); });
+        }
+
+        // Head Tracking
+        if (this.state !== 'sleeping' && this.state !== 'eating') {
+          const track = featherPos || (ballObj && ballObj.active ? ballObj.mesh.position : cameraPos);
+          if (track) {
+            const local = this.root.worldToLocal(track.clone());
+            const yaw = THREE.MathUtils.clamp(Math.atan2(local.x, local.z), -0.68, 0.68);
+            const pitch = THREE.MathUtils.clamp(-Math.atan2(local.y - 0.45, Math.hypot(local.x, local.z) + 0.1), -0.35, 0.35);
+            head.rotation.y += (yaw - head.rotation.y) * Math.min(1, dt * 5.5);
+            head.rotation.x += (pitch - head.rotation.x) * Math.min(1, dt * 5.5);
+            head.rotation.z = Math.sin(elapsed * 1.6) * 0.06 + (this.petReaction * 0.14);
+          }
+        }
+
+        // Ear Twitching
+        this.rig.ears.forEach((e, idx) => {
+          const twitch = Math.sin(elapsed * 2.2 + idx * 2.7) > 0.96 ? 0.18 * e.side : 0;
+          const relax = this.petReaction * 0.25 * e.side;
+          e.pivot.rotation.z = e.baseRotZ + twitch - relax;
+        });
+
+        // Articulated Tail Physics
+        const tailSpeed = (this.mood === 'excited' || this.mood === 'playful' || species === 'dog') ? 6.5 : 2.1;
+        const tailAmp = this.state === 'sleeping' ? 0.04 : (species === 'dog' ? 0.38 : 0.18);
+        this.rig.tailSegs.forEach((seg, i) => {
+          if (species === 'rabbit') {
+            seg.rotation.x = Math.sin(elapsed * 5) * 0.12;
+          } else {
+            seg.rotation.z = Math.sin(elapsed * tailSpeed - i * 0.55) * tailAmp * (1 + i * 0.15);
+            seg.rotation.x = (this.state === 'sleeping' ? 0.25 : 0.14) + Math.cos(elapsed * 1.5 - i * 0.4) * 0.06;
+          }
+        });
+
+        // Fur Shell Ripple when petted
+        if (this.furShells.length && this.petReaction > 0.02) {
+          const ripple = Math.sin(elapsed * 18) * 0.012 * this.petReaction;
+          for (let i = 0; i < this.furShells.length; i++) {
+            const sh = this.furShells[i];
+            const s = sh.baseScale + ripple * sh.frac;
+            sh.mesh.scale.set(s, s, s);
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       6. COZY HOME & PASTEL GARDEN BUILDER (Crisp, Clear, Zero Fog/Haze!)
+       ========================================================================= */
+    const EnvironmentBuilder = {
+      wallMeshes: [],
+      rugMesh: null,
+      flowers: [],
+      butterflies: [],
+      foodBowlPos: new THREE.Vector3(-2.35, 0, 1.55),
+      sofaSeatPos: new THREE.Vector3(0, 0.56, -1.65),
+
+      build(scene, homeConfig) {
+        this.wallMeshes = [];
+        this.flowers = [];
+        this.butterflies = [];
+
+        const woodTex = TextureFactory.createWoodTexture();
+        const floorMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.42, metalness: 0.04 });
+        const roomFloor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.2, 7.6), floorMat);
+        roomFloor.position.set(0, -0.1, 0);
+        roomFloor.receiveShadow = true;
+        scene.add(roomFloor);
+
+        const rugMat = new THREE.MeshStandardMaterial({
+          map: TextureFactory.createFabricTexture(homeConfig.rugColor || '#E8BCCB'),
+          roughness: 0.92
+        });
+        const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.08, 0.032, 48), rugMat);
+        rug.position.set(0, 0.016, 0.35);
+        rug.receiveShadow = true;
+        scene.add(rug);
+        this.rugMesh = rug;
+
+        const wallMat = new THREE.MeshStandardMaterial({ color: homeConfig.wallColor || '#F5EDE1', roughness: 0.85 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: '#FAF8F4', roughness: 0.55 });
+
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.2, 0.24), wallMat);
+        backWall.position.set(0, 2.1, -3.8);
+        backWall.receiveShadow = true;
+        scene.add(backWall);
+        this.wallMeshes.push(backWall);
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.2, 7.6), wallMat);
+        leftWall.position.set(-4.8, 2.1, 0);
+        leftWall.receiveShadow = true;
+        scene.add(leftWall);
+        this.wallMeshes.push(leftWall);
+
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.2, 7.6), wallMat);
+        rightWall.position.set(4.8, 2.1, 0);
+        rightWall.receiveShadow = true;
+        scene.add(rightWall);
+        this.wallMeshes.push(rightWall);
+
+        const baseBack = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.22, 0.08), trimMat);
+        baseBack.position.set(0, 0.11, -3.66);
+        scene.add(baseBack);
+
+        [-3.6, 3.6].forEach(x => {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.2, 0.26), wallMat);
+          pillar.position.set(x, 2.1, 3.8);
+          pillar.castShadow = true;
+          pillar.receiveShadow = true;
+          scene.add(pillar);
+          this.wallMeshes.push(pillar);
+        });
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.72, 0.28), trimMat);
+        lintel.position.set(0, 3.84, 3.8);
+        scene.add(lintel);
+
+        const curtainMat = new THREE.MeshStandardMaterial({ color: '#F4CBB5', roughness: 0.88 });
+        [-2.35, 2.35].forEach(x => {
+          const curt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 3.4, 14), curtainMat);
+          curt.scale.set(0.7, 1, 0.6);
+          curt.position.set(x, 1.85, 3.55);
+          curt.castShadow = true;
+          scene.add(curt);
+        });
+
+        // Cozy Cream Sofa
+        const sofaGroup = new THREE.Group();
+        sofaGroup.position.set(0, 0, -1.85);
+        scene.add(sofaGroup);
+
+        const creamFab = new THREE.MeshStandardMaterial({ map: TextureFactory.createFabricTexture('#FAF6EE'), roughness: 0.90 });
+        const woodLegMat = new THREE.MeshStandardMaterial({ color: '#B88962', roughness: 0.45 });
+
+        const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.36, 1.35), creamFab);
+        sofaBase.position.y = 0.28;
+        sofaBase.castShadow = true; sofaBase.receiveShadow = true;
+        sofaGroup.add(sofaBase);
+
+        [-0.74, 0.74].forEach(x => {
+          const cush = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 1.18), creamFab);
+          cush.position.set(x, 0.50, 0.05);
+          cush.castShadow = true; cush.receiveShadow = true;
+          sofaGroup.add(cush);
+        });
+
+        const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.85, 0.34), creamFab);
+        sofaBack.position.set(0, 0.84, -0.52);
+        sofaBack.castShadow = true; sofaBack.receiveShadow = true;
+        sofaGroup.add(sofaBack);
+
+        [-1.48, 1.48].forEach(x => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 1.34), creamFab);
+          arm.position.set(x, 0.58, 0);
+          arm.castShadow = true;
+          sofaGroup.add(arm);
+        });
+
+        [[-1.35, -0.5], [1.35, -0.5], [-1.35, 0.5], [1.35, 0.5]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.16, 10), woodLegMat);
+          leg.position.set(lx, 0.08, lz);
+          sofaGroup.add(leg);
+        });
+
+        const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), new THREE.MeshStandardMaterial({ color: '#E8BCCB', roughness: 0.88 }));
+        p1.scale.set(1.0, 0.9, 0.45);
+        p1.position.set(-1.05, 0.78, -0.22);
+        p1.rotation.set(-0.2, 0.28, 0.12);
+        p1.castShadow = true;
+        sofaGroup.add(p1);
+
+        const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), new THREE.MeshStandardMaterial({ color: '#F6E4A6', roughness: 0.88 }));
+        p2.scale.set(1.0, 0.9, 0.45);
+        p2.position.set(1.05, 0.76, -0.22);
+        p2.rotation.set(-0.2, -0.25, -0.1);
+        p2.castShadow = true;
+        sofaGroup.add(p2);
+
+        // Multi-Tier Cat Tree
+        const catTree = new THREE.Group();
+        catTree.position.set(3.25, 0, -2.0);
+        scene.add(catTree);
+        const sisalMat = new THREE.MeshStandardMaterial({ color: '#E6CFA8', roughness: 0.95 });
+        const plushMint = new THREE.MeshStandardMaterial({ color: '#C1DFC9', roughness: 0.9 });
+
+        const ctBase = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.68, 0.12, 24), plushMint);
+        ctBase.position.y = 0.06;
+        ctBase.castShadow = true; ctBase.receiveShadow = true;
+        catTree.add(ctBase);
+
+        const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.15, 16), sisalMat);
+        post1.position.set(-0.18, 0.62, 0);
+        post1.castShadow = true;
+        catTree.add(post1);
+
+        const perch1 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.10, 24), plushMint);
+        perch1.position.set(-0.18, 1.22, 0);
+        perch1.castShadow = true; perch1.receiveShadow = true;
+        catTree.add(perch1);
+
+        const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.75, 16), sisalMat);
+        post2.position.set(0.24, 0.92, -0.1);
+        post2.castShadow = true;
+        catTree.add(post2);
+
+        const topBed = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#FAF8F4', roughness: 0.92 }));
+        topBed.position.set(0.24, 1.84, -0.1);
+        topBed.castShadow = true;
+        catTree.add(topBed);
+
+        // Food & Water Bowls
+        const bowlGroup = new THREE.Group();
+        bowlGroup.position.copy(this.foodBowlPos);
+        scene.add(bowlGroup);
+
+        const matTray = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.025, 0.56), new THREE.MeshStandardMaterial({ color: '#D5C9EE', roughness: 0.8 }));
+        matTray.position.y = 0.012;
+        matTray.receiveShadow = true;
+        bowlGroup.add(matTray);
+
+        const foodBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.12, 24), new THREE.MeshStandardMaterial({ color: '#C1DFC9', roughness: 0.25 }));
+        foodBowl.position.set(-0.28, 0.07, 0);
+        foodBowl.castShadow = true;
+        bowlGroup.add(foodBowl);
+        const kibble = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshStandardMaterial({ color: '#B57B4C', roughness: 0.85 }));
+        kibble.scale.set(1, 0.35, 1);
+        kibble.position.set(-0.28, 0.11, 0);
+        bowlGroup.add(kibble);
+
+        const waterBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.12, 24), new THREE.MeshStandardMaterial({ color: '#C2DDF0', roughness: 0.25 }));
+        waterBowl.position.set(0.28, 0.07, 0);
+        waterBowl.castShadow = true;
+        bowlGroup.add(waterBowl);
+        const water = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), new THREE.MeshPhysicalMaterial({ color: '#8ED8F8', roughness: 0.06, clearcoat: 1.0 }));
+        water.rotation.x = -Math.PI / 2;
+        water.position.set(0.28, 0.122, 0);
+        bowlGroup.add(water);
+
+        // Warm Floor Lamp & Framed Art
+        const lampGroup = new THREE.Group();
+        lampGroup.position.set(-3.3, 0, -2.5);
+        scene.add(lampGroup);
+        const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.05, 12), woodLegMat);
+        lampPole.position.y = 1.02;
+        lampPole.castShadow = true;
+        lampGroup.add(lampPole);
+        const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.06, 20), woodLegMat);
+        lampBase.position.y = 0.03;
+        lampGroup.add(lampBase);
+        const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 0.44, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#FFF4DC', emissive: '#FFE0A3', emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.7 }));
+        lampShade.position.y = 2.02;
+        lampGroup.add(lampShade);
+
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.95, 0.06), woodLegMat);
+        frame.position.set(0, 2.25, -3.65);
+        scene.add(frame);
+        const canvasArt = new THREE.Mesh(new THREE.PlaneGeometry(1.20, 0.80), new THREE.MeshStandardMaterial({ color: '#C2DDF0', roughness: 0.8 }));
+        canvasArt.position.set(0, 2.25, -3.61);
+        scene.add(canvasArt);
+        const artSun = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), new THREE.MeshBasicMaterial({ color: '#F6E4A6' }));
+        artSun.position.set(0.25, 2.38, -3.605);
+        scene.add(artSun);
+
+        // Adjacent Sunlit Pastel Garden
+        const grassTex = TextureFactory.createGrassTexture();
+        const lawnMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.88 });
+        const lawn = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), lawnMat);
+        lawn.rotation.x = -Math.PI / 2;
+        lawn.position.set(0, -0.02, 12.2);
+        lawn.receiveShadow = true;
+        scene.add(lawn);
+
+        const stoneMat = new THREE.MeshStandardMaterial({ color: '#F5EDE1', roughness: 0.75 });
+        for (let i = 0; i < 6; i++) {
+          const st = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.05, 18), stoneMat);
+          st.position.set(Math.sin(i * 0.7) * 0.45, 0.01, 4.5 + i * 1.05);
+          st.receiveShadow = true;
+          scene.add(st);
+        }
+
+        const fenceMat = new THREE.MeshStandardMaterial({ color: '#FAF8F4', roughness: 0.55 });
+        for (let x = -7.5; x <= 7.5; x += 0.75) {
+          const picket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.06), fenceMat);
+          picket.position.set(x, 0.52, 12.4);
+          picket.castShadow = true;
+          scene.add(picket);
+        }
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(15.4, 0.09, 0.05), fenceMat);
+        rail.position.set(0, 0.72, 12.37);
+        scene.add(rail);
+
+        const treeSpots = [
+          { x: -4.6, z: 7.4, color: '#F2B8CB', scale: 1.15 },
+          { x: 4.9, z: 8.6, color: '#F4CBB5', scale: 1.05 },
+          { x: -3.2, z: 11.2, color: '#B4DDB8', scale: 0.95 },
+          { x: 3.6, z: 11.4, color: '#D5C9EE', scale: 0.92 }
+        ];
+        treeSpots.forEach(ts => {
+          const tg = new THREE.Group();
+          tg.position.set(ts.x, 0, ts.z);
+          tg.scale.setScalar(ts.scale);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 12), new THREE.MeshStandardMaterial({ color: '#B68A66', roughness: 0.85 }));
+          trunk.position.y = 1.1;
+          trunk.castShadow = true;
+          tg.add(trunk);
+
+          const crownMat = new THREE.MeshStandardMaterial({ color: ts.color, roughness: 0.78 });
+          [[0, 2.6, 0, 1.15], [-0.75, 2.25, 0.35, 0.82], [0.72, 2.3, -0.25, 0.86], [0.1, 3.25, 0.2, 0.78]].forEach(([cx, cy, cz, cr]) => {
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(cr, 18, 14), crownMat);
+            puff.position.set(cx, cy, cz);
+            puff.castShadow = true;
+            tg.add(puff);
+          });
+          scene.add(tg);
+        });
+
+        const pondRim = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.14, 10, 32), new THREE.MeshStandardMaterial({ color: '#E8DFD3', roughness: 0.8 }));
+        pondRim.rotation.x = Math.PI / 2;
+        pondRim.position.set(3.2, 0.04, 6.4);
+        scene.add(pondRim);
+        const pondWater = new THREE.Mesh(new THREE.CircleGeometry(1.32, 32), new THREE.MeshPhysicalMaterial({ color: '#7ED4F0', roughness: 0.08, clearcoat: 1.0 }));
+        pondWater.rotation.x = -Math.PI / 2;
+        pondWater.position.set(3.2, 0.03, 6.4);
+        scene.add(pondWater);
+
+        const flowerColors = ['#F29CB8', '#F6E4A6', '#D5C9EE', '#FAF8F4', '#F4B896'];
+        const stemMat = new THREE.MeshStandardMaterial({ color: '#6FB572', roughness: 0.75 });
+        for (let i = 0; i < 36; i++) {
+          const fx = (Math.random() - 0.5) * 12;
+          const fz = 4.6 + Math.random() * 7.2;
+          if (Math.hypot(fx, fz - 7.5) < 1.35) continue;
+          if (Math.hypot(fx - 3.2, fz - 6.4) < 1.65) continue;
+          const fg = new THREE.Group();
+          fg.position.set(fx, 0, fz);
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.32, 6), stemMat);
+          stem.position.y = 0.16;
+          fg.add(stem);
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshStandardMaterial({ color: flowerColors[i % flowerColors.length], roughness: 0.55 }));
+          head.scale.set(1.1, 0.65, 1.1);
+          head.position.y = 0.34;
+          fg.add(head);
+          scene.add(fg);
+          this.flowers.push({ group: fg, phase: Math.random() * Math.PI * 2 });
+        }
+
+        const bColors = ['#F6E4A6', '#E8BCCB', '#C2DDF0', '#D5C9EE'];
+        for (let b = 0; b < 4; b++) {
+          const bg = new THREE.Group();
+          const wMat = new THREE.MeshBasicMaterial({ color: bColors[b], side: THREE.DoubleSide });
+          const wGeo = new THREE.CircleGeometry(0.09, 10);
+          const wl = new THREE.Mesh(wGeo, wMat); wl.position.x = -0.07;
+          const wr = new THREE.Mesh(wGeo, wMat); wr.position.x = 0.07;
+          bg.add(wl, wr);
+          scene.add(bg);
+          this.butterflies.push({
+            group: bg, wl, wr,
+            centerX: (b - 1.5) * 2.1,
+            centerZ: 6.8 + (b % 2) * 2.1,
+            speed: 0.6 + b * 0.15,
+            phase: b * 1.7
+          });
+        }
+      },
+
+      setWallColor(hex) { this.wallMeshes.forEach(m => m.material.color.set(hex)); },
+      setRugColor(hex) {
+        if (!this.rugMesh) return;
+        this.rugMesh.material.map = TextureFactory.createFabricTexture(hex);
+        this.rugMesh.material.needsUpdate = true;
+      },
+
+      update(elapsed) {
+        for (let i = 0; i < this.flowers.length; i++) {
+          const f = this.flowers[i];
+          f.group.rotation.z = Math.sin(elapsed * 1.8 + f.phase) * 0.10;
+        }
+        for (let i = 0; i < this.butterflies.length; i++) {
+          const b = this.butterflies[i];
+          const tVal = elapsed * b.speed + b.phase;
+          b.group.position.set(
+            b.centerX + Math.sin(tVal) * 1.6,
+            0.95 + Math.sin(tVal * 2.3) * 0.35,
+            b.centerZ + Math.cos(tVal * 0.8) * 1.3
+          );
+          b.group.rotation.y = Math.atan2(Math.cos(tVal) * 1.6, -Math.sin(tVal * 0.8) * 1.3);
+          const flap = Math.sin(elapsed * 16 + b.phase) * 0.85;
+          b.wl.rotation.y = flap;
+          b.wr.rotation.y = -flap;
+        }
+      }
+    };
+
+    /* =========================================================================
+       7. MAIN 3D ENGINE, LIGHTING (CRISP & CLEAR — NO FOG/HAZE), TOYS & WEATHER
+       ========================================================================= */
+    const Engine = {
+      scene: null,
+      camera: null,
+      renderer: null,
+      sunLight: null,
+      hemiLight: null,
+      fillLight: null,
+      pet: null,
+      raycaster: new THREE.Raycaster(),
+      pointer: new THREE.Vector2(),
+      mode: 'pet',
+      zone: 'room',
+      zenMode: false,
+      photoMode: false,
+
+      camYaw: 0.38,
+      camPitch: 0.36,
+      camDist: 4.2,
+      camTarget: new THREE.Vector3(0, 0.62, -1.2),
+      desiredTarget: new THREE.Vector3(0, 0.62, -1.2),
+      desiredDist: 4.2,
+
+      isPointerDown: false,
+      isPettingDrag: false,
+      lastX: 0,
+      lastY: 0,
+      petDragAccum: 0,
+
+      ball: { mesh: null, vel: new THREE.Vector3(), active: false },
+      feather: { group: null, pos: new THREE.Vector3(0, 0.8, 0), visible: false },
+      weatherParticles: null,
+      weatherType: 'clear',
+      aiDecisionTimer: 3.5,
+
+      init() {
+        const container = document.getElementById('canvas-container');
+        this.scene = new THREE.Scene();
+        // ZERO FOG — crisp, vibrant, crystal-clear colors!
+        this.scene.fog = null;
+        this.scene.background = new THREE.Color('#9AD0F5');
+
+        this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 90);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+        this.renderer.setSize(container.clientWidth, container.clientHeight);
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.06;
+        container.appendChild(this.renderer.domElement);
+
+        this.hemiLight = new THREE.HemisphereLight('#EBF6FF', '#F2DFC8', 0.88);
+        this.scene.add(this.hemiLight);
+
+        this.sunLight = new THREE.DirectionalLight('#FFF6E3', 1.25);
+        this.sunLight.position.set(6.5, 10.5, 7.5);
+        this.sunLight.castShadow = true;
+        this.sunLight.shadow.mapSize.set(2048, 2048);
+        this.sunLight.shadow.camera.near = 1;
+        this.sunLight.shadow.camera.far = 34;
+        this.sunLight.shadow.camera.left = -10;
+        this.sunLight.shadow.camera.right = 10;
+        this.sunLight.shadow.camera.top = 12;
+        this.sunLight.shadow.camera.bottom = -10;
+        this.sunLight.shadow.bias = -0.0005;
+        this.scene.add(this.sunLight);
+
+        this.fillLight = new THREE.DirectionalLight('#D9EBFF', 0.38);
+        this.fillLight.position.set(-6, 5, -4);
+        this.scene.add(this.fillLight);
+
+        const prof = SaveManager.getProfile();
+        EnvironmentBuilder.build(this.scene, prof.home);
+        this.buildToys();
+        this.loadActivePet(true);
+
+        this.applyGraphics(prof.settings.graphics);
+        this.applyTimeOfDay(prof.home.timeOfDay);
+        this.applyWeather(prof.home.weather);
+
+        window.addEventListener('resize', () => this.onResize());
+        this.bindPointerEvents(container);
+
+        this.clock = new THREE.Clock();
+        this.animate();
+      },
+
+      buildToys() {
+        const ballMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 20, 16),
+          new THREE.MeshStandardMaterial({ color: '#F6E4A6', roughness: 0.55 })
+        );
+        ballMesh.castShadow = true;
+        ballMesh.visible = false;
+        this.scene.add(ballMesh);
+        this.ball.mesh = ballMesh;
+
+        const fg = new THREE.Group();
+        const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.55, 8), new THREE.MeshStandardMaterial({ color: '#E8BCCB' }));
+        wand.position.y = 0.28;
+        fg.add(wand);
+        const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), new THREE.MeshStandardMaterial({ color: '#F4976C', roughness: 0.6 }));
+        f1.scale.set(0.4, 1.6, 0.9);
+        f1.position.set(0, -0.02, 0);
+        fg.add(f1);
+        fg.visible = false;
+        this.scene.add(fg);
+        this.feather.group = fg;
+      },
+
+      loadActivePet(startOnSofa) {
+        if (this.pet) this.scene.remove(this.pet.root);
+        const prof = SaveManager.getProfile();
+        const petData = SaveManager.getActivePet();
+        this.pet = new PetEntity(petData, prof.settings.graphics);
+        if (startOnSofa) {
+          this.pet.root.position.copy(EnvironmentBuilder.sofaSeatPos);
+          this.pet.root.rotation.y = 0.35;
+          this.pet.setState('sleeping', 'sleepy');
+          this.pet.onSofa = true;
+          this.desiredTarget.set(0, 0.68, -1.55);
+          this.desiredDist = 3.2;
+        } else {
+          this.pet.root.position.set(0, 0, this.zone === 'garden' ? 6.8 : 0.4);
+          this.pet.setState('idle', 'happy');
+          this.pet.onSofa = false;
+        }
+        this.scene.add(this.pet.root);
+        UI.updatePetHUD();
+      },
+
+      applyGraphics(preset) {
+        const dpr = window.devicePixelRatio || 1;
+        if (preset === 'low') {
+          this.renderer.setPixelRatio(Math.min(dpr, 1.0));
+          this.sunLight.shadow.mapSize.set(512, 512);
+        } else if (preset === 'medium') {
+          this.renderer.setPixelRatio(Math.min(dpr, 1.35));
+          this.sunLight.shadow.mapSize.set(1024, 1024);
+        } else if (preset === 'ultra') {
+          this.renderer.setPixelRatio(Math.min(dpr, 2.0));
+          this.sunLight.shadow.mapSize.set(2048, 2048);
+        } else {
+          this.renderer.setPixelRatio(Math.min(dpr, 1.75));
+          this.sunLight.shadow.mapSize.set(2048, 2048);
+        }
+        if (this.sunLight.shadow.map) {
+          this.sunLight.shadow.map.dispose();
+          this.sunLight.shadow.map = null;
+        }
+        if (this.pet) {
+          const pos = this.pet.root.position.clone();
+          const rot = this.pet.root.rotation.y;
+          const st = this.pet.state;
+          this.pet.buildMesh(preset);
+          this.pet.root.position.copy(pos);
+          this.pet.root.rotation.y = rot;
+          this.pet.state = st;
+        }
+      },
+
+      applyTimeOfDay(timeKey) {
+        const presets = {
+          morning:   { bg: '#A6DBFA', sun: '#FFF9EB', sunInt: 1.22, hemiSky: '#F0F9FF', hemiGnd: '#F4E5D2', hemiInt: 0.90, pos: [8, 8.5, 5], exp: 1.05 },
+          afternoon: { bg: '#9AD0F5', sun: '#FFF5DC', sunInt: 1.28, hemiSky: '#EBF6FF', hemiGnd: '#F2DFC8', hemiInt: 0.88, pos: [6.5, 10.5, 7.5], exp: 1.06 },
+          sunset:    { bg: '#F4B8A8', sun: '#FFD29E', sunInt: 1.35, hemiSky: '#FFE0CC', hemiGnd: '#D9B8C4', hemiInt: 0.82, pos: [-9, 4.5, 7], exp: 1.04 },
+          evening:   { bg: '#2B3A67', sun: '#B8D4FF', sunInt: 0.72, hemiSky: '#6C84BD', hemiGnd: '#5B4D6B', hemiInt: 0.72, pos: [-5, 9, 6], exp: 0.98 }
+        };
+        const p = presets[timeKey] || presets.afternoon;
+        this.scene.background.set(p.bg);
+        this.sunLight.color.set(p.sun);
+        this.sunLight.intensity = p.sunInt;
+        this.sunLight.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        this.hemiLight.color.set(p.hemiSky);
+        this.hemiLight.groundColor.set(p.hemiGnd);
+        this.hemiLight.intensity = p.hemiInt;
+        this.renderer.toneMappingExposure = p.exp;
+      },
+
+      applyWeather(weatherKey) {
+        this.weatherType = weatherKey;
+        AudioManager.updateWeatherAmbience(weatherKey);
+        if (this.weatherParticles) {
+          this.scene.remove(this.weatherParticles);
+          this.weatherParticles.geometry.dispose();
+          this.weatherParticles.material.dispose();
+          this.weatherParticles = null;
+        }
+        if (weatherKey === 'clear') return;
+
+        const count = weatherKey === 'rain' ? 420 : 220;
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 18;
+          positions[i * 3 + 1] = Math.random() * 8;
+          positions[i * 3 + 2] = 2 + Math.random() * 14;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const color = weatherKey === 'petals' ? '#F5B3C8' : (weatherKey === 'rain' ? '#9FD8FA' : '#FFFFFF');
+        const mat = new THREE.PointsMaterial({ color, size: weatherKey === 'rain' ? 0.08 : 0.14, transparent: true, opacity: 0.9 });
+        this.weatherParticles = new THREE.Points(geo, mat);
+        this.scene.add(this.weatherParticles);
+      },
+
+      setZone(zone) {
+        this.zone = zone;
+        document.getElementById('zone-room-btn').classList.toggle('active', zone === 'room');
+        document.getElementById('zone-garden-btn').classList.toggle('active', zone === 'garden');
+        if (zone === 'garden') {
+          this.desiredTarget.set(0, 0.5, 7.2);
+          this.desiredDist = 5.4;
+          if (this.pet) {
+            this.pet.onSofa = false;
+            this.pet.targetPos = new THREE.Vector3(0, 0, 6.8);
+            this.pet.setState('running', 'excited');
+          }
+        } else {
+          this.desiredTarget.set(0, 0.6, -0.5);
+          this.desiredDist = 4.2;
+          if (this.pet) {
+            this.pet.targetPos = new THREE.Vector3(0, 0, 0.4);
+            this.pet.setState('walking', 'happy');
+          }
+        }
+      },
+
+      callPet() {
+        AudioManager.unlock();
+        if (!this.pet) return;
+        const dest = this.zone === 'garden' ? new THREE.Vector3(0, 0, 6.5) : new THREE.Vector3(0, 0, 0.65);
+        this.pet.onSofa = false;
+        this.pet.targetPos = dest;
+        this.pet.setState('running', 'affectionate');
+        AudioManager.playPetVoice(this.pet.data.species);
+        this.spawnScreenFX(window.innerWidth * 0.5, window.innerHeight * 0.45, '💖');
+        this.addBond(5);
+      },
+
+      doTrick() {
+        AudioManager.unlock();
+        if (!this.pet) return;
+        this.pet.onSofa = false;
+        this.pet.root.position.y = 0;
+        this.pet.setState('trick', 'excited');
+        AudioManager.playPetVoice(this.pet.data.species);
+        AudioManager.playSparkle();
+        this.spawnScreenFX(window.innerWidth * 0.5, window.innerHeight * 0.45, '✨');
+        this.addBond(8);
+        UI.updatePetHUD();
+      },
+
+      addBond(amount) {
+        const petData = SaveManager.getActivePet();
+        petData.bondXp += amount;
+        const needed = petData.bondLevel * 50;
+        if (petData.bondXp >= needed) {
+          petData.bondXp -= needed;
+          petData.bondLevel++;
+          AudioManager.playSparkle();
+          UI.showToast(`💖 ${petData.name} — ${t('bondUp')} (Lv.${petData.bondLevel})`);
+        }
+        SaveManager.save();
+        UI.updatePetHUD();
+      },
+
+      spawnScreenFX(x, y, emoji) {
+        const el = document.createElement('div');
+        el.className = 'float-fx';
+        el.textContent = emoji;
+        el.style.left = (x + (Math.random() - 0.5) * 28) + 'px';
+        el.style.top = (y + (Math.random() - 0.5) * 18) + 'px';
+        document.getElementById('fx-layer').appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      },
+
+      bindPointerEvents(container) {
+        const updatePointer = (clientX, clientY) => {
+          const rect = container.getBoundingClientRect();
+          this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        };
+
+        container.addEventListener('pointerdown', (e) => {
+          AudioManager.unlock();
+          this.isPointerDown = true;
+          this.lastX = e.clientX;
+          this.lastY = e.clientY;
+          updatePointer(e.clientX, e.clientY);
+
+          this.raycaster.setFromCamera(this.pointer, this.camera);
+          const petHits = this.pet ? this.raycaster.intersectObjects(this.pet.interactMeshes, false) : [];
+
+          if (petHits.length > 0 && (this.mode === 'pet' || this.mode === 'brush' || this.mode === 'bath')) {
+            this.isPettingDrag = true;
+            this.handlePetTouch(e.clientX, e.clientY, petHits[0].object.userData.zone);
+            return;
+          }
+
+          if (this.mode === 'ball') { this.throwBallAtPointer(); return; }
+          if (this.mode === 'treat') { this.giveTreat(); return; }
+          if (this.mode === 'walk') { this.walkToPointer(); return; }
+
+          container.classList.add('dragging');
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          updatePointer(e.clientX, e.clientY);
+          if (this.mode === 'feather') this.updateFeatherFromPointer();
+          if (!this.isPointerDown) return;
+
+          if (this.isPettingDrag) {
+            const dist = Math.hypot(e.clientX - this.lastX, e.clientY - this.lastY);
+            this.petDragAccum += dist;
+            this.lastX = e.clientX;
+            this.lastY = e.clientY;
+            if (this.petDragAccum > 38) {
+              this.petDragAccum = 0;
+              this.handlePetTouch(e.clientX, e.clientY, 'back');
+            }
+            return;
+          }
+
+          const dx = e.clientX - this.lastX;
+          const dy = e.clientY - this.lastY;
+          this.lastX = e.clientX;
+          this.lastY = e.clientY;
+          this.camYaw -= dx * 0.0065;
+          this.camPitch = THREE.MathUtils.clamp(this.camPitch + dy * 0.0055, 0.14, 1.12);
+        });
+
+        window.addEventListener('pointerup', () => {
+          this.isPointerDown = false;
+          this.isPettingDrag = false;
+          container.classList.remove('dragging');
+        });
+
+        container.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          this.desiredDist = THREE.MathUtils.clamp(this.desiredDist + e.deltaY * 0.003, 2.0, 9.5);
+        }, { passive: false });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            UI.closeModal();
+            if (this.zenMode) UI.toggleZen(false);
+            if (this.photoMode) UI.togglePhoto(false);
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'a') this.camYaw -= 0.09;
+          if (e.key === 'ArrowRight' || e.key === 'd') this.camYaw += 0.09;
+          if (e.key === 'ArrowUp' || e.key === 'w') this.desiredDist = Math.max(2.0, this.desiredDist - 0.35);
+          if (e.key === 'ArrowDown' || e.key === 's') this.desiredDist = Math.min(9.5, this.desiredDist + 0.35);
+        });
+      },
+
+      handlePetTouch(clientX, clientY, zone) {
+        if (!this.pet) return;
+        if (this.pet.state === 'sleeping') {
+          this.pet.setState('stretching', 'affectionate');
+          AudioManager.playPetVoice(this.pet.data.species);
+        } else if (this.pet.state !== 'sitting') {
+          this.pet.mood = 'affectionate';
+        }
+        this.pet.petReaction = 1.0;
+
+        if (this.mode === 'brush') {
+          AudioManager.playSparkle();
+          this.spawnScreenFX(clientX, clientY, '✨');
+          this.addBond(3);
+        } else if (this.mode === 'bath') {
+          AudioManager.playBubble();
+          this.spawnScreenFX(clientX, clientY, '🫧');
+          this.addBond(3);
+        } else {
+          if (this.pet.data.species === 'cat') AudioManager.playPurr();
+          else AudioManager.playChirp();
+          this.spawnScreenFX(clientX, clientY, zone === 'head' ? '💕' : '💖');
+          this.addBond(2);
+        }
+        UI.updatePetHUD();
+      },
+
+      getGroundHit() {
+        this.raycaster.setFromCamera(this.pointer, this.camera);
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const pt = new THREE.Vector3();
+        this.raycaster.ray.intersectPlane(plane, pt);
+        pt.x = THREE.MathUtils.clamp(pt.x, -4.1, 4.1);
+        pt.z = THREE.MathUtils.clamp(pt.z, -2.8, 11.4);
+        return pt;
+      },
+
+      throwBallAtPointer() {
+        const hit = this.getGroundHit();
+        const start = this.camera.position.clone().add(new THREE.Vector3(0, -0.4, 0));
+        this.ball.mesh.position.copy(start);
+        this.ball.mesh.visible = true;
+        this.ball.active = true;
+        const dir = hit.clone().sub(start);
+        this.ball.vel.set(dir.x * 1.4, 3.6, dir.z * 1.4);
+        AudioManager.playBounce();
+        if (this.pet) {
+          this.pet.onSofa = false;
+          this.pet.targetPos = hit.clone();
+          this.pet.setState('running', 'playful');
+          AudioManager.playPetVoice(this.pet.data.species);
+          this.addBond(4);
+        }
+      },
+
+      updateFeatherFromPointer() {
+        const hit = this.getGroundHit();
+        this.feather.pos.set(hit.x, 0.72, hit.z);
+        this.feather.group.position.copy(this.feather.pos);
+        this.feather.group.visible = true;
+        this.feather.visible = true;
+        if (this.pet && this.pet.state !== 'running') {
+          const dist = this.pet.root.position.distanceTo(hit);
+          if (dist > 0.9 && dist < 4.5) {
+            this.pet.onSofa = false;
+            this.pet.targetPos = hit.clone();
+            this.pet.setState('walking', 'curious');
+          }
+        }
+      },
+
+      giveTreat() {
+        if (!this.pet) return;
+        this.pet.onSofa = false;
+        this.pet.targetPos = EnvironmentBuilder.foodBowlPos.clone().add(new THREE.Vector3(0.55, 0, 0.25));
+        this.pet.setState('walking', 'excited');
+        setTimeout(() => {
+          if (this.pet) {
+            this.pet.setState('eating', 'happy');
+            AudioManager.playCrunch();
+            this.spawnScreenFX(window.innerWidth * 0.5, window.innerHeight * 0.52, '🍪');
+            this.addBond(6);
+          }
+        }, 900);
+      },
+
+      walkToPointer() {
+        if (!this.pet) return;
+        const hit = this.getGroundHit();
+        this.pet.onSofa = false;
+        this.pet.targetPos = hit;
+        this.pet.setState('walking', 'curious');
+        this.spawnScreenFX(this.lastX, this.lastY, '🐾');
+      },
+
+      runAutonomousAI(dt) {
+        if (!this.pet || this.pet.targetPos) return;
+        this.aiDecisionTimer -= dt;
+        if (this.aiDecisionTimer > 0) return;
+
+        const traits = this.pet.data.personality;
+        this.aiDecisionTimer = 4.5 + Math.random() * 5.0;
+
+        if (this.pet.state === 'sleeping') {
+          if (Math.random() < traits.curiosity * 0.35) this.pet.setState('stretching', 'relaxed');
+          return;
+        }
+
+        const roll = Math.random();
+        if (roll < 0.36) {
+          const zMin = this.zone === 'garden' ? 4.8 : -0.6;
+          const zMax = this.zone === 'garden' ? 10.2 : 2.8;
+          this.pet.onSofa = false;
+          this.pet.targetPos = new THREE.Vector3((Math.random() - 0.5) * 5.2, 0, zMin + Math.random() * (zMax - zMin));
+          this.pet.setState('walking', 'curious');
+        } else if (roll < 0.62) {
+          this.pet.setState('sitting', 'relaxed');
+        } else if (roll < 0.78) {
+          this.pet.setState('stretching', 'happy');
+        } else if (roll < 0.90 && traits.calmness > 0.5) {
+          this.pet.setState('sleeping', 'sleepy');
+        }
+        UI.updatePetHUD();
+      },
+
+      onResize() {
+        const container = document.getElementById('canvas-container');
+        if (!container) return;
+        this.camera.aspect = container.clientWidth / container.clientHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(container.clientWidth, container.clientHeight);
+      },
+
+      animate() {
+        requestAnimationFrame(() => this.animate());
+        const dt = Math.min(this.clock.getDelta(), 0.05);
+        const elapsed = this.clock.getElapsedTime();
+
+        EnvironmentBuilder.update(elapsed);
+
+        if (this.ball.active) {
+          this.ball.vel.y -= 9.8 * dt;
+          this.ball.mesh.position.addScaledVector(this.ball.vel, dt);
+          if (this.ball.mesh.position.y < 0.13) {
+            this.ball.mesh.position.y = 0.13;
+            if (Math.abs(this.ball.vel.y) > 0.6) AudioManager.playBounce();
+            this.ball.vel.y = -this.ball.vel.y * 0.52;
+            this.ball.vel.x *= 0.84;
+            this.ball.vel.z *= 0.84;
+          }
+          if (this.ball.vel.lengthSq() < 0.02 && this.ball.mesh.position.y <= 0.14) {
+            this.ball.vel.set(0, 0, 0);
+          }
+        }
+
+        if (this.pet) {
+          this.runAutonomousAI(dt);
+          this.pet.update(
+            dt,
+            elapsed,
+            this.ball,
+            this.mode === 'feather' && this.feather.visible ? this.feather.pos : null,
+            this.camera.position
+          );
+          if (!this.zenMode) {
+            this.desiredTarget.lerp(
+              new THREE.Vector3(this.pet.root.position.x, this.pet.root.position.y + 0.48, this.pet.root.position.z),
+              Math.min(1, dt * 1.8)
+            );
+          }
+        }
+
+        if (this.weatherParticles) {
+          const posAttr = this.weatherParticles.geometry.attributes.position;
+          const fallSpeed = this.weatherType === 'rain' ? 9.5 : 1.15;
+          for (let i = 0; i < posAttr.count; i++) {
+            let y = posAttr.getY(i) - fallSpeed * dt;
+            let x = posAttr.getX(i) + (this.weatherType === 'rain' ? 0 : Math.sin(elapsed + i) * 0.35 * dt);
+            if (y < 0) {
+              y = 7.5 + Math.random() * 1.5;
+              x = (Math.random() - 0.5) * 18;
+            }
+            posAttr.setXY(i, x, y);
+          }
+          posAttr.needsUpdate = true;
+        }
+
+        if (this.zenMode) {
+          this.camYaw += dt * 0.12;
+          if (this.pet) {
+            this.desiredTarget.set(this.pet.root.position.x, this.pet.root.position.y + 0.45, this.pet.root.position.z);
+          }
+        }
+        this.camTarget.lerp(this.desiredTarget, Math.min(1, dt * 5));
+        this.camDist += (this.desiredDist - this.camDist) * Math.min(1, dt * 6);
+
+        const cx = this.camTarget.x + Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+        const cy = Math.max(0.45, this.camTarget.y + Math.sin(this.camPitch) * this.camDist);
+        const cz = this.camTarget.z + Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDist;
+        this.camera.position.set(cx, cy, cz);
+        this.camera.lookAt(this.camTarget);
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    };
+
+    /* =========================================================================
+       8. UI MANAGER (Profiles, Adoption, Fashion, Home, Photo, Zen, Settings)
+       ========================================================================= */
+    const UI = {
+      toastTimer: null,
+      hintTimer: null,
+
+      init() {
+        this.renderProfileSelector();
+        this.bindEvents();
+        this.applyTranslations();
+      },
+
+      showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      },
+
+      showHint(text) {
+        const el = document.getElementById('hint-pill');
+        el.textContent = text;
+        el.classList.add('visible');
+        clearTimeout(this.hintTimer);
+        this.hintTimer = setTimeout(() => el.classList.remove('visible'), 3600);
+      },
+
+      applyTranslations() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+        this.updatePetHUD();
+        this.renderProfileSelector();
+      },
+
+      renderProfileSelector() {
+        const grid = document.getElementById('profile-cards');
+        grid.innerHTML = '';
+        ['p1', 'p2'].forEach(pid => {
+          const p = SaveManager.data.profiles[pid];
+          const card = document.createElement('button');
+          card.className = 'profile-card';
+          card.innerHTML = `
+            <div class="profile-avatar" style="background:${p.color}">${p.avatar}</div>
+            <div class="profile-name">${p.name}</div>
+            <div class="profile-meta">🐾 ${p.pets.length} ${t('petsCount')}</div>
+          `;
+          card.addEventListener('click', () => this.selectProfile(pid));
+          grid.appendChild(card);
+        });
+      },
+
+      selectProfile(pid) {
+        AudioManager.unlock();
+        SaveManager.activeProfileId = pid;
+        const prof = SaveManager.getProfile();
+        currentLang = prof.settings.lang || 'tr';
+        document.getElementById('welcome-overlay').classList.add('hidden');
+        this.applyTranslations();
+        EnvironmentBuilder.setWallColor(prof.home.wallColor);
+        EnvironmentBuilder.setRugColor(prof.home.rugColor);
+        Engine.applyTimeOfDay(prof.home.timeOfDay);
+        Engine.applyWeather(prof.home.weather);
+        Engine.applyGraphics(prof.settings.graphics);
+        Engine.loadActivePet(true);
+        this.showHint(t('hints.pet'));
+      },
+
+      updatePetHUD() {
+        if (!Engine.pet) return;
+        const p = Engine.pet.data;
+        const emoji = p.species === 'dog' ? '🐶' : (p.species === 'rabbit' ? '🐰' : '🐱');
+        document.getElementById('open-pets-btn').textContent = emoji;
+        document.getElementById('hud-pet-name').textContent = p.name;
+        document.getElementById('hud-pet-mood').textContent = t('moods.' + (Engine.pet.mood || 'happy'));
+        document.getElementById('hud-bond-hearts').textContent = `♥ Lv.${p.bondLevel}`;
+        const pct = Math.min(100, Math.round((p.bondXp / (p.bondLevel * 50)) * 100));
+        document.getElementById('hud-bond-fill').style.width = pct + '%';
+      },
+
+      setMode(mode) {
+        Engine.mode = mode;
+        Engine.feather.group.visible = (mode === 'feather');
+        Engine.feather.visible = (mode === 'feather');
+        const container = document.getElementById('canvas-container');
+        container.className = 'mode-' + mode;
+        document.querySelectorAll('#action-dock .dock-btn[data-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+        });
+        const hint = t('hints.' + mode);
+        if (hint) this.showHint(hint);
+      },
+
+      openModal(title, htmlContent) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = htmlContent;
+        document.getElementById('modal-backdrop').classList.add('open');
+      },
+
+      closeModal() {
+        document.getElementById('modal-backdrop').classList.remove('open');
+      },
+
+      openMyPetsModal() {
+        const prof = SaveManager.getProfile();
+        let html = '<div class="chip-grid">';
+        prof.pets.forEach(pet => {
+          const em = pet.species === 'dog' ? '🐶' : (pet.species === 'rabbit' ? '🐰' : '🐱');
+          const active = pet.id === prof.activePetId;
+          html += `
+            <div class="choice-card ${active ? 'selected' : ''}" data-select-pet="${pet.id}">
+              <div style="font-size:34px">${em}</div>
+              <div style="font-weight:800;margin-top:4px">${pet.name}</div>
+              <div style="font-size:12px;color:#6D6277">♥ Lv.${pet.bondLevel}</div>
+              <div style="margin-top:6px;font-size:11px;font-weight:800;color:${active ? '#D98FA8' : '#6FA8D6'}">
+                ${active ? t('activePet') : t('switchPet')}
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+        this.openModal('🐾 ' + t('myPets'), html);
+        document.querySelectorAll('[data-select-pet]').forEach(el => {
+          el.addEventListener('click', () => {
+            prof.activePetId = el.getAttribute('data-select-pet');
+            SaveManager.save();
+            Engine.loadActivePet(false);
+            this.closeModal();
+          });
+        });
+      },
+
+      openAdoptModal() {
+        let selSpecies = 'cat', selCoat = 'ginger', selEye = 'emerald';
+        const render = () => {
+          const speciesList = [
+            { id: 'cat', em: '🐱', label: t('cat') },
+            { id: 'dog', em: '🐶', label: t('dog') },
+            { id: 'rabbit', em: '🐰', label: t('rabbit') }
+          ];
+          const html = `
+            <div class="section-label">${t('species')}</div>
+            <div class="chip-grid">
+              ${speciesList.map(s => `
+                <div class="choice-card ${selSpecies === s.id ? 'selected' : ''}" data-sp="${s.id}">
+                  <div style="font-size:32px">${s.em}</div>
+                  <div style="font-weight:800;font-size:13px;margin-top:4px">${s.label}</div>
+                </div>
+              `).join('')}
+            </div>
+            <p style="font-size:13px;color:#6D6277;margin-top:10px;line-height:1.45">${t('bios.' + selSpecies)}</p>
+            <div class="section-label">${t('coatColor')}</div>
+            <div class="swatch-row">
+              ${COAT_PRESETS.map(c => `<div class="swatch ${selCoat === c.id ? 'selected' : ''}" data-coat="${c.id}" style="background:${c.primary}" title="${c.name}"></div>`).join('')}
+            </div>
+            <div class="section-label">${t('eyeColor')}</div>
+            <div class="swatch-row">
+              ${EYE_PRESETS.map(e => `<div class="swatch ${selEye === e.id ? 'selected' : ''}" data-eye="${e.id}" style="background:${e.hex}"></div>`).join('')}
+            </div>
+            <div class="section-label">${t('petName')}</div>
+            <input class="text-input" id="adopt-name-input" maxlength="16" placeholder="Boncuk, Tarçın, Cookie..." value="${selSpecies === 'dog' ? 'Biscuit' : (selSpecies === 'rabbit' ? 'Clover' : 'Luna')}" />
+            <div style="margin-top:16px;text-align:right">
+              <button class="primary-btn" id="confirm-adopt-btn">${t('adoptNow')}</button>
+            </div>
+          `;
+          this.openModal('🏡 ' + t('adoptTitle'), html);
+          document.querySelectorAll('[data-sp]').forEach(el => el.addEventListener('click', () => { selSpecies = el.getAttribute('data-sp'); render(); }));
+          document.querySelectorAll('[data-coat]').forEach(el => el.addEventListener('click', () => { selCoat = el.getAttribute('data-coat'); render(); }));
+          document.querySelectorAll('[data-eye]').forEach(el => el.addEventListener('click', () => { selEye = el.getAttribute('data-eye'); render(); }));
+          document.getElementById('confirm-adopt-btn').addEventListener('click', () => {
+            const nameVal = (document.getElementById('adopt-name-input').value || '').trim() || 'Mochi';
+            const prof = SaveManager.getProfile();
+            const newPet = {
+              id: 'pet_' + Date.now(),
+              species: selSpecies,
+              name: nameVal,
+              coatId: selCoat,
+              eyeId: selEye,
+              accessory: 'collar',
+              accColor: '#E882A8',
+              bondXp: 15,
+              bondLevel: 1,
+              personality: {
+                playfulness: 0.6 + Math.random() * 0.35,
+                curiosity: 0.6 + Math.random() * 0.35,
+                affection: 0.7 + Math.random() * 0.3,
+                calmness: 0.5 + Math.random() * 0.4,
+                energy: 0.6 + Math.random() * 0.35
+              }
+            };
+            prof.pets.push(newPet);
+            prof.activePetId = newPet.id;
+            SaveManager.save();
+            Engine.loadActivePet(false);
+            AudioManager.playSparkle();
+            this.closeModal();
+            this.showToast(`🎉 ${nameVal}!`);
+          });
+        };
+        render();
+      },
+
+      openFashionModal() {
+        const pet = SaveManager.getActivePet();
+        const render = () => {
+          const accs = [
+            { id: 'none', em: '✨', lbl: t('accNone') },
+            { id: 'collar', em: '🔔', lbl: t('accCollar') },
+            { id: 'bow', em: '🎀', lbl: t('accBow') },
+            { id: 'crown', em: '🌸', lbl: t('accCrown') },
+            { id: 'beret', em: '🎨', lbl: t('accBeret') }
+          ];
+          const html = `
+            <div class="section-label">${t('accessory')}</div>
+            <div class="chip-grid">
+              ${accs.map(a => `
+                <div class="choice-card ${pet.accessory === a.id ? 'selected' : ''}" data-acc="${a.id}">
+                  <div style="font-size:28px">${a.em}</div>
+                  <div style="font-weight:800;font-size:12.5px;margin-top:4px">${a.lbl}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="section-label">${t('accColor')}</div>
+            <div class="swatch-row">
+              ${ACC_COLORS.map(c => `<div class="swatch ${pet.accColor === c ? 'selected' : ''}" data-ac="${c}" style="background:${c}"></div>`).join('')}
+            </div>
+            <div class="section-label">${t('coatColor')}</div>
+            <div class="swatch-row">
+              ${COAT_PRESETS.map(c => `<div class="swatch ${pet.coatId === c.id ? 'selected' : ''}" data-fc="${c.id}" style="background:${c.primary}"></div>`).join('')}
+            </div>
+          `;
+          this.openModal('🎀 ' + t('fashionTitle'), html);
+          document.querySelectorAll('[data-acc]').forEach(el => el.addEventListener('click', () => {
+            pet.accessory = el.getAttribute('data-acc');
+            SaveManager.save();
+            Engine.pet.buildAccessory();
+            AudioManager.playSparkle();
+            render();
+          }));
+          document.querySelectorAll('[data-ac]').forEach(el => el.addEventListener('click', () => {
+            pet.accColor = el.getAttribute('data-ac');
+            SaveManager.save();
+            Engine.pet.buildAccessory();
+            render();
+          }));
+          document.querySelectorAll('[data-fc]').forEach(el => el.addEventListener('click', () => {
+            pet.coatId = el.getAttribute('data-fc');
+            SaveManager.save();
+            const pos = Engine.pet.root.position.clone();
+            Engine.pet.buildMesh(SaveManager.getProfile().settings.graphics);
+            Engine.pet.root.position.copy(pos);
+            render();
+          }));
+        };
+        render();
+      },
+
+      openHomeModal() {
+        const home = SaveManager.getProfile().home;
+        const render = () => {
+          const times = [
+            { id: 'morning', em: '🌅', lbl: t('morning') },
+            { id: 'afternoon', em: '☀️', lbl: t('afternoon') },
+            { id: 'sunset', em: '🌇', lbl: t('sunset') },
+            { id: 'evening', em: '🌙', lbl: t('evening') }
+          ];
+          const weathers = [
+            { id: 'clear', em: '🌤️', lbl: t('clear') },
+            { id: 'petals', em: '🌸', lbl: t('petals') },
+            { id: 'rain', em: '🌧️', lbl: t('rain') },
+            { id: 'snow', em: '❄️', lbl: t('snow') }
+          ];
+          const html = `
+            <div class="section-label">${t('timeOfDay')}</div>
+            <div class="chip-grid">
+              ${times.map(x => `<div class="choice-card ${home.timeOfDay === x.id ? 'selected' : ''}" data-time="${x.id}"><div style="font-size:24px">${x.em}</div><div style="font-weight:800;font-size:12px;margin-top:3px">${x.lbl}</div></div>`).join('')}
+            </div>
+            <div class="section-label">${t('weather')}</div>
+            <div class="chip-grid">
+              ${weathers.map(x => `<div class="choice-card ${home.weather === x.id ? 'selected' : ''}" data-w="${x.id}"><div style="font-size:24px">${x.em}</div><div style="font-weight:800;font-size:12px;margin-top:3px">${x.lbl}</div></div>`).join('')}
+            </div>
+            <div class="section-label">${t('wallColor')}</div>
+            <div class="swatch-row">
+              ${WALL_PRESETS.map(c => `<div class="swatch ${home.wallColor === c ? 'selected' : ''}" data-wall="${c}" style="background:${c}"></div>`).join('')}
+            </div>
+            <div class="section-label">${t('rugColor')}</div>
+            <div class="swatch-row">
+              ${RUG_PRESETS.map(c => `<div class="swatch ${home.rugColor === c ? 'selected' : ''}" data-rug="${c}" style="background:${c}"></div>`).join('')}
+            </div>
+          `;
+          this.openModal('🛋️ ' + t('homeTitle'), html);
+          document.querySelectorAll('[data-time]').forEach(el => el.addEventListener('click', () => {
+            home.timeOfDay = el.getAttribute('data-time');
+            SaveManager.save();
+            Engine.applyTimeOfDay(home.timeOfDay);
+            render();
+          }));
+          document.querySelectorAll('[data-w]').forEach(el => el.addEventListener('click', () => {
+            home.weather = el.getAttribute('data-w');
+            SaveManager.save();
+            Engine.applyWeather(home.weather);
+            render();
+          }));
+          document.querySelectorAll('[data-wall]').forEach(el => el.addEventListener('click', () => {
+            home.wallColor = el.getAttribute('data-wall');
+            SaveManager.save();
+            EnvironmentBuilder.setWallColor(home.wallColor);
+            render();
+          }));
+          document.querySelectorAll('[data-rug]').forEach(el => el.addEventListener('click', () => {
+            home.rugColor = el.getAttribute('data-rug');
+            SaveManager.save();
+            EnvironmentBuilder.setRugColor(home.rugColor);
+            render();
+          }));
+        };
+        render();
+      },
+
+      openSettingsModal() {
+        const s = SaveManager.getProfile().settings;
+        const render = () => {
+          const html = `
+            <div class="setting-row">
+              <label>${t('language')}</label>
+              <div class="seg-group">
+                <button class="seg-btn ${currentLang === 'tr' ? 'active' : ''}" data-lang="tr">Türkçe</button>
+                <button class="seg-btn ${currentLang === 'en' ? 'active' : ''}" data-lang="en">English</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label>${t('graphics')}</label>
+              <div class="seg-group">
+                ${['low','medium','high','ultra'].map(g => `<button class="seg-btn ${s.graphics === g ? 'active' : ''}" data-gfx="${g}">${g.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>
+            <div class="setting-row">
+              <label>${t('musicVol')}</label>
+              <input type="range" id="vol-music" min="0" max="1" step="0.05" value="${s.musicVol}" />
+            </div>
+            <div class="setting-row">
+              <label>${t('sfxVol')}</label>
+              <input type="range" id="vol-sfx" min="0" max="1" step="0.05" value="${s.sfxVol}" />
+            </div>
+            <div class="setting-row">
+              <label>${t('ambienceVol')}</label>
+              <input type="range" id="vol-amb" min="0" max="1" step="0.05" value="${s.ambienceVol}" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <button class="soft-btn" id="btn-switch-prof">👤 ${t('switchProfile')}</button>
+              <button class="soft-btn" id="btn-export-save">💾 ${t('exportSave')}</button>
+              <button class="soft-btn" id="btn-import-save">📂 ${t('importSave')}</button>
+              <input type="file" id="import-file-input" accept="application/json" style="display:none" />
+            </div>
+          `;
+          this.openModal('⚙️ ' + t('settingsTitle'), html);
+          document.querySelectorAll('[data-lang]').forEach(el => el.addEventListener('click', () => {
+            currentLang = el.getAttribute('data-lang');
+            s.lang = currentLang;
+            SaveManager.save();
+            this.applyTranslations();
+            render();
+          }));
+          document.querySelectorAll('[data-gfx]').forEach(el => el.addEventListener('click', () => {
+            s.graphics = el.getAttribute('data-gfx');
+            SaveManager.save();
+            Engine.applyGraphics(s.graphics);
+            render();
+          }));
+          document.getElementById('vol-music').addEventListener('input', e => { s.musicVol = parseFloat(e.target.value); SaveManager.save(); });
+          document.getElementById('vol-sfx').addEventListener('input', e => { s.sfxVol = parseFloat(e.target.value); SaveManager.save(); });
+          document.getElementById('vol-amb').addEventListener('input', e => { s.ambienceVol = parseFloat(e.target.value); AudioManager.updateWeatherAmbience(Engine.weatherType); SaveManager.save(); });
+          document.getElementById('btn-switch-prof').addEventListener('click', () => {
+            this.closeModal();
+            this.renderProfileSelector();
+            document.getElementById('welcome-overlay').classList.remove('hidden');
+          });
+          document.getElementById('btn-export-save').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(SaveManager.data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'pet-world-save.json'; a.click();
+            URL.revokeObjectURL(url);
+            this.showToast(t('saveExported'));
+          });
+          document.getElementById('btn-import-save').addEventListener('click', () => document.getElementById('import-file-input').click());
+          document.getElementById('import-file-input').addEventListener('change', (ev) => {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(reader.result);
+                if (parsed && parsed.profiles && parsed.profiles.p1) {
+                  SaveManager.data = parsed;
+                  SaveManager.save();
+                  this.selectProfile(SaveManager.activeProfileId);
+                  this.closeModal();
+                  this.showToast(t('saveImported'));
+                }
+              } catch (err) {}
+            };
+            reader.readAsText(file);
+          });
+        };
+        render();
+      },
+
+      toggleZen(enable) {
+        Engine.zenMode = enable;
+        document.getElementById('hud').classList.toggle('zen-hidden', enable);
+        document.getElementById('zen-exit-btn').classList.toggle('visible', enable);
+      },
+
+      togglePhoto(enable) {
+        Engine.photoMode = enable;
+        document.getElementById('hud').classList.toggle('zen-hidden', enable);
+        document.getElementById('photo-bar').classList.toggle('visible', enable);
+        if (!enable) {
+          document.getElementById('photo-frame').classList.remove('visible');
+          Engine.camera.fov = 42;
+          Engine.camera.updateProjectionMatrix();
+        }
+      },
+
+      bindEvents() {
+        document.getElementById('welcome-lang-btn').addEventListener('click', () => {
+          currentLang = currentLang === 'tr' ? 'en' : 'tr';
+          this.applyTranslations();
+        });
+
+        document.getElementById('open-pets-btn').addEventListener('click', () => this.openMyPetsModal());
+        document.getElementById('btn-adopt').addEventListener('click', () => this.openAdoptModal());
+        document.getElementById('btn-fashion').addEventListener('click', () => this.openFashionModal());
+        document.getElementById('btn-home').addEventListener('click', () => this.openHomeModal());
+        document.getElementById('btn-settings').addEventListener('click', () => this.openSettingsModal());
+        document.getElementById('btn-zen').addEventListener('click', () => this.toggleZen(true));
+        document.getElementById('zen-exit-btn').addEventListener('click', () => this.toggleZen(false));
+        document.getElementById('btn-photo').addEventListener('click', () => this.togglePhoto(true));
+        document.getElementById('photo-exit-btn').addEventListener('click', () => this.togglePhoto(false));
+        document.getElementById('photo-frame-toggle').addEventListener('click', () => {
+          document.getElementById('photo-frame').classList.toggle('visible');
+        });
+        document.getElementById('photo-fov').addEventListener('input', (e) => {
+          Engine.camera.fov = parseFloat(e.target.value);
+          Engine.camera.updateProjectionMatrix();
+        });
+        document.getElementById('photo-snap-btn').addEventListener('click', () => {
+          Engine.renderer.render(Engine.scene, Engine.camera);
+          const url = Engine.renderer.domElement.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pet-world-${Date.now()}.png`;
+          a.click();
+          AudioManager.playSparkle();
+          this.showToast(t('photoSaved'));
+        });
+
+        document.getElementById('btn-audio').addEventListener('click', (e) => {
+          AudioManager.unlock();
+          AudioManager.muted = !AudioManager.muted;
+          e.currentTarget.textContent = AudioManager.muted ? '🔇' : '🔊';
+          AudioManager.updateWeatherAmbience(Engine.weatherType);
+        });
+
+        document.getElementById('zone-room-btn').addEventListener('click', () => Engine.setZone('room'));
+        document.getElementById('zone-garden-btn').addEventListener('click', () => Engine.setZone('garden'));
+        document.getElementById('call-pet-btn').addEventListener('click', () => Engine.callPet());
+        document.getElementById('btn-trick').addEventListener('click', () => Engine.doTrick());
+
+        document.querySelectorAll('#action-dock .dock-btn[data-mode]').forEach(btn => {
+          btn.addEventListener('click', () => this.setMode(btn.getAttribute('data-mode')));
+        });
+
+        document.getElementById('modal-close-btn').addEventListener('click', () => this.closeModal());
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) this.closeModal();
+        });
+      }
+    };
+
+    window.onload = () => {
+      Engine.init();
+      UI.init();
+    };
+  })();
+  </script>
+<a href="../../" id="laleEvBtn" aria-label="Oyun Bahçesine dön" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none">🏠</a>
+</body>
+</html>

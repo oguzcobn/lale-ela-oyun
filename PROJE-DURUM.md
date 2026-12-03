@@ -3,3 +3,5 @@
 - Ana ekran + kız sayfaları: konsol tarzı "oyun kütüphanesi" tasarımı (css/library.css; sayfalar index.html içindeki küçük script ile üretiliyor)
 - Oyunlar: Sevgi Yolculuğu (adventure*.js), Kart Yarışı (kart.js), Büyülü 3D Dünya (3d-macera/), Balon, Hafıza, Matematik, Resim
 - Oyun ekranları eski açık (pastel) temayı kullanıyor
+- Yeni Oyunlar rafı (games/): pet-world, bloom-salon, lulu-land (three r128 yerel: games/vendor), yildiz-bahcesi (9 eğitici oyun + ebeveyn paneli, sdk.js)
+- Her oyunda sol altta 🏠 düğmesi ana sayfaya döner; Pet World profilleri Lale & Ela; Lulu Land ebeveyn PIN'i 1234

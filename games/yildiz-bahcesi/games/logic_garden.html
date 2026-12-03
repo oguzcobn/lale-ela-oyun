@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="../sdk.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Renkli Mantık Bahçesi</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #EFE8FF 0%, #E3FAF2 100%);
+    color: #2B1E38; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .card {
+    width: 100%; max-width: 440px; background: white; border-radius: 28px;
+    padding: 22px; box-shadow: 0 14px 34px rgba(37,168,126,0.16); text-align: center;
+  }
+  h1 { margin: 0 0 6px; color: #7B5CE6; font-size: 24px; }
+  .info { color: #6B5B7B; font-size: 14px; margin-bottom: 14px; }
+  .stats { display: flex; justify-content: space-between; margin-bottom: 14px; font-weight: 800; }
+  .chip { background: #E9E2FF; color: #3D2199; padding: 6px 14px; border-radius: 99px; font-size: 14px; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .tile {
+    aspect-ratio: 1; border-radius: 18px; border: none; font-size: 30px;
+    background: linear-gradient(135deg, #7B5CE6, #E84A7F); color: white;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 5px 0 #5638BA; transition: transform 0.15s;
+  }
+  .tile.open { background: #FFF8F5; color: #2B1E38; border: 2px solid #E84A7F; box-shadow: none; transform: scale(0.97); }
+  .tile.matched { background: #D2F5E8; border: 2px solid #25A87E; box-shadow: none; }
+  .msg { font-weight: 800; color: #25A87E; min-height: 24px; margin-bottom: 8px; }
+  .btn {
+    border: none; border-radius: 16px; padding: 12px 24px; background: #7B5CE6;
+    color: white; font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Renkli Mantık Bahçesi</h1>
+  <div class="info">Aynı çiçek ve kelebek eşlerini bul, hafızanı güçlendir!</div>
+  <div class="stats">
+    <span class="chip" id="moves">Hamle: 0</span>
+    <span class="chip" id="pairs">Eşleşme: 0 / 6</span>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg"></div>
+  <button class="btn" onclick="newBoard()">Yeniden Karıştır 🌸</button>
+</div>
+<script>
+  const ICONS = ['🌸', '🦋', '🌟', '🍓', '🌈', '🦄'];
+  let deck = [], flipped = [], matchedCount = 0, moves = 0, locked = false, wins = 0;
+
+  function init() {
+    if (window.PlatformSDK) {
+      const saved = window.PlatformSDK.loadState();
+      if (saved && saved.wins) wins = Number(saved.wins) || 0;
+    }
+    newBoard();
+  }
+
+  function newBoard() {
+    deck = [...ICONS, ...ICONS].sort(() => Math.random() - 0.5);
+    flipped = []; matchedCount = 0; moves = 0; locked = false;
+    document.getElementById('msg').textContent = '';
+    updateUI();
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    deck.forEach((icon, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'tile';
+      btn.textContent = '✨';
+      btn.dataset.idx = idx;
+      btn.onclick = () => flip(btn, idx, icon);
+      board.appendChild(btn);
+    });
+  }
+
+  function updateUI() {
+    document.getElementById('moves').textContent = 'Hamle: ' + moves;
+    document.getElementById('pairs').textContent = 'Eşleşme: ' + matchedCount + ' / ' + ICONS.length;
+  }
+
+  function flip(btn, idx, icon) {
+    if (locked || btn.classList.contains('open') || btn.classList.contains('matched')) return;
+    btn.classList.add('open');
+    btn.textContent = icon;
+    flipped.push({ btn, idx, icon });
+    if (flipped.length === 2) {
+      moves++;
+      locked = true;
+      const [a, b] = flipped;
+      if (a.icon === b.icon) {
+        a.btn.classList.add('matched');
+        b.btn.classList.add('matched');
+        matchedCount++;
+        flipped = [];
+        locked = false;
+        updateUI();
+        if (matchedCount === ICONS.length) {
+          wins++;
+          const score = Math.max(80, 300 - moves * 12);
+          document.getElementById('msg').textContent = '🎉 Harika hafıza! ' + score + ' puan kazandın!';
+          if (window.PlatformSDK) {
+            window.PlatformSDK.saveState({ wins: wins, bestMoves: moves });
+            window.PlatformSDK.completeRound(score, 3, 50, 'Mantık Bahçesi ' + moves + ' hamlede tamamlandı!');
+          }
+        }
+      } else {
+        updateUI();
+        setTimeout(() => {
+          a.btn.classList.remove('open'); a.btn.textContent = '✨';
+          b.btn.classList.remove('open'); b.btn.textContent = '✨';
+          flipped = []; locked = false;
+        }, 700);
+      }
+    }
+  }
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="../sdk.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sihirli Kelime Bahçesi</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #E8F4FF 0%, #F5EBFF 55%, #FFF4F8 100%);
+    color: #2B1E38; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .card {
+    width: 100%; max-width: 450px; background: rgba(255,255,255,0.96);
+    border-radius: 28px; padding: 20px; box-shadow: 0 14px 34px rgba(62,142,222,0.16);
+    text-align: center; border: 2px solid #DCEEFF;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pill { background: #DCEEFF; color: #164C86; padding: 6px 13px; border-radius: 99px; font-weight: 800; font-size: 13px; }
+  .pill.gold { background: #FFF0CE; color: #5A3800; }
+  h1 { margin: 4px 0; font-size: 23px; color: #3E8EDE; }
+  .emoji { font-size: 52px; margin: 8px 0 4px; }
+  .story {
+    background: #F6FAFF; border: 2px dashed #BBD9F8; border-radius: 18px;
+    padding: 12px 14px; font-size: 16px; font-weight: 700; line-height: 1.45; margin-bottom: 14px;
+  }
+  .slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; min-height: 50px; }
+  .slot {
+    width: 44px; height: 48px; border-radius: 14px; border: 2px solid #C8DDF5;
+    background: #FFF; font-size: 22px; font-weight: 900; color: #3E8EDE;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .slot.filled { background: #E8F4FF; border-color: #3E8EDE; box-shadow: 0 3px 0 #A7CEF5; }
+  .slot.ok { background: #25A87E; color: #fff; border-color: #25A87E; }
+  .letters { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+  .tile {
+    min-width: 48px; height: 48px; border: none; border-radius: 16px;
+    background: linear-gradient(135deg, #FF7AA8, #E84A7F); color: white;
+    font-size: 20px; font-weight: 900; box-shadow: 0 4px 0 #B52A59; cursor: pointer;
+  }
+  .tile:disabled { opacity: 0.28; box-shadow: none; transform: translateY(2px); }
+  .actions { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; border: none; border-radius: 16px; padding: 12px; font-size: 14px;
+    font-weight: 800; cursor: pointer; background: #EFE8FF; color: #4A2FA8;
+  }
+  .btn.primary { background: #25A87E; color: #fff; display: none; width: 100%; margin-top: 10px; }
+  .msg { min-height: 24px; margin-top: 10px; font-weight: 800; color: #7B5CE6; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <span class="pill" id="lvlText">Seviye 1 / 8</span>
+    <span class="pill gold" id="scoreText">⭐ 0 Puan</span>
+  </div>
+  <h1>Sihirli Kelime Bahçesi</h1>
+  <div class="emoji" id="clueEmoji">🐱</div>
+  <div class="story" id="storyText">Yükleniyor...</div>
+  <div class="slots" id="slots"></div>
+  <div class="letters" id="letters"></div>
+  <div class="actions">
+    <button class="btn" onclick="resetWord()">🔄 Temizle</button>
+    <button class="btn" onclick="giveHint()">💡 Harf İpucu</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <button class="btn primary" id="nextBtn" onclick="nextLevel()">Sonraki Hikayeye Geç 🌸</button>
+</div>
+<script>
+  const LEVELS = [
+    { emoji: '🐱', word: 'KEDİ', story: 'Bahçedeki yumuşacık tüylü minik ____ mırlayarak sütünü içti.' },
+    { emoji: '🌳', word: 'AĞAÇ', story: 'Kuşlar neşeli şarkılarını yüksek ve yeşil ____ dallarında söyler.' },
+    { emoji: '⭐', word: 'YILDIZ', story: 'Gece gökyüzünde parlayan parlak ____ bize yol gösterir.' },
+    { emoji: '🌸', word: 'ÇİÇEK', story: 'Arılar bahar sabahında rengarenk ____ bahçesini ziyaret etti.' },
+    { emoji: '🦋', word: 'KELEBEK', story: 'Benekli kanatlarını açan zarif ____ gökyüzüne süzüldü.' },
+    { emoji: '🌈', word: 'GÖKKUŞAĞI', story: 'Yağmur dinince güneş çıktı ve gökte yedi renkli ____ belirdi.' },
+    { emoji: '📚', word: 'KÜTÜPHANE', story: 'Yeni masallar keşfetmek için ağaç evdeki ____ köşesine gittik.' },
+    { emoji: '🪐', word: 'GEZEGEN', story: 'Uzay gemimizle halkalı gizemli bir ____ etrafında dolaştık.' }
+  ];
+
+  let idx = 0, score = 0, scrambled = [], picked = [], solved = false;
+  let audioCtx = null;
+
+  function beep(freq, dur = 0.14) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function init() {
+    if (window.PlatformSDK) {
+      const saved = window.PlatformSDK.loadState();
+      if (saved && saved.level) {
+        idx = Math.min(LEVELS.length - 1, Math.max(0, Number(saved.level) - 1));
+        score = Number(saved.score) || 0;
+      }
+    }
+    loadLevel();
+  }
+
+  function loadLevel() {
+    const item = LEVELS[idx];
+    solved = false;
+    picked = [];
+    const chars = Array.from(item.word);
+    scrambled = chars.map((ch, i) => ({ ch, id: i, used: false }))
+      .sort(() => Math.random() - 0.5);
+    document.getElementById('lvlText').textContent = 'Seviye ' + (idx + 1) + ' / ' + LEVELS.length;
+    document.getElementById('scoreText').textContent = '⭐ ' + score + ' Puan';
+    document.getElementById('clueEmoji').textContent = item.emoji;
+    document.getElementById('storyText').textContent = item.story;
+    document.getElementById('msg').textContent = 'Doğru harflere sırayla dokun!';
+    document.getElementById('nextBtn').style.display = 'none';
+    renderBoard();
+  }
+
+  function renderBoard() {
+    const target = Array.from(LEVELS[idx].word);
+    const slotsEl = document.getElementById('slots');
+    slotsEl.textContent = '';
+    for (let i = 0; i < target.length; i++) {
+      const s = document.createElement('div');
+      s.className = 'slot' + (picked[i] ? ' filled' : '') + (solved ? ' ok' : '');
+      s.textContent = picked[i] ? picked[i].ch : '';
+      if (picked[i] && !solved) {
+        s.onclick = () => {
+          picked[i].used = false;
+          picked.splice(i, 1);
+          beep(260, 0.08);
+          renderBoard();
+        };
+      }
+      slotsEl.appendChild(s);
+    }
+
+    const lettersEl = document.getElementById('letters');
+    lettersEl.textContent = '';
+    scrambled.forEach(tile => {
+      const b = document.createElement('button');
+      b.className = 'tile';
+      b.textContent = tile.ch;
+      b.disabled = tile.used || solved;
+      b.onclick = () => pickTile(tile);
+      lettersEl.appendChild(b);
+    });
+  }
+
+  function pickTile(tile) {
+    if (solved || tile.used) return;
+    tile.used = true;
+    picked.push(tile);
+    beep(420 + picked.length * 45, 0.1);
+    renderBoard();
+    checkWord();
+  }
+
+  function checkWord() {
+    const target = LEVELS[idx].word;
+    const built = picked.map(t => t.ch).join('');
+    if (Array.from(built).length === Array.from(target).length) {
+      if (built === target) {
+        solved = true;
+        score += 30 + idx * 10;
+        beep(660, 0.22);
+        document.getElementById('scoreText').textContent = '⭐ ' + score + ' Puan';
+        document.getElementById('msg').textContent = '🎉 Harika! "' + target + '" kelimesini tamamladın!';
+        document.getElementById('nextBtn').style.display = 'block';
+        renderBoard();
+        if (window.PlatformSDK) {
+          if (typeof window.PlatformSDK.completeLevel === 'function') {
+            window.PlatformSDK.completeLevel(idx + 1, score, 1, 20, 'Sihirli Kelime Bahçesi seviye ' + (idx + 1) + ' tamamlandı!');
+          } else {
+            window.PlatformSDK.reportScore(score, idx + 1, 1, 20);
+          }
+          window.PlatformSDK.saveState({ level: ((idx + 1) % LEVELS.length) + 1, score: score });
+          if (idx === LEVELS.length - 1 || (idx + 1) % 3 === 0) {
+            window.PlatformSDK.completeRound(score, 3, 45, 'Sihirli Kelime Bahçesi seviye ' + (idx + 1) + ' tamamlandı!');
+          }
+        }
+      } else {
+        beep(190, 0.2);
+        document.getElementById('msg').textContent = 'Çok yaklaştın! Harflerin sırasını kontrol et 💪';
+      }
+    }
+  }
+
+  function resetWord() {
+    if (solved) return;
+    picked = [];
+    scrambled.forEach(t => t.used = false);
+    document.getElementById('msg').textContent = 'Yeniden deneyelim!';
+    renderBoard();
+  }
+
+  function giveHint() {
+    if (solved) return;
+    const targetChars = Array.from(LEVELS[idx].word);
+    // Keep only prefix matching target
+    let matchLen = 0;
+    while (matchLen < picked.length && picked[matchLen].ch === targetChars[matchLen]) matchLen++;
+    for (let i = matchLen; i < picked.length; i++) picked[i].used = false;
+    picked = picked.slice(0, matchLen);
+    if (matchLen < targetChars.length) {
+      const needed = targetChars[matchLen];
+      const nextTile = scrambled.find(t => !t.used && t.ch === needed);
+      if (nextTile) pickTile(nextTile);
+    }
+  }
+
+  function nextLevel() {
+    idx = (idx + 1) % LEVELS.length;
+    loadLevel();
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
