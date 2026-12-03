@@ -6546,7 +6546,7 @@
     };
   })();
   </script>
-<style id="lx-simple">.lx-extra{display:none!important}body.lx-more .lx-extra{display:revert!important}
+<style id="lx-simple">body:not(.lx-more) .lx-extra{display:none!important}
 #lxMore{position:fixed;z-index:99998;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.22);font:900 22px system-ui;color:#3E3645;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(30px)}
 #laleEvBtn{width:44px!important;height:44px!important;font-size:21px!important;left:50%!important;bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important;transform:translateX(-74px)}#hud button{max-width:46px;max-height:46px}#location-pill{display:none!important}</style><script>(function(){var ex=[".lang-pill"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
 var b=document.createElement('button');b.id='lxMore';b.type='button';b.textContent='⋯';b.setAttribute('aria-label','Diğer ayarlar');b.onclick=function(){document.body.classList.toggle('lx-more');b.textContent=document.body.classList.contains('lx-more')?'✕':'⋯'};document.body.appendChild(b)})();</script><!--/lx-->
