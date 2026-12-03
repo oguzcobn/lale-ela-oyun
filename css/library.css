@@ -107,3 +107,8 @@
   .lib-row{margin-top:10px}.cover{width:140px}.cover.wide{width:300px}
 }
 @media (prefers-reduced-motion:reduce){.lib-hero .art,.cover,.cover .icon,.lib-play,#scr-home::before,.kidpage::before{animation:none!important}}
+
+/* kapak görselleri (img/kapak/*.webp) — varsa emoji yerine görünür */
+.cover>img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cover:has(>img.art) .icon,.cover:has(>img.art) .deco,.cover:has(>img.art) .chars,.cover:has(>img.art)::before{display:none}
+.cover .meta,.cover .badge3{z-index:1}
