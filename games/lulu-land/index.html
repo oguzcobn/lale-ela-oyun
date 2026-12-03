@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -1626,7 +1626,7 @@
         version: 1,
         activeProfileId: 'player1',
         settings: {
-          lang: 'en',
+          lang: 'tr',
           musicVol: 0.35,
           sfxVol: 0.55,
           muted: false,
@@ -1642,7 +1642,7 @@
         profiles: {
           player1: {
             id: 'player1',
-            name: 'Lulu Little',
+            name: 'Ela',
             mode: 'little',
             badgeColor: '#F4C2D0',
             badgeEmoji: '🌸',
@@ -1657,7 +1657,7 @@
           },
           player2: {
             id: 'player2',
-            name: 'Lulu Creative',
+            name: 'Lale',
             mode: 'creative',
             badgeColor: '#C5B5ED',
             badgeEmoji: '🦋',
@@ -1672,7 +1672,7 @@
           },
           dad: {
             id: 'dad',
-            name: 'Dad',
+            name: 'Baba',
             mode: 'creative',
             badgeColor: '#B9E2FA',
             badgeEmoji: '🧭',
@@ -6545,6 +6545,10 @@
     };
   })();
   </script>
+<style id="lx-simple">.lx-extra{display:none!important}body.lx-more .lx-extra{display:revert!important}
+#lxMore{position:fixed;z-index:99998;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.22);font:900 22px system-ui;color:#3E3645;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(30px)}
+#laleEvBtn{width:44px!important;height:44px!important;font-size:21px!important;left:50%!important;bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important;transform:translateX(-74px)}#hud button{max-width:46px;max-height:46px}#location-pill{display:none!important}</style><script>(function(){var ex=[".lang-pill"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
+var b=document.createElement('button');b.id='lxMore';b.type='button';b.textContent='⋯';b.setAttribute('aria-label','Diğer ayarlar');b.onclick=function(){document.body.classList.toggle('lx-more');b.textContent=document.body.classList.contains('lx-more')?'✕':'⋯'};document.body.appendChild(b)})();</script><!--/lx-->
 <a href="../../" id="laleEvBtn" aria-label="Oyun Bahçesine dön" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none">🏠</a>
 </body>
 </html>

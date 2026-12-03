@@ -4614,7 +4614,7 @@
       const loaderFill = document.getElementById('loader-bar-fill');
 
       // Settings state
-      const defaultLang = (navigator.language || 'en').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+      const defaultLang = 'tr';
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const settings = Object.assign({
         lang: defaultLang,
@@ -6412,6 +6412,26 @@
 
     window.addEventListener('load', initBloomGame);
   </script>
+<style id="lx-simple">.lx-extra{display:none!important}body.lx-more .lx-extra{display:revert!important}
+#lxMore{position:fixed;z-index:99998;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.22);font:900 22px system-ui;color:#3E3645;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+#laleEvBtn{width:44px!important;height:44px!important;font-size:21px!important;}.tool-label{display:none!important}
+.tool-btn{min-width:48px!important;width:48px!important;height:48px!important;padding:0!important}
+.main-toolbar{gap:6px!important;padding:6px!important}
+.top-bar{justify-content:center!important;gap:8px!important}
+.icon-btn{width:42px!important;height:42px!important;min-width:42px!important}
+body.lx-more .camera-presets{display:flex!important}</style><script>(function(){var ex=[".brand-pill", "#btn-undo", "#btn-redo", "#btn-stylist-mode", "#btn-photo-studio", "#btn-settings", ".camera-presets", "#stylist-card"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
+var b=document.createElement('button');b.id='lxMore';b.type='button';b.textContent='⋯';b.setAttribute('aria-label','Diğer ayarlar');b.onclick=function(){document.body.classList.toggle('lx-more');b.textContent=document.body.classList.contains('lx-more')?'✕':'⋯'};document.body.appendChild(b)})();</script><script>(function(){var cv=null,pts={},pinch=false,last=0,first=null;
+function d(){var k=Object.keys(pts);if(k.length<2)return 0;var a=pts[k[0]],b=pts[k[1]];return Math.hypot(a.x-b.x,a.y-b.y)}
+function onC(e){return cv&&e.target===cv}
+setTimeout(function(){cv=document.querySelector('#canvas-container canvas')},800);
+window.addEventListener('pointerdown',function(e){if(!onC(e)||e.__lx)return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var n=Object.keys(pts).length;
+ if(n===1)first=e.pointerId;
+ if(n>=2){e.stopImmediatePropagation();if(!pinch){pinch=true;last=d();var c=new PointerEvent('pointercancel',{pointerId:first,bubbles:true});c.__lx=1;cv.dispatchEvent(c)}}},true);
+window.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};
+ if(pinch){e.stopImmediatePropagation();var nd=d();if(nd&&last){cv.dispatchEvent(new WheelEvent('wheel',{deltaY:-(nd-last)*3.2,bubbles:true,cancelable:true}))}last=nd}},true);
+function up(e){if(!pts[e.pointerId])return;delete pts[e.pointerId];if(pinch){e.stopImmediatePropagation();if(!Object.keys(pts).length)pinch=false}}
+window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',function(e){if(e.__lx)return;up(e)},true);
+})();</script><!--/lx-->
 <a href="../../" id="laleEvBtn" aria-label="Oyun Bahçesine dön" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none">🏠</a>
 </body>
 </html>
