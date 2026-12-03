@@ -5384,10 +5384,13 @@ html, body {
 #lxMore{position:fixed;z-index:99998;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.22);font:900 22px system-ui;color:#3E3645;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
 #laleEvBtn{width:44px!important;height:44px!important;font-size:21px!important}
 .brand-pill{display:none!important}
-.icon-btn{width:42px!important;height:42px!important}
 .dock-btn span{display:none!important}
-.dock-btn{min-width:50px!important;width:50px!important;height:50px!important;padding:0!important}
-.dock{gap:6px!important;padding:6px!important}</style><script>(function(){var ex=["#btnLiveMode","#btnCamera","#btnUndo","#btnWeather","#btnSettings","#roomBar","#btnMapFit","#dockSecrets"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
+.dock-btn{min-width:38px!important;width:38px!important;height:38px!important;padding:0!important;border-radius:12px!important;box-shadow:none!important}
+.dock-btn svg{width:20px!important;height:20px!important}
+.dock{gap:3px!important;padding:4px!important;border-radius:16px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;min-height:0!important;height:auto!important;background:rgba(255,253,249,.82)!important}
+.pan-bar{display:none!important}
+#lxMore,#laleEvBtn{width:38px!important;height:38px!important;font-size:18px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important}
+.icon-btn{width:36px!important;height:36px!important}</style><script>(function(){var ex=["#btnLiveMode","#btnCamera","#btnUndo","#btnWeather","#btnSettings","#roomBar","#btnMapFit","#dockSecrets"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
 var b=document.createElement('button');b.id='lxMore';b.type='button';b.textContent='⋯';b.setAttribute('aria-label','Diğer ayarlar');b.onclick=function(){document.body.classList.toggle('lx-more');b.textContent=document.body.classList.contains('lx-more')?'✕':'⋯'};document.body.appendChild(b)})();</script><!--/lx-->
 <a href="../../" id="laleEvBtn" aria-label="Oyun Bahçesine dön" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none">🏠</a>
 </body>
