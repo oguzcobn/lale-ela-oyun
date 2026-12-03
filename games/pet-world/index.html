@@ -8,29 +8,27 @@
   <script src="../vendor/three-r128.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --pink: #E8BCCB;
-      --pink-deep: #D98FA8;
-      --mint: #C1DFC9;
-      --mint-deep: #78B98D;
-      --blue: #C2DDF0;
-      --blue-deep: #6FA8D6;
-      --lavender: #D5C9EE;
-      --lavender-deep: #9B85CC;
-      --peach: #F4CBB5;
-      --peach-deep: #E59872;
-      --yellow: #F6E4A6;
-      --cream: #F5EDE1;
-      --sage: #AEC5A7;
-      --white: #FAF8F4;
-      --ink: #3E3645;
-      --ink-soft: #6D6277;
-      --glass: rgba(250, 248, 244, 0.88);
-      --glass-strong: rgba(250, 248, 244, 0.96);
-      --shadow: 0 10px 30px rgba(62, 54, 69, 0.14);
-      --shadow-sm: 0 4px 14px rgba(62, 54, 69, 0.10);
+      --coral: #E06E88;
+      --coral-soft: #F7D4DE;
+      --mint: #5FA878;
+      --mint-soft: #D3EEDB;
+      --sky: #4D96CF;
+      --sky-soft: #D0E8F9;
+      --lavender: #8E74C4;
+      --lavender-soft: #E5DCF8;
+      --amber: #E5A23C;
+      --amber-soft: #FCECC7;
+      --cream: #F6EFE6;
+      --card: rgba(252, 247, 240, 0.92);
+      --card-solid: #FCF7F0;
+      --ink: #2E2334;
+      --ink-soft: #665870;
+      --border: rgba(130, 96, 80, 0.16);
+      --shadow: 0 12px 30px rgba(46, 35, 52, 0.22);
+      --shadow-sm: 0 5px 14px rgba(46, 35, 52, 0.15);
     }
 
     * {
@@ -45,7 +43,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #9AD0F5;
+      background: #4C87BF;
       font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
       color: var(--ink);
     }
@@ -66,7 +64,7 @@
 
     h1, h2, h3, .brand-font { font-family: 'Fredoka', 'Nunito', sans-serif; }
 
-    /* Profile / Welcome Overlay */
+    /* Profile / Welcome Overlay (hidden by default so game starts IMMEDIATELY playable!) */
     .overlay-screen {
       position: fixed;
       inset: 0;
@@ -75,9 +73,9 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: linear-gradient(145deg, rgba(154, 208, 245, 0.62), rgba(232, 188, 203, 0.62), rgba(246, 228, 166, 0.62));
-      backdrop-filter: blur(10px);
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      background: rgba(46, 35, 52, 0.45);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     .overlay-screen.hidden {
@@ -87,80 +85,78 @@
     }
 
     .welcome-card {
-      width: min(560px, 100%);
-      background: var(--glass-strong);
+      width: min(520px, 100%);
+      background: var(--card-solid);
       border: 3px solid #FFFFFF;
-      border-radius: 32px;
-      padding: 28px 26px;
-      box-shadow: 0 24px 60px rgba(62, 54, 69, 0.18);
+      border-radius: 30px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(32, 22, 38, 0.32);
       text-align: center;
     }
 
     .logo-badge {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      background: linear-gradient(135deg, #F6E4A6, #F4CBB5);
-      padding: 8px 18px;
+      gap: 8px;
+      background: linear-gradient(135deg, #F4C06A, #E8879E);
+      color: #FFFFFF;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--ink);
-      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
 
     .welcome-title {
-      font-size: clamp(32px, 5vw, 44px);
+      font-size: clamp(28px, 4.5vw, 38px);
       font-weight: 700;
-      letter-spacing: 0.5px;
       color: var(--ink);
       line-height: 1.1;
     }
 
     .welcome-sub {
-      font-size: 15px;
+      font-size: 14px;
       color: var(--ink-soft);
-      margin-top: 6px;
-      margin-bottom: 22px;
-      font-weight: 600;
+      margin: 6px 0 18px;
+      font-weight: 700;
     }
 
     .profile-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .profile-card {
       background: #FFFFFF;
-      border: 3px solid var(--cream);
-      border-radius: 24px;
-      padding: 18px 14px;
+      border: 2.5px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 12px;
       cursor: pointer;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .profile-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--pink-deep);
+      transform: translateY(-3px);
+      border-color: var(--coral);
       box-shadow: var(--shadow);
     }
 
     .profile-avatar {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
-      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.06);
+      font-size: 30px;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.08);
     }
 
     .profile-name {
@@ -172,7 +168,7 @@
     .profile-meta {
       font-size: 12px;
       color: var(--ink-soft);
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .welcome-footer {
@@ -188,7 +184,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 20;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.3s ease;
     }
 
     #hud.zen-hidden {
@@ -198,9 +194,9 @@
 
     .hud-top {
       position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -212,32 +208,33 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: var(--glass);
+      gap: 11px;
+      background: var(--card);
       backdrop-filter: blur(12px);
-      border: 2.5px solid #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.85);
       border-radius: 26px;
-      padding: 8px 16px 8px 10px;
+      padding: 7px 15px 7px 8px;
       box-shadow: var(--shadow);
-      max-width: min(330px, 65vw);
+      max-width: min(320px, 66vw);
     }
 
     .pet-avatar-btn {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 2.5px solid #FFFFFF;
-      background: linear-gradient(135deg, var(--peach), var(--pink));
+      background: linear-gradient(135deg, #F0985B, #E06E88);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 25px;
+      font-size: 24px;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
       transition: transform 0.2s ease;
     }
 
-    .pet-avatar-btn:hover { transform: scale(1.07); }
+    .pet-avatar-btn:hover { transform: scale(1.08); }
 
     .pet-info { min-width: 0; }
 
@@ -250,7 +247,8 @@
     .pet-name {
       font-family: 'Fredoka', sans-serif;
       font-size: 17px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -260,8 +258,8 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: var(--yellow);
-      color: var(--ink);
+      background: var(--amber-soft);
+      color: #7A4B11;
       font-size: 11px;
       font-weight: 800;
       padding: 2px 8px;
@@ -277,15 +275,15 @@
     }
 
     .bond-hearts {
-      font-size: 13px;
-      letter-spacing: 1px;
-      color: #E06D94;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #D45577;
     }
 
     .bond-bar {
       width: 82px;
       height: 7px;
-      background: rgba(62, 54, 69, 0.12);
+      background: rgba(46, 35, 52, 0.14);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -293,7 +291,7 @@
     .bond-fill {
       height: 100%;
       width: 35%;
-      background: linear-gradient(90deg, #E882A8, #F4A27E);
+      background: linear-gradient(90deg, #E06E88, #F0985B);
       border-radius: 999px;
       transition: width 0.35s ease;
     }
@@ -302,17 +300,17 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
     .icon-pill {
-      height: 44px;
+      height: 42px;
       padding: 0 13px;
-      border-radius: 22px;
-      border: 2.5px solid #FFFFFF;
-      background: var(--glass);
+      border-radius: 21px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: var(--card);
       backdrop-filter: blur(12px);
       color: var(--ink);
       font-family: 'Nunito', sans-serif;
@@ -323,7 +321,7 @@
       gap: 6px;
       cursor: pointer;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.18s ease, background 0.18s ease;
+      transition: transform 0.16s ease, background 0.16s ease;
     }
 
     .icon-pill:hover {
@@ -332,29 +330,30 @@
     }
 
     .icon-btn-sq {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       padding: 0;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
     }
 
     .zone-switcher {
       position: absolute;
-      top: 76px;
-      left: 14px;
+      top: 72px;
+      left: 12px;
       pointer-events: auto;
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .zone-chip {
-      border: 2px solid #FFFFFF;
-      background: var(--glass);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: var(--card);
       backdrop-filter: blur(10px);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 6px 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--ink);
       cursor: pointer;
@@ -362,12 +361,49 @@
       align-items: center;
       gap: 5px;
       box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
-    .zone-chip.active { background: var(--mint); }
+    .zone-chip.active {
+      background: var(--mint);
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+    }
+
     .zone-chip:hover { transform: translateY(-1px); }
 
+    /* Camera Zoom Controls (Right Side) */
+    .cam-controls {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cam-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.88);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .cam-btn:hover { transform: scale(1.08); background: #FFFFFF; }
+
+    /* Bottom Action Dock (1-Tap Instant Play!) */
     .hud-bottom {
       position: absolute;
       bottom: 14px;
@@ -376,10 +412,10 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: var(--glass);
+      gap: 7px;
+      background: var(--card);
       backdrop-filter: blur(14px);
-      border: 2.5px solid #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.9);
       border-radius: 28px;
       padding: 8px 10px;
       box-shadow: var(--shadow);
@@ -392,11 +428,11 @@
 
     .dock-btn {
       flex-shrink: 0;
-      min-width: 60px;
-      height: 56px;
+      min-width: 64px;
+      height: 58px;
       border-radius: 20px;
       border: 2px solid transparent;
-      background: rgba(255, 255, 255, 0.72);
+      background: #FFFFFF;
       color: var(--ink);
       display: flex;
       flex-direction: column;
@@ -405,32 +441,36 @@
       gap: 2px;
       padding: 4px 10px;
       cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 3px 8px rgba(46, 35, 52, 0.08);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
 
-    .dock-btn .em { font-size: 22px; line-height: 1; }
+    .dock-btn .em { font-size: 23px; line-height: 1; }
     .dock-btn .lbl { font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .dock-btn:hover { transform: translateY(-3px); background: #FFFFFF; }
+    .dock-btn:hover { transform: translateY(-3px); }
+    .dock-btn:active { transform: scale(0.95); }
+
     .dock-btn.active {
-      background: linear-gradient(135deg, #FCE3EC, #F8D5E2);
-      border-color: var(--pink-deep);
-      box-shadow: 0 6px 14px rgba(217, 143, 168, 0.30);
+      background: linear-gradient(135deg, #F07B97, #F2A365);
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(224, 110, 136, 0.38);
     }
 
     .dock-divider {
       width: 2px;
       height: 34px;
-      background: rgba(62, 54, 69, 0.12);
+      background: rgba(46, 35, 52, 0.12);
       border-radius: 2px;
       flex-shrink: 0;
     }
 
     .hint-pill {
       position: absolute;
-      bottom: 86px;
+      bottom: 88px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(62, 54, 69, 0.80);
+      background: rgba(46, 35, 52, 0.84);
       color: #FFFFFF;
       font-size: 12.5px;
       font-weight: 700;
@@ -440,7 +480,7 @@
       opacity: 0;
       transition: opacity 0.3s ease;
       white-space: nowrap;
-      max-width: 90vw;
+      max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -453,8 +493,8 @@
       right: 20px;
       z-index: 35;
       display: none;
-      border: 2.5px solid #FFFFFF;
-      background: var(--glass);
+      border: 2px solid #FFFFFF;
+      background: var(--card);
       backdrop-filter: blur(12px);
       color: var(--ink);
       font-weight: 800;
@@ -476,9 +516,8 @@
       display: none;
       align-items: center;
       gap: 12px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(14px);
-      border: 2.5px solid #FFFFFF;
+      background: var(--card-solid);
+      border: 2px solid #FFFFFF;
       border-radius: 28px;
       padding: 10px 18px;
       box-shadow: var(--shadow);
@@ -495,8 +534,8 @@
       z-index: 15;
       pointer-events: none;
       display: none;
-      border: 18px solid rgba(250, 248, 244, 0.92);
-      box-shadow: inset 0 0 0 4px var(--pink);
+      border: 18px solid rgba(252, 247, 240, 0.94);
+      box-shadow: inset 0 0 0 4px var(--coral);
     }
 
     .photo-frame-overlay.visible { display: block; }
@@ -506,7 +545,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(62, 54, 69, 0.34);
+      background: rgba(46, 35, 52, 0.42);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
@@ -514,46 +553,46 @@
       padding: 16px;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .modal-backdrop.open { opacity: 1; visibility: visible; }
 
     .modal-card {
-      width: min(560px, 100%);
+      width: min(550px, 100%);
       max-height: 86vh;
       overflow-y: auto;
-      background: var(--white);
+      background: var(--card-solid);
       border: 3px solid #FFFFFF;
-      border-radius: 30px;
-      padding: 22px 22px 24px;
-      box-shadow: 0 24px 60px rgba(62, 54, 69, 0.22);
+      border-radius: 28px;
+      padding: 20px 22px 22px;
+      box-shadow: 0 24px 60px rgba(32, 22, 38, 0.28);
     }
 
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .modal-title {
       font-family: 'Fredoka', sans-serif;
-      font-size: 22px;
-      font-weight: 600;
+      font-size: 21px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .close-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: none;
-      background: var(--cream);
+      background: #EDE3D8;
       color: var(--ink);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -561,7 +600,7 @@
       justify-content: center;
     }
 
-    .close-btn:hover { background: var(--pink); }
+    .close-btn:hover { background: var(--coral-soft); }
 
     .section-label {
       font-size: 12px;
@@ -574,25 +613,25 @@
 
     .chip-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
       gap: 10px;
     }
 
     .choice-card {
       background: #FFFFFF;
-      border: 2.5px solid var(--cream);
+      border: 2.5px solid #EAE0D5;
       border-radius: 18px;
-      padding: 12px 10px;
+      padding: 11px 9px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
-    .choice-card:hover { border-color: var(--blue-deep); transform: translateY(-2px); }
+    .choice-card:hover { border-color: var(--sky); transform: translateY(-2px); }
     .choice-card.selected {
-      border-color: var(--pink-deep);
-      background: #FFF6F9;
-      box-shadow: 0 6px 14px rgba(217, 143, 168, 0.22);
+      border-color: var(--coral);
+      background: #FFF2F5;
+      box-shadow: 0 6px 14px rgba(224, 110, 136, 0.22);
     }
 
     .swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -602,7 +641,7 @@
       height: 34px;
       border-radius: 50%;
       border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.20);
       cursor: pointer;
       transition: transform 0.15s ease;
     }
@@ -614,7 +653,7 @@
       width: 100%;
       padding: 11px 14px;
       border-radius: 16px;
-      border: 2.5px solid var(--cream);
+      border: 2.5px solid #E5D9CC;
       background: #FFFFFF;
       font-family: 'Nunito', sans-serif;
       font-size: 15px;
@@ -623,11 +662,11 @@
       outline: none;
     }
 
-    .text-input:focus { border-color: var(--pink-deep); }
+    .text-input:focus { border-color: var(--coral); }
 
     .primary-btn {
       border: none;
-      background: linear-gradient(135deg, #E882A8, #F4A27E);
+      background: linear-gradient(135deg, #E06E88, #EE965A);
       color: #FFFFFF;
       font-family: 'Fredoka', sans-serif;
       font-size: 16px;
@@ -635,14 +674,14 @@
       padding: 12px 22px;
       border-radius: 18px;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(232, 130, 168, 0.35);
-      transition: transform 0.18s ease;
+      box-shadow: 0 8px 18px rgba(224, 110, 136, 0.36);
+      transition: transform 0.16s ease;
     }
 
     .primary-btn:hover { transform: translateY(-2px); }
 
     .soft-btn {
-      border: 2px solid var(--cream);
+      border: 2px solid #E5D9CC;
       background: #FFFFFF;
       color: var(--ink);
       font-family: 'Nunito', sans-serif;
@@ -653,7 +692,7 @@
       cursor: pointer;
     }
 
-    .soft-btn:hover { background: var(--cream); }
+    .soft-btn:hover { background: #F2E8DD; }
 
     .setting-row {
       display: flex;
@@ -664,14 +703,14 @@
       background: #FFFFFF;
       border-radius: 16px;
       margin-bottom: 8px;
-      border: 2px solid var(--cream);
+      border: 2px solid #EAE0D5;
     }
 
     .setting-row label { font-weight: 800; font-size: 14px; }
 
     .seg-group {
       display: inline-flex;
-      background: var(--cream);
+      background: #EFE6DC;
       padding: 3px;
       border-radius: 12px;
       gap: 3px;
@@ -691,18 +730,18 @@
     .seg-btn.active {
       background: #FFFFFF;
       color: var(--ink);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.10);
     }
 
-    input[type="range"] { accent-color: var(--pink-deep); cursor: pointer; }
+    input[type="range"] { accent-color: var(--coral); cursor: pointer; }
 
     #toast {
       position: fixed;
-      top: 76px;
+      top: 72px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       z-index: 70;
-      background: var(--glass-strong);
+      background: var(--card-solid);
       border: 2.5px solid #FFFFFF;
       border-radius: 999px;
       padding: 9px 18px;
@@ -727,23 +766,24 @@
 
     .float-fx {
       position: absolute;
-      font-size: 22px;
-      animation: floatUp 1.1s ease-out forwards;
+      font-size: 24px;
+      animation: floatUp 1.05s ease-out forwards;
       will-change: transform, opacity;
     }
 
     @keyframes floatUp {
       0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
-      20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
-      100% { transform: translate(-50%, -68px) scale(0.95); opacity: 0; }
+      20% { transform: translate(-50%, -16px) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -74px) scale(0.95); opacity: 0; }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .profile-grid { grid-template-columns: 1fr; }
       .icon-pill .txt { display: none; }
-      .icon-pill { padding: 0 11px; }
-      .pet-pill { padding: 6px 12px 6px 8px; }
-      .dock-btn { min-width: 54px; height: 52px; padding: 4px 7px; }
+      .icon-pill { padding: 0 10px; }
+      .pet-pill { padding: 6px 11px 6px 7px; }
+      .dock-btn { min-width: 56px; height: 54px; padding: 4px 7px; }
+      .cam-controls { display: none; }
     }
   </style>
 </head>
@@ -753,8 +793,8 @@
   <div id="photo-frame" class="photo-frame-overlay"></div>
   <div id="toast"></div>
 
-  <!-- Profile Selector / Welcome Overlay -->
-  <div id="welcome-overlay" class="overlay-screen">
+  <!-- Profile Selector Overlay (opens on demand from Profile button, doesn't block start!) -->
+  <div id="welcome-overlay" class="overlay-screen hidden">
     <div class="welcome-card">
       <div class="logo-badge">🐾 <span data-i18n="tagline">Küçük Patiler, Büyük Mutluluk</span></div>
       <h1 class="welcome-title">PET WORLD.</h1>
@@ -762,6 +802,7 @@
       <div class="profile-grid" id="profile-cards"></div>
       <div class="welcome-footer">
         <button class="soft-btn" id="welcome-lang-btn">🌐 Türkçe / English</button>
+        <button class="soft-btn" id="welcome-close-btn">✕ <span data-i18n="close">Kapat</span></button>
       </div>
     </div>
   </div>
@@ -774,7 +815,7 @@
         <div class="pet-info">
           <div class="pet-name-row">
             <span class="pet-name" id="hud-pet-name">Mochi</span>
-            <span class="mood-badge" id="hud-pet-mood">😴 Uykulu</span>
+            <span class="mood-badge" id="hud-pet-mood">😊 Mutlu</span>
           </div>
           <div class="bond-row">
             <span class="bond-hearts" id="hud-bond-hearts">♥ Lv.1</span>
@@ -784,6 +825,7 @@
       </div>
 
       <div class="top-actions">
+        <button class="icon-pill" id="btn-profile"><span id="hud-prof-avatar">🌸</span><span class="txt" id="hud-prof-name">Lale</span></button>
         <button class="icon-pill" id="btn-adopt"><span>🏡</span><span class="txt" data-i18n="adopt">Sahiplen</span></button>
         <button class="icon-pill" id="btn-fashion"><span>🎀</span><span class="txt" data-i18n="fashion">Moda</span></button>
         <button class="icon-pill" id="btn-home"><span>🛋️</span><span class="txt" data-i18n="home">Evim</span></button>
@@ -798,6 +840,12 @@
       <button class="zone-chip active" id="zone-room-btn">🏠 <span data-i18n="livingRoom">Oturma Odası</span></button>
       <button class="zone-chip" id="zone-garden-btn">🌸 <span data-i18n="garden">Bahçe</span></button>
       <button class="zone-chip" id="call-pet-btn">👋 <span data-i18n="callPet">Çağır</span></button>
+    </div>
+
+    <div class="cam-controls">
+      <button class="cam-btn" id="cam-zoom-in" title="Zoom In">＋</button>
+      <button class="cam-btn" id="cam-zoom-out" title="Zoom Out">－</button>
+      <button class="cam-btn" id="cam-reset" title="Focus Pet">🎯</button>
     </div>
 
     <div class="hint-pill" id="hint-pill"></div>
@@ -826,7 +874,7 @@
       </button>
       <button class="dock-btn" data-mode="treat">
         <span class="em">🍪</span>
-        <span class="lbl" data-i18n="modeTreat">Ödül</span>
+        <span class="lbl" data-i18n="modeTreat">Mama</span>
       </button>
       <button class="dock-btn" data-mode="walk">
         <span class="em">🐾</span>
@@ -835,7 +883,7 @@
       <div class="dock-divider"></div>
       <button class="dock-btn" id="btn-trick">
         <span class="em">✨</span>
-        <span class="lbl" data-i18n="trick">Numara</span>
+        <span class="lbl" data-i18n="trick">Zıpla</span>
       </button>
     </div>
   </div>
@@ -845,7 +893,7 @@
 
   <!-- Photo Mode Bar -->
   <div id="photo-bar">
-    <label style="font-size:12px;font-weight:800;">FOV <input type="range" id="photo-fov" min="26" max="62" value="42" /></label>
+    <label style="font-size:12px;font-weight:800;">FOV <input type="range" id="photo-fov" min="26" max="62" value="40" /></label>
     <button class="soft-btn" id="photo-frame-toggle">🖼️ <span data-i18n="frame">Çerçeve</span></button>
     <button class="primary-btn" id="photo-snap-btn">📸 <span data-i18n="takePhoto">Fotoğraf Çek</span></button>
     <button class="soft-btn" id="photo-exit-btn">✕ <span data-i18n="close">Kapat</span></button>
@@ -884,9 +932,9 @@
         modeBath: 'Köpük',
         modeBall: 'Top At',
         modeFeather: 'Tüy',
-        modeTreat: 'Ödül',
+        modeTreat: 'Mama',
         modeWalk: 'Yürü',
-        trick: 'Numara',
+        trick: 'Zıpla',
         exitZen: 'Zen Modundan Çık',
         frame: 'Çerçeve',
         takePhoto: 'Fotoğraf Çek',
@@ -913,13 +961,14 @@
         accBeret: 'Bere',
         wallColor: 'Duvar Rengi',
         rugColor: 'Halı Rengi',
+        sofaColor: 'Koltuk Rengi',
         timeOfDay: 'Günün Saati',
         weather: 'Hava Durumu',
         morning: 'Sabah',
-        afternoon: 'Öğleden Sonra',
+        afternoon: 'Güneşli',
         sunset: 'Gün Batımı',
-        evening: 'Yıldızlı Akşam',
-        clear: 'Açık & Güneşli',
+        evening: 'Yıldızlı Gece',
+        clear: 'Açık Gökyüzü',
         petals: 'Çiçek Yaprakları',
         rain: 'Hafif Yağmur',
         snow: 'Yumuşak Kar',
@@ -935,8 +984,8 @@
         saveImported: 'Kayıt başarıyla yüklendi!',
         photoSaved: 'Fotoğraf kaydedildi! 📸',
         bondUp: 'Arkadaşlık Seviyesi Arttı!',
-        cat: 'Kedi Yavrusu',
-        dog: 'Köpek Yavrusu',
+        cat: 'Tekir Kedi',
+        dog: 'Altın Köpek',
         rabbit: 'Tavşan',
         moods: {
           sleepy: '😴 Uykulu',
@@ -948,13 +997,13 @@
           excited: '✨ Heyecanlı'
         },
         hints: {
-          pet: 'Kediye tıkla veya tüylerini okşamak için üzerinde sürükle',
-          brush: 'Tüyleri parlatmak için fırçayı üzerinde gezdir',
-          bath: 'Sevimli köpükler çıkarmak için üzerinde gezdir',
-          ball: 'Topu fırlatmak için zemine veya bahçeye tıkla!',
-          feather: 'Tüyü hareket ettir — dostun bakışlarıyla takip edecek!',
-          treat: 'Lezzetli ödül vermek için tıkla!',
-          walk: 'Dostunun gitmesini istediğin yere tıkla'
+          pet: 'Dostuna tıkla veya sürükleyerek okşa — kamerayı çevirmek için boş alana sürükle',
+          brush: 'Tüyleri parlatmak için üzerinde gezdir!',
+          bath: 'Köpük çıkarmak için üzerinde gezdir!',
+          ball: 'Top atıldı! Başka yöne atmak için zemine tıkla',
+          feather: 'Fareyi veya parmağını hareket ettir, dostun tüyü kovalasın!',
+          treat: 'Afiyet olsun! Mama kabına gidiyor 🍪',
+          walk: 'Dostunun yürümesini istediğin yere tıkla'
         },
         bios: {
           cat: 'Sıcak güneş ışığında mırıldamayı, tüyleri kovalamayı ve yumuşak minderlerde uyumayı sever.',
@@ -976,9 +1025,9 @@
         modeBath: 'Bubbles',
         modeBall: 'Ball',
         modeFeather: 'Feather',
-        modeTreat: 'Treat',
+        modeTreat: 'Feed',
         modeWalk: 'Walk To',
-        trick: 'Trick',
+        trick: 'Jump',
         exitZen: 'Exit Zen Mode',
         frame: 'Frame',
         takePhoto: 'Save Photo',
@@ -1005,13 +1054,14 @@
         accBeret: 'Cozy Beret',
         wallColor: 'Wall Color',
         rugColor: 'Rug Color',
+        sofaColor: 'Sofa Color',
         timeOfDay: 'Time of Day',
         weather: 'Weather',
         morning: 'Morning',
-        afternoon: 'Afternoon',
+        afternoon: 'Sunny Day',
         sunset: 'Golden Sunset',
-        evening: 'Starry Evening',
-        clear: 'Clear & Sunny',
+        evening: 'Starry Night',
+        clear: 'Clear Sky',
         petals: 'Blossom Breeze',
         rain: 'Gentle Rain',
         snow: 'Soft Snow',
@@ -1027,7 +1077,7 @@
         saveImported: 'Save imported successfully!',
         photoSaved: 'Photo saved! 📸',
         bondUp: 'Friendship Level Up!',
-        cat: 'Fluffy Kitten',
+        cat: 'Tabby Kitten',
         dog: 'Golden Puppy',
         rabbit: 'Holland Lop Bunny',
         moods: {
@@ -1040,12 +1090,12 @@
           excited: '✨ Excited'
         },
         hints: {
-          pet: 'Click or drag across your pet to gently stroke their fur',
-          brush: 'Drag gently across your pet to brush their coat',
-          bath: 'Rub softly to make sparkling pastel bubbles',
-          ball: 'Click the floor or garden to toss the ball!',
-          feather: 'Move the feather wand — your pet will track & pounce!',
-          treat: 'Click anywhere near your pet to offer a yummy treat!',
+          pet: 'Tap or stroke your pet anytime — drag empty space to rotate camera',
+          brush: 'Rub gently over your pet to brush their shiny coat!',
+          bath: 'Rub softly to burst sparkling pastel bubbles!',
+          ball: 'Ball tossed! Click anywhere on the floor or garden to throw again',
+          feather: 'Move your cursor/finger — your pet will chase the feather!',
+          treat: 'Yummy treat time! Heading to the food bowl 🍪',
           walk: 'Click anywhere on the floor or garden to walk there'
         },
         bios: {
@@ -1068,30 +1118,32 @@
     }
 
     /* =========================================================================
-       2. SAVE & PROFILE MANAGER (2 Independent Local Profiles)
+       2. SAVE & PROFILE MANAGER (Rich, Warm, Saturated Palettes!)
        ========================================================================= */
-    const STORAGE_KEY = 'pet_world_v1_profiles';
+    const STORAGE_KEY = 'pet_world_v2_profiles';
 
     const COAT_PRESETS = [
-      { id: 'cream', name: 'Cream Peach', primary: '#F5E4CF', secondary: '#E8B892', belly: '#FFF9F0', nose: '#F09AA8' },
-      { id: 'ginger', name: 'Honey Ginger', primary: '#E8A86B', secondary: '#C97B3D', belly: '#FCECD9', nose: '#E88B8B' },
-      { id: 'silver', name: 'British Silver', primary: '#C6CDD6', secondary: '#96A0AD', belly: '#EEF2F6', nose: '#D98E9D' },
-      { id: 'snow', name: 'Cloud White', primary: '#FAF8F4', secondary: '#E8E1D8', belly: '#FFFFFF', nose: '#F4A6B4' },
-      { id: 'cocoa', name: 'Warm Cocoa', primary: '#A87D5C', secondary: '#7D573B', belly: '#EAD7C5', nose: '#4A3832' },
-      { id: 'calico', name: 'Pastel Calico', primary: '#FAF3EA', secondary: '#E59F71', belly: '#FFFFFF', nose: '#F09AA8' }
+      { id: 'ginger', name: 'Honey Ginger Tabby', primary: '#D87D35', secondary: '#8E4315', belly: '#F7E5CE', nose: '#E8838E', striped: true },
+      { id: 'caramel', name: 'Warm Caramel', primary: '#C48A5A', secondary: '#7D4E2B', belly: '#F4E3CE', nose: '#5C3A30', striped: true },
+      { id: 'silver', name: 'British Blue-Silver', primary: '#8D99A8', secondary: '#576270', belly: '#DCE3EC', nose: '#C97B8D', striped: true },
+      { id: 'calico', name: 'Warm Calico', primary: '#F2E5D5', secondary: '#D97236', darkPatch: '#4A3B38', belly: '#FFF6EB', nose: '#EB8C9B', calico: true },
+      { id: 'cocoa', name: 'Chocolate Truffle', primary: '#7A5138', secondary: '#4A2E1D', belly: '#D9BDA5', nose: '#3B2822', striped: false },
+      { id: 'tuxedo', name: 'Velvet Tuxedo', primary: '#3A3742', secondary: '#24212B', belly: '#F2ECE4', nose: '#E58A9A', striped: false }
     ];
 
     const EYE_PRESETS = [
-      { id: 'emerald', hex: '#49B57D' },
-      { id: 'sky', hex: '#5BA9E1' },
-      { id: 'amber', hex: '#E39A3B' },
-      { id: 'violet', hex: '#9A7FD4' },
-      { id: 'hazel', hex: '#967648' }
+      { id: 'emerald', hex: '#2FA366' },
+      { id: 'amber', hex: '#D98224' },
+      { id: 'sapphire', hex: '#3588CC' },
+      { id: 'hazel', hex: '#8F6A32' },
+      { id: 'violet', hex: '#8362C7' }
     ];
 
-    const WALL_PRESETS = ['#F5EDE1', '#F7E3EA', '#E3F2E8', '#E2EFF9', '#ECE6F8'];
-    const RUG_PRESETS = ['#E8BCCB', '#C1DFC9', '#C2DDF0', '#D5C9EE', '#F6E4A6'];
-    const ACC_COLORS = ['#E882A8', '#78B98D', '#6FA8D6', '#9B85CC', '#F2C14E', '#F4976C'];
+    // Rich, warm, cohesive interior colors — NO washed-out white walls!
+    const WALL_PRESETS = ['#E3CBB5', '#E8C5CF', '#C4D9C7', '#BFD5E8', '#D3C5E5'];
+    const RUG_PRESETS = ['#B85D78', '#5D9B74', '#5089B8', '#8368B3', '#D49A42'];
+    const SOFA_PRESETS = ['#C47488', '#6B997C', '#5E8AB5', '#C78A56', '#8D73B3'];
+    const ACC_COLORS = ['#D94E72', '#429B67', '#3D84C2', '#815EC2', '#E5A42E', '#E37242'];
 
     function createDefaultProfile(id, name, avatar, color) {
       return {
@@ -1104,32 +1156,33 @@
           {
             id: 'pet_mochi',
             species: 'cat',
-            name: id === 'p1' ? 'Mochi' : 'Pamuk',
-            coatId: id === 'p1' ? 'cream' : 'snow',
-            eyeId: id === 'p1' ? 'emerald' : 'sky',
+            name: id === 'p1' ? 'Mochi' : 'Tarçın',
+            coatId: id === 'p1' ? 'ginger' : 'calico',
+            eyeId: id === 'p1' ? 'emerald' : 'sapphire',
             accessory: 'collar',
-            accColor: '#E882A8',
+            accColor: '#D94E72',
             bondXp: 25,
             bondLevel: 1,
             personality: {
-              playfulness: 0.72,
+              playfulness: 0.78,
               curiosity: 0.85,
-              affection: 0.90,
-              calmness: 0.68,
-              energy: 0.70
+              affection: 0.92,
+              calmness: 0.65,
+              energy: 0.74
             }
           }
         ],
         home: {
-          wallColor: '#F5EDE1',
-          rugColor: '#E8BCCB',
+          wallColor: '#E3CBB5',
+          rugColor: '#B85D78',
+          sofaColor: '#6B997C',
           timeOfDay: 'afternoon',
           weather: 'clear'
         },
         settings: {
           lang: 'tr',
           graphics: 'high',
-          musicVol: 0.45,
+          musicVol: 0.42,
           sfxVol: 0.75,
           ambienceVol: 0.45
         }
@@ -1151,10 +1204,10 @@
           }
         } catch (e) {}
         this.data = {
-          version: 1,
+          version: 2,
           profiles: {
             p1: createDefaultProfile('p1', 'Lale', '🌷', '#D5C9EE'),
-            p2: createDefaultProfile('p2', 'Ela', '🌸', '#E8BCCB')
+            p2: createDefaultProfile('p2', 'Ela', '🌸', '#F2B8C8')
           }
         };
       },
@@ -1163,9 +1216,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
         } catch (e) {}
       },
-      getProfile() {
-        return this.data.profiles[this.activeProfileId];
-      },
+      getProfile() { return this.data.profiles[this.activeProfileId]; },
       getActivePet() {
         const p = this.getProfile();
         return p.pets.find(x => x.id === p.activePetId) || p.pets[0];
@@ -1174,7 +1225,7 @@
     SaveManager.load();
 
     /* =========================================================================
-       3. WEB AUDIO SYNTHESIZER (Cozy Piano, Purr, Meow, Bark, Brush, Bubbles)
+       3. WEB AUDIO SYNTHESIZER (Cozy Piano, Purr, Meow, Bark, Bubbles, Crunch)
        ========================================================================= */
     const AudioManager = {
       ctx: null,
@@ -1215,10 +1266,8 @@
           const freq = scale[pattern[step % pattern.length]];
           step++;
           if (Math.random() < 0.22) return;
-          this.playPianoNote(freq, vol * 0.14, 1.8);
-          if (step % 4 === 1) {
-            this.playPianoNote(freq * 0.5, vol * 0.09, 2.4);
-          }
+          this.playPianoNote(freq, vol * 0.13, 1.8);
+          if (step % 4 === 1) this.playPianoNote(freq * 0.5, vol * 0.08, 2.3);
         }, 950);
       },
 
@@ -1233,7 +1282,7 @@
         osc.frequency.setValueAtTime(freq, now);
         osc2.frequency.setValueAtTime(freq * 2, now);
         const g2 = this.ctx.createGain();
-        g2.gain.setValueAtTime(0.18, now);
+        g2.gain.setValueAtTime(0.16, now);
 
         g.gain.setValueAtTime(0.0001, now);
         g.gain.linearRampToValueAtTime(gainAmt, now + 0.03);
@@ -1243,10 +1292,8 @@
         osc2.connect(g2);
         g2.connect(g);
         g.connect(this.ctx.destination);
-        osc.start(now);
-        osc2.start(now);
-        osc.stop(now + dur + 0.05);
-        osc2.stop(now + dur + 0.05);
+        osc.start(now); osc2.start(now);
+        osc.stop(now + dur + 0.05); osc2.stop(now + dur + 0.05);
       },
 
       setupAmbience() {
@@ -1254,24 +1301,15 @@
         const bufferSize = this.ctx.sampleRate * 2;
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * 0.4;
-        }
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.4;
         const src = this.ctx.createBufferSource();
-        src.buffer = buffer;
-        src.loop = true;
+        src.buffer = buffer; src.loop = true;
         const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1100;
-        filter.Q.value = 0.7;
-        const g = this.ctx.createGain();
-        g.gain.value = 0;
-        src.connect(filter);
-        filter.connect(g);
-        g.connect(this.ctx.destination);
+        filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 0.7;
+        const g = this.ctx.createGain(); g.gain.value = 0;
+        src.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
         src.start();
-        this.rainNode = src;
-        this.rainGain = g;
+        this.rainNode = src; this.rainGain = g;
       },
 
       updateWeatherAmbience(weather) {
@@ -1290,29 +1328,17 @@
         const lfoGain = this.ctx.createGain();
         const filter = this.ctx.createBiquadFilter();
         const g = this.ctx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(52, now);
-        lfo.type = 'sine';
-        lfo.frequency.setValueAtTime(24, now);
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(52, now);
+        lfo.type = 'sine'; lfo.frequency.setValueAtTime(24, now);
         lfoGain.gain.setValueAtTime(0.08 * vol, now);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(160, now);
-
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(160, now);
         g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.11 * vol, now + 0.15);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-
-        lfo.connect(lfoGain);
-        lfoGain.connect(g.gain);
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        lfo.start(now);
-        osc.stop(now + 0.9);
-        lfo.stop(now + 0.9);
+        g.gain.linearRampToValueAtTime(0.11 * vol, now + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        lfo.connect(lfoGain); lfoGain.connect(g.gain);
+        osc.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); lfo.start(now);
+        osc.stop(now + 0.85); lfo.stop(now + 0.85);
       },
 
       playMeow() {
@@ -1325,19 +1351,14 @@
         const g = this.ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(580, now);
-        osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
-        osc.frequency.exponentialRampToValueAtTime(510, now + 0.42);
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1200, now);
-        filter.Q.value = 2.0;
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(510, now + 0.40);
+        filter.type = 'bandpass'; filter.frequency.setValueAtTime(1250, now); filter.Q.value = 2.0;
         g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.16 * vol, now + 0.06);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.5);
+        g.gain.linearRampToValueAtTime(0.16 * vol, now + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        osc.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.48);
       },
 
       playBark() {
@@ -1346,22 +1367,18 @@
         if (vol <= 0.01) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
+        const filt = this.ctx.createBiquadFilter();
         const g = this.ctx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(340, now);
         osc.frequency.exponentialRampToValueAtTime(520, now + 0.05);
         osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
-        const filt = this.ctx.createBiquadFilter();
-        filt.type = 'lowpass';
-        filt.frequency.value = 1100;
+        filt.type = 'lowpass'; filt.frequency.value = 1100;
         g.gain.setValueAtTime(0.001, now);
         g.gain.linearRampToValueAtTime(0.15 * vol, now + 0.02);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(filt);
-        filt.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.24);
+        osc.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.24);
       },
 
       playChirp() {
@@ -1377,10 +1394,8 @@
         g.gain.setValueAtTime(0.001, now);
         g.gain.linearRampToValueAtTime(0.10 * vol, now + 0.02);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.16);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.16);
       },
 
       playPetVoice(species) {
@@ -1402,10 +1417,8 @@
         g.gain.setValueAtTime(0.001, now);
         g.gain.linearRampToValueAtTime(0.11 * vol, now + 0.015);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.12);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.12);
       },
 
       playSparkle() {
@@ -1427,10 +1440,8 @@
         osc.frequency.exponentialRampToValueAtTime(95, now + 0.11);
         g.gain.setValueAtTime(0.13 * vol, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(g);
-        g.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.13);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.13);
       },
 
       playCrunch() {
@@ -1443,16 +1454,10 @@
             const buf = this.ctx.createBuffer(1, 2400, this.ctx.sampleRate);
             const d = buf.getChannelData(0);
             for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.exp(-j / 650);
-            const src = this.ctx.createBufferSource();
-            src.buffer = buf;
-            const filt = this.ctx.createBiquadFilter();
-            filt.type = 'bandpass';
-            filt.frequency.value = 1800 + Math.random() * 600;
-            const g = this.ctx.createGain();
-            g.gain.value = 0.18 * vol;
-            src.connect(filt);
-            filt.connect(g);
-            g.connect(this.ctx.destination);
+            const src = this.ctx.createBufferSource(); src.buffer = buf;
+            const filt = this.ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1800 + Math.random() * 600;
+            const g = this.ctx.createGain(); g.gain.value = 0.18 * vol;
+            src.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
             src.start(now);
           }, i * 160);
         }
@@ -1460,7 +1465,7 @@
     };
 
     /* =========================================================================
-       4. PROCEDURAL PBR TEXTURE FACTORY (Fur, Shell Alpha, Iris, Wood, Grass)
+       4. HIGH-CRAFT PROCEDURAL PBR TEXTURES (Rich Tabby Fur, Walnut, Rug, Grass)
        ========================================================================= */
     const TextureFactory = {
       cache: {},
@@ -1475,27 +1480,58 @@
         ctx.fillStyle = coat.primary;
         ctx.fillRect(0, 0, 512, 512);
 
-        ctx.save();
-        ctx.globalAlpha = coat.id === 'calico' ? 0.55 : 0.24;
-        for (let i = 0; i < 14; i++) {
-          const x = (i * 97) % 512;
-          const y = (i * 131) % 512;
-          const grd = ctx.createRadialGradient(x, y, 8, x, y, 95);
-          grd.addColorStop(0, coat.secondary);
-          grd.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = grd;
-          ctx.fillRect(0, 0, 512, 512);
+        // Rich organic tabby stripes or calico patches
+        if (coat.striped) {
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          ctx.fillStyle = coat.secondary;
+          for (let s = 0; s < 10; s++) {
+            const y = s * 54 + 12;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.bezierCurveTo(160, y + 18, 340, y - 18, 512, y + 6);
+            ctx.lineTo(512, y + 22);
+            ctx.bezierCurveTo(340, y - 2, 160, y + 34, 0, y + 18);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (coat.calico) {
+          ctx.save();
+          ctx.globalAlpha = 0.85;
+          for (let i = 0; i < 8; i++) {
+            const x = (i * 113 + 40) % 512;
+            const y = (i * 157 + 30) % 512;
+            ctx.fillStyle = i % 2 === 0 ? coat.secondary : (coat.darkPatch || '#4A3B38');
+            ctx.beginPath();
+            ctx.ellipse(x, y, 68, 48, i * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.globalAlpha = 0.28;
+          for (let i = 0; i < 12; i++) {
+            const x = (i * 97) % 512;
+            const y = (i * 131) % 512;
+            const grd = ctx.createRadialGradient(x, y, 10, x, y, 100);
+            grd.addColorStop(0, coat.secondary);
+            grd.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, 0, 512, 512);
+          }
+          ctx.restore();
         }
-        ctx.restore();
 
-        for (let i = 0; i < 3600; i++) {
+        // 5000 fine directional fur hairs with dark root & warm highlight tip
+        for (let i = 0; i < 5000; i++) {
           const x = Math.random() * 512;
           const y = Math.random() * 512;
-          const len = 10 + Math.random() * 14;
-          const ang = Math.PI * 0.5 + (Math.random() - 0.5) * 0.24;
-          ctx.strokeStyle = i % 3 === 0 ? coat.belly : (i % 2 === 0 ? coat.secondary : coat.primary);
-          ctx.globalAlpha = 0.25 + Math.random() * 0.35;
-          ctx.lineWidth = 1.1 + Math.random() * 1.2;
+          const len = 9 + Math.random() * 14;
+          const ang = Math.PI * 0.5 + (Math.random() - 0.5) * 0.22;
+          ctx.strokeStyle = i % 5 === 0 ? coat.belly : (i % 2 === 0 ? coat.secondary : coat.primary);
+          ctx.globalAlpha = 0.26 + Math.random() * 0.36;
+          ctx.lineWidth = 1.0 + Math.random() * 1.1;
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
@@ -1509,17 +1545,17 @@
         const b = document.createElement('canvas');
         b.width = 256; b.height = 256;
         const bctx = b.getContext('2d');
-        bctx.fillStyle = '#808080';
+        bctx.fillStyle = '#787878';
         bctx.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 2400; i++) {
+        for (let i = 0; i < 3200; i++) {
           const x = Math.random() * 256;
           const y = Math.random() * 256;
-          const v = 100 + Math.floor(Math.random() * 130);
+          const v = 70 + Math.floor(Math.random() * 165);
           bctx.strokeStyle = `rgb(${v},${v},${v})`;
-          bctx.lineWidth = 1.2;
+          bctx.lineWidth = 1.1;
           bctx.beginPath();
           bctx.moveTo(x, y);
-          bctx.lineTo(x + (Math.random() - 0.5) * 3, y + 7 + Math.random() * 6);
+          bctx.lineTo(x + (Math.random() - 0.5) * 2.5, y + 6 + Math.random() * 7);
           bctx.stroke();
         }
         const bumpMap = new THREE.CanvasTexture(b);
@@ -1539,8 +1575,8 @@
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, 256, 256);
 
-        const density = Math.floor(3800 * (1 - (layerIndex / (totalLayers + 1)) * 0.58));
-        const radius = Math.max(1.1, 2.5 - layerIndex * 0.25);
+        const density = Math.floor(4200 * (1 - (layerIndex / (totalLayers + 1)) * 0.56));
+        const radius = Math.max(1.0, 2.3 - layerIndex * 0.24);
         ctx.fillStyle = '#FFFFFF';
         for (let i = 0; i < density; i++) {
           const x = Math.random() * 256;
@@ -1551,7 +1587,7 @@
         }
         const tex = new THREE.CanvasTexture(c);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 3);
+        tex.repeat.set(3.5, 3.5);
         this.cache[key] = tex;
         return tex;
       },
@@ -1563,48 +1599,54 @@
         c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
 
-        ctx.fillStyle = '#FAF8F4';
+        // Dark expressive feline eyeliner around eye
+        ctx.fillStyle = '#251D26';
         ctx.fillRect(0, 0, 256, 256);
 
         const cx = 128, cy = 128;
-        const grd = ctx.createRadialGradient(cx, cy, 18, cx, cy, 98);
-        grd.addColorStop(0, '#FFF8D6');
-        grd.addColorStop(0.28, hex);
-        grd.addColorStop(0.84, hex);
-        grd.addColorStop(1, '#26212B');
-        ctx.fillStyle = grd;
+        ctx.fillStyle = '#F7F3EC';
         ctx.beginPath();
-        ctx.arc(cx, cy, 98, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 114, 0, Math.PI * 2);
         ctx.fill();
 
+        const grd = ctx.createRadialGradient(cx, cy, 18, cx, cy, 102);
+        grd.addColorStop(0, '#FFF5B8');
+        grd.addColorStop(0.24, hex);
+        grd.addColorStop(0.80, hex);
+        grd.addColorStop(1, '#1A1520');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 102, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Detailed radial iris striations
         ctx.save();
         ctx.translate(cx, cy);
-        for (let i = 0; i < 90; i++) {
-          const a = (i / 90) * Math.PI * 2;
-          ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(20,20,30,0.18)';
+        for (let i = 0; i < 110; i++) {
+          const a = (i / 110) * Math.PI * 2;
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,230,0.24)' : 'rgba(15,12,24,0.25)';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
-          ctx.lineTo(Math.cos(a) * 90, Math.sin(a) * 90);
+          ctx.moveTo(Math.cos(a) * 26, Math.sin(a) * 26);
+          ctx.lineTo(Math.cos(a) * 96, Math.sin(a) * 96);
           ctx.stroke();
         }
         ctx.restore();
 
-        ctx.fillStyle = '#141118';
+        // Deep glossy pupil
+        ctx.fillStyle = '#0D0A12';
         ctx.beginPath();
-        if (species === 'cat') {
-          ctx.ellipse(cx, cy, 24, 52, 0, 0, Math.PI * 2);
-        } else {
-          ctx.arc(cx, cy, 46, 0, Math.PI * 2);
-        }
+        if (species === 'cat') ctx.ellipse(cx, cy, 24, 56, 0, 0, Math.PI * 2);
+        else ctx.arc(cx, cy, 48, 0, Math.PI * 2);
         ctx.fill();
 
+        // Crisp double studio catchlights
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(cx - 26, cy - 28, 17, 0, Math.PI * 2);
+        ctx.arc(cx - 28, cy - 30, 18, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(cx + 22, cy + 20, 7, 0, Math.PI * 2);
+        ctx.arc(cx + 24, cy + 22, 8, 0, Math.PI * 2);
         ctx.fill();
 
         const tex = new THREE.CanvasTexture(c);
@@ -1618,32 +1660,36 @@
         const c = document.createElement('canvas');
         c.width = 512; c.height = 512;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#DFBA93';
+        // Rich warm honey-walnut hardwood planks (NOT washed out!)
+        ctx.fillStyle = '#9E683C';
         ctx.fillRect(0, 0, 512, 512);
 
         const planks = 6;
         const ph = 512 / planks;
+        const shades = ['#A56F42', '#945E34', '#AD774A', '#8D5830', '#A16B3E', '#986238'];
         for (let p = 0; p < planks; p++) {
           const y = p * ph;
-          const shade = ['#E3C099', '#D9B187', '#E7C7A3', '#DCBA92'][p % 4];
-          ctx.fillStyle = shade;
+          ctx.fillStyle = shades[p % shades.length];
           ctx.fillRect(0, y, 512, ph);
-          ctx.strokeStyle = 'rgba(145, 98, 56, 0.16)';
-          ctx.lineWidth = 1.4;
-          for (let g = 0; g < 16; g++) {
+          ctx.strokeStyle = 'rgba(65, 36, 16, 0.22)';
+          ctx.lineWidth = 1.6;
+          for (let g = 0; g < 18; g++) {
             const gy = y + Math.random() * ph;
             ctx.beginPath();
             ctx.moveTo(0, gy);
-            ctx.bezierCurveTo(170, gy + (Math.random() - 0.5) * 6, 340, gy + (Math.random() - 0.5) * 6, 512, gy);
+            ctx.bezierCurveTo(170, gy + (Math.random() - 0.5) * 7, 340, gy + (Math.random() - 0.5) * 7, 512, gy);
             ctx.stroke();
           }
-          ctx.fillStyle = 'rgba(115, 76, 44, 0.28)';
-          ctx.fillRect(0, y, 512, 2);
+          // Plank joint & vertical seam
+          ctx.fillStyle = 'rgba(54, 29, 12, 0.45)';
+          ctx.fillRect(0, y, 512, 2.5);
+          const vx = ((p * 173) % 420) + 40;
+          ctx.fillRect(vx, y, 2.5, ph);
         }
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(4, 4);
+        tex.repeat.set(3.5, 3.5);
         this.cache.wood = tex;
         return tex;
       },
@@ -1653,19 +1699,65 @@
         const c = document.createElement('canvas');
         c.width = 512; c.height = 512;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#9ED096';
+        // Deep lush sunlit meadow green (NOT pale washed-out sage!)
+        ctx.fillStyle = '#4E8F49';
         ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 4200; i++) {
+        // Subtle sunlit moss patches
+        for (let i = 0; i < 20; i++) {
+          const x = Math.random() * 512, y = Math.random() * 512;
+          const grd = ctx.createRadialGradient(x, y, 10, x, y, 80);
+          grd.addColorStop(0, i % 2 === 0 ? 'rgba(112, 178, 86, 0.35)' : 'rgba(52, 105, 50, 0.35)');
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd;
+          ctx.fillRect(0, 0, 512, 512);
+        }
+        for (let i = 0; i < 5500; i++) {
           const x = Math.random() * 512;
           const y = Math.random() * 512;
-          ctx.fillStyle = i % 3 === 0 ? '#B5DFAA' : (i % 2 === 0 ? '#8BC284' : '#A6D69E');
-          ctx.fillRect(x, y, 2, 7 + Math.random() * 6);
+          ctx.fillStyle = i % 3 === 0 ? '#72B862' : (i % 2 === 0 ? '#3E7A3B' : '#5EA152');
+          ctx.fillRect(x, y, 2, 7 + Math.random() * 7);
         }
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(6, 6);
         this.cache.grass = tex;
+        return tex;
+      },
+
+      createRugTexture(baseHex) {
+        const key = 'rug_' + baseHex;
+        if (this.cache[key]) return this.cache[key];
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Rich woven circular rug pattern with warm gold & cream rings
+        const cx = 256, cy = 256;
+        ctx.strokeStyle = 'rgba(250, 238, 218, 0.55)';
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(cx, cy, 224, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(235, 190, 102, 0.65)';
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(cx, cy, 198, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 250, 240, 0.35)';
+        ctx.lineWidth = 6;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath(); ctx.arc(cx, cy, 154, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Woven fabric texture grain
+        ctx.fillStyle = 'rgba(40, 25, 45, 0.08)';
+        for (let y = 0; y < 512; y += 5) ctx.fillRect(0, y, 512, 2);
+        for (let x = 0; x < 512; x += 5) ctx.fillRect(x, 0, 2, 512);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        this.cache[key] = tex;
         return tex;
       },
 
@@ -1677,32 +1769,46 @@
         const ctx = c.getContext('2d');
         ctx.fillStyle = baseHex;
         ctx.fillRect(0, 0, 256, 256);
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        for (let y = 0; y < 256; y += 6) ctx.fillRect(0, y, 256, 2);
-        ctx.fillStyle = 'rgba(62,54,69,0.05)';
-        for (let x = 0; x < 256; x += 6) ctx.fillRect(x, 0, 2, 256);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        for (let y = 0; y < 256; y += 4) ctx.fillRect(0, y, 256, 1.5);
+        ctx.fillStyle = 'rgba(30,20,35,0.08)';
+        for (let x = 0; x < 256; x += 4) ctx.fillRect(x, 0, 1.5, 256);
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 3);
+        tex.repeat.set(4, 4);
         this.cache[key] = tex;
+        return tex;
+      },
+
+      createSkyDomeTexture(topHex, midHex, botHex) {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 256;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0.0, topHex);
+        g.addColorStop(0.55, midHex);
+        g.addColorStop(1.0, botHex);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
     };
 
     /* =========================================================================
-       5. ARTICULATED 3D PET BUILDER (Kitten, Puppy, Rabbit + Shell Fur)
+       5. ARTICULATED 3D PET ENTITY (Sculpted Anatomy + Volumetric Shell Fur)
        ========================================================================= */
     class PetEntity {
       constructor(petData, graphicsPreset) {
         this.data = petData;
         this.root = new THREE.Group();
-        this.root.name = 'PetRoot';
         this.rig = {};
         this.furShells = [];
         this.interactMeshes = [];
-        this.state = 'sleeping';
-        this.mood = 'sleepy';
+        this.state = 'sitting';
+        this.mood = 'happy';
         this.stateTimer = 0;
         this.blinkTimer = 2.5;
         this.blinkAmount = 0;
@@ -1710,7 +1816,6 @@
         this.targetPos = null;
         this.animTime = 0;
         this.onSofa = true;
-
         this.buildMesh(graphicsPreset);
       }
 
@@ -1726,12 +1831,15 @@
         for (let i = 1; i <= shellCount; i++) {
           const frac = i / shellCount;
           const alphaMap = TextureFactory.createFurShellAlpha(i, shellCount);
+          // Slight warm-dark root shading for realistic volumetric fur depth
+          const shade = 0.88 + frac * 0.14;
           const mat = new THREE.MeshStandardMaterial({
             map: furTex.map,
+            color: new THREE.Color(shade, shade, shade),
             alphaMap: alphaMap,
-            alphaTest: 0.35,
+            alphaTest: 0.36,
             transparent: false,
-            roughness: 0.92,
+            roughness: 0.88,
             metalness: 0.0,
             side: THREE.FrontSide
           });
@@ -1760,22 +1868,22 @@
         const furMat = new THREE.MeshStandardMaterial({
           map: furTex.map,
           bumpMap: furTex.bumpMap,
-          bumpScale: 0.014,
-          roughness: 0.86,
+          bumpScale: 0.018,
+          roughness: 0.82,
           metalness: 0.02
         });
 
         const bellyMat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(coat.belly),
           bumpMap: furTex.bumpMap,
-          bumpScale: 0.01,
-          roughness: 0.9,
+          bumpScale: 0.012,
+          roughness: 0.88,
           metalness: 0.0
         });
 
-        const innerEarMat = new THREE.MeshStandardMaterial({ color: '#F5B5C3', roughness: 0.72 });
-        const noseMat = new THREE.MeshPhysicalMaterial({ color: coat.nose, roughness: 0.28, clearcoat: 0.65, clearcoatRoughness: 0.22 });
-        const pawPadMat = new THREE.MeshStandardMaterial({ color: '#F2A3B3', roughness: 0.55 });
+        const innerEarMat = new THREE.MeshStandardMaterial({ color: '#E89AAC', roughness: 0.72 });
+        const noseMat = new THREE.MeshPhysicalMaterial({ color: coat.nose, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.18 });
+        const pawPadMat = new THREE.MeshStandardMaterial({ color: '#E38A9E', roughness: 0.52 });
 
         const bodyGroup = new THREE.Group();
         bodyGroup.position.y = species === 'rabbit' ? 0.24 : 0.34;
@@ -1794,15 +1902,15 @@
               new THREE.Vector2(0.001, 0.28)
             ]
           : [
-              new THREE.Vector2(0.001, -0.34),
-              new THREE.Vector2(0.13, -0.30),
-              new THREE.Vector2(0.19, -0.16),
-              new THREE.Vector2(0.185, 0.02),
-              new THREE.Vector2(0.20, 0.18),
-              new THREE.Vector2(0.15, 0.30),
-              new THREE.Vector2(0.001, 0.35)
+              new THREE.Vector2(0.001, -0.35),
+              new THREE.Vector2(0.135, -0.31),
+              new THREE.Vector2(0.195, -0.16),
+              new THREE.Vector2(0.182, 0.02),
+              new THREE.Vector2(0.205, 0.19),
+              new THREE.Vector2(0.15, 0.31),
+              new THREE.Vector2(0.001, 0.36)
             ];
-        const torsoGeo = new THREE.LatheGeometry(torsoPoints, 28);
+        const torsoGeo = new THREE.LatheGeometry(torsoPoints, 30);
         torsoGeo.rotateX(Math.PI / 2);
         torsoGeo.scale(0.95, 0.92, 1.0);
         const torso = new THREE.Mesh(torsoGeo, furMat);
@@ -1811,8 +1919,9 @@
         torso.userData.zone = 'back';
         bodyGroup.add(torso);
         this.interactMeshes.push(torso);
-        this.addFurShells(torsoGeo, torso, coat, shellCount, 0.055);
+        this.addFurShells(torsoGeo, torso, coat, shellCount, 0.052);
 
+        // Soft contrasting chest ruff
         const chestGeo = new THREE.SphereGeometry(species === 'rabbit' ? 0.145 : 0.155, 22, 18);
         chestGeo.scale(0.92, 1.05, 0.85);
         const chest = new THREE.Mesh(chestGeo, bellyMat);
@@ -1833,8 +1942,8 @@
         neckPivot.add(headGroup);
         this.rig.head = headGroup;
 
-        const headGeo = new THREE.SphereGeometry(0.195, 30, 24);
-        if (species === 'cat') headGeo.scale(1.06, 0.94, 0.98);
+        const headGeo = new THREE.SphereGeometry(0.195, 32, 24);
+        if (species === 'cat') headGeo.scale(1.07, 0.94, 0.98);
         else if (species === 'dog') headGeo.scale(0.98, 0.96, 1.08);
         else headGeo.scale(0.94, 0.96, 1.05);
         const headMesh = new THREE.Mesh(headGeo, furMat);
@@ -1843,7 +1952,7 @@
         headMesh.userData.zone = 'head';
         headGroup.add(headMesh);
         this.interactMeshes.push(headMesh);
-        this.addFurShells(headGeo, headMesh, coat, shellCount, 0.05);
+        this.addFurShells(headGeo, headMesh, coat, shellCount, 0.048);
 
         // Cheek Fluff Tufts
         const cheekGeo = new THREE.SphereGeometry(0.088, 16, 14);
@@ -1856,11 +1965,11 @@
           this.interactMeshes.push(ch);
         });
 
-        // Muzzle & Whisker Pads
-        const muzzleGeo = new THREE.SphereGeometry(species === 'dog' ? 0.085 : 0.068, 20, 16);
-        muzzleGeo.scale(1.12, 0.82, species === 'dog' ? 1.35 : 0.95);
+        // Muzzle & Twin Whisker Pads
+        const muzzleGeo = new THREE.SphereGeometry(species === 'dog' ? 0.086 : 0.068, 20, 16);
+        muzzleGeo.scale(1.12, 0.82, species === 'dog' ? 1.38 : 0.95);
         const muzzle = new THREE.Mesh(muzzleGeo, bellyMat);
-        muzzle.position.set(0, -0.042, 0.145 + (species === 'dog' ? 0.035 : 0));
+        muzzle.position.set(0, -0.042, 0.145 + (species === 'dog' ? 0.036 : 0));
         muzzle.castShadow = true;
         muzzle.userData.zone = 'head';
         headGroup.add(muzzle);
@@ -1873,16 +1982,16 @@
         });
 
         // Glossy Nose
-        const noseGeo = new THREE.SphereGeometry(species === 'dog' ? 0.030 : 0.021, 16, 14);
+        const noseGeo = new THREE.SphereGeometry(species === 'dog' ? 0.031 : 0.022, 16, 14);
         noseGeo.scale(1.25, 0.85, 0.85);
         const nose = new THREE.Mesh(noseGeo, noseMat);
         nose.position.set(0, -0.026, 0.205 + (species === 'dog' ? 0.055 : 0));
         headGroup.add(nose);
         this.rig.nose = nose;
 
-        // Whiskers
+        // Delicate Whiskers
         if (species !== 'dog') {
-          const whiskerMat = new THREE.MeshBasicMaterial({ color: '#FFFDF9' });
+          const whiskerMat = new THREE.MeshBasicMaterial({ color: '#FFFDF7' });
           [-1, 1].forEach(side => {
             for (let w = -1; w <= 1; w++) {
               const curve = new THREE.CatmullRomCurve3([
@@ -1890,29 +1999,28 @@
                 new THREE.Vector3(side * 0.14, -0.046 + w * 0.020, 0.195),
                 new THREE.Vector3(side * 0.22, -0.058 + w * 0.028, 0.165)
               ]);
-              const wg = new THREE.TubeGeometry(curve, 6, 0.0022, 4, false);
-              headGroup.add(new THREE.Mesh(wg, whiskerMat));
+              headGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, 0.0022, 4, false), whiskerMat));
             }
           });
         }
 
-        // Reflective Eyes + Eyelids
+        // Realistic Reflective Eyes + Eyelids
         const eyeTex = TextureFactory.createEyeTexture(eyePreset.hex, species);
         const eyeMat = new THREE.MeshPhysicalMaterial({
           map: eyeTex,
-          roughness: 0.06,
+          roughness: 0.04,
           metalness: 0.0,
           clearcoat: 1.0,
-          clearcoatRoughness: 0.04
+          clearcoatRoughness: 0.03
         });
-        const eyeGeo = new THREE.SphereGeometry(0.046, 20, 16);
-        const lidGeo = new THREE.SphereGeometry(0.049, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.54);
-        const lidMat = new THREE.MeshStandardMaterial({ color: coat.primary, roughness: 0.85 });
+        const eyeGeo = new THREE.SphereGeometry(0.048, 22, 18);
+        const lidGeo = new THREE.SphereGeometry(0.051, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.54);
+        const lidMat = new THREE.MeshStandardMaterial({ color: coat.primary, roughness: 0.82 });
 
         this.rig.eyelids = [];
         [-1, 1].forEach(side => {
           const eyePivot = new THREE.Group();
-          eyePivot.position.set(side * 0.082, 0.028, 0.155);
+          eyePivot.position.set(side * 0.082, 0.028, 0.156);
           eyePivot.rotation.y = side * 0.24;
           headGroup.add(eyePivot);
 
@@ -1926,7 +2034,7 @@
           this.rig.eyelids.push(lid);
         });
 
-        // Articulated Species-Accurate Ears
+        // Species-Accurate Ears
         this.rig.ears = [];
         [-1, 1].forEach(side => {
           const earPivot = new THREE.Group();
@@ -1934,7 +2042,7 @@
             earPivot.position.set(side * 0.115, 0.145, -0.01);
             earPivot.rotation.z = -side * 0.24;
             earPivot.rotation.y = side * 0.18;
-            const earOuter = new THREE.ConeGeometry(0.068, 0.155, 16);
+            const earOuter = new THREE.ConeGeometry(0.068, 0.158, 16);
             earOuter.scale(1.0, 1.0, 0.58);
             const eMesh = new THREE.Mesh(earOuter, furMat);
             eMesh.position.y = 0.06;
@@ -1996,8 +2104,7 @@
           hip.position.set(lp.x, lp.y, lp.z);
           bodyGroup.add(hip);
 
-          const upperGeo = new THREE.CylinderGeometry(0.048, 0.038, legHeight, 14);
-          const upper = new THREE.Mesh(upperGeo, furMat);
+          const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, legHeight, 14), furMat);
           upper.position.y = -legHeight * 0.45;
           upper.castShadow = true;
           hip.add(upper);
@@ -2041,13 +2148,12 @@
             parentSeg.add(pivot);
             const rTop = 0.036 * (1 - s * 0.10);
             const rBot = 0.040 * (1 - s * 0.10);
-            const segGeo = new THREE.CylinderGeometry(rTop, rBot, 0.11, 12);
-            const segMesh = new THREE.Mesh(segGeo, furMat);
+            const segMesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.11, 12), furMat);
             segMesh.position.y = 0.052;
             segMesh.castShadow = true;
             pivot.add(segMesh);
             if (s === segCount - 1) {
-              const tip = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.18, 12, 10), bellyMat);
+              const tip = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.2, 12, 10), bellyMat);
               tip.position.y = 0.105;
               pivot.add(tip);
             }
@@ -2059,21 +2165,19 @@
 
         this.buildAccessory();
 
-        // Crisp Grounding Contact Shadow
+        // Grounding Contact Shadow
         const shadowCanvas = document.createElement('canvas');
         shadowCanvas.width = 128; shadowCanvas.height = 128;
         const sctx = shadowCanvas.getContext('2d');
-        const sgrd = sctx.createRadialGradient(64, 64, 10, 64, 64, 60);
-        sgrd.addColorStop(0, 'rgba(55, 45, 65, 0.34)');
-        sgrd.addColorStop(1, 'rgba(55, 45, 65, 0.0)');
+        const sgrd = sctx.createRadialGradient(64, 64, 8, 64, 64, 60);
+        sgrd.addColorStop(0, 'rgba(38, 26, 46, 0.44)');
+        sgrd.addColorStop(1, 'rgba(38, 26, 46, 0.0)');
         sctx.fillStyle = sgrd;
         sctx.fillRect(0, 0, 128, 128);
-        const shadowMat = new THREE.MeshBasicMaterial({
-          map: new THREE.CanvasTexture(shadowCanvas),
-          transparent: true,
-          depthWrite: false
-        });
-        const contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.96), shadowMat);
+        const contactShadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.88, 0.98),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+        );
         contactShadow.rotation.x = -Math.PI / 2;
         contactShadow.position.y = 0.012;
         this.root.add(contactShadow);
@@ -2081,14 +2185,12 @@
       }
 
       buildAccessory() {
-        if (this.rig.accGroup && this.rig.accGroup.parent) {
-          this.rig.accGroup.parent.remove(this.rig.accGroup);
-        }
+        if (this.rig.accGroup && this.rig.accGroup.parent) this.rig.accGroup.parent.remove(this.rig.accGroup);
         const type = this.data.accessory || 'none';
         if (type === 'none') return;
-        const col = new THREE.Color(this.data.accColor || '#E882A8');
-        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.42 });
-        const goldMat = new THREE.MeshStandardMaterial({ color: '#F6D365', roughness: 0.25, metalness: 0.65 });
+        const col = new THREE.Color(this.data.accColor || '#D94E72');
+        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.38 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: '#F2C14E', roughness: 0.22, metalness: 0.78 });
 
         const g = new THREE.Group();
         if (type === 'collar' || type === 'bow') {
@@ -2114,14 +2216,14 @@
           }
           this.rig.neck.add(g);
         } else if (type === 'crown') {
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.014, 10, 24), new THREE.MeshStandardMaterial({ color: '#78B98D', roughness: 0.6 }));
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.014, 10, 24), new THREE.MeshStandardMaterial({ color: '#4F9E68', roughness: 0.55 }));
           ring.rotation.x = Math.PI / 2;
           ring.position.set(0, 0.165, 0.02);
           g.add(ring);
-          const flCols = ['#F4A6B4', '#F6E4A6', '#D5C9EE', '#FAF8F4', '#F4CBB5'];
+          const flCols = ['#E86B8B', '#F2C14E', '#9B7BD4', '#FFF6EA', '#EE8F62'];
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * Math.PI * 2;
-            const fl = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshStandardMaterial({ color: flCols[i % flCols.length], roughness: 0.5 }));
+            const fl = new THREE.Mesh(new THREE.SphereGeometry(0.027, 10, 8), new THREE.MeshStandardMaterial({ color: flCols[i % flCols.length], roughness: 0.45 }));
             fl.position.set(Math.cos(a) * 0.105, 0.175, 0.02 + Math.sin(a) * 0.105);
             g.add(fl);
           }
@@ -2149,7 +2251,7 @@
       update(dt, elapsed, ballObj, featherPos, cameraPos) {
         this.animTime += dt;
         this.stateTimer += dt;
-        this.petReaction = Math.max(0, this.petReaction - dt * 1.4);
+        this.petReaction = Math.max(0, this.petReaction - dt * 1.35);
 
         const species = this.data.species || 'cat';
         const baseY = species === 'rabbit' ? 0.24 : 0.34;
@@ -2158,8 +2260,8 @@
         this.blinkTimer -= dt;
         if (this.state === 'sleeping') {
           this.blinkAmount += (1 - this.blinkAmount) * Math.min(1, dt * 6);
-        } else if (this.petReaction > 0.25) {
-          this.blinkAmount += (0.72 - this.blinkAmount) * Math.min(1, dt * 7);
+        } else if (this.petReaction > 0.22) {
+          this.blinkAmount += (0.74 - this.blinkAmount) * Math.min(1, dt * 7);
         } else {
           if (this.blinkTimer <= 0) {
             this.blinkAmount = 1;
@@ -2174,7 +2276,7 @@
 
         // Locomotion
         let isMoving = false;
-        const moveSpeed = this.state === 'running' ? 2.5 : 1.35;
+        const moveSpeed = this.state === 'running' ? 2.65 : 1.45;
         if (this.targetPos) {
           const dx = this.targetPos.x - this.root.position.x;
           const dz = this.targetPos.z - this.root.position.z;
@@ -2197,7 +2299,6 @@
           }
         }
 
-        // Procedural Body & Limb Animation
         const breath = Math.sin(elapsed * 2.4) * 0.012;
         const body = this.rig.body;
         const neck = this.rig.neck;
@@ -2210,15 +2311,12 @@
           body.scale.set(1 + breath * 1.4, 1 - breath * 0.8, 1 + breath);
           neck.rotation.x += (0.35 - neck.rotation.x) * Math.min(1, dt * 5);
           neck.rotation.y += (0.55 - neck.rotation.y) * Math.min(1, dt * 4);
-          this.rig.legs.forEach(l => {
-            l.hip.rotation.x += ((l.front ? -1.1 : 1.1) - l.hip.rotation.x) * Math.min(1, dt * 6);
-          });
+          this.rig.legs.forEach(l => { l.hip.rotation.x += ((l.front ? -1.1 : 1.1) - l.hip.rotation.x) * Math.min(1, dt * 6); });
         } else if (isMoving) {
-          const freq = this.state === 'running' ? 12.5 : 7.8;
+          const freq = this.state === 'running' ? 12.8 : 8.0;
           const phase = elapsed * freq;
           body.rotation.z += (0 - body.rotation.z) * Math.min(1, dt * 8);
           body.scale.set(1, 1, 1);
-
           if (species === 'rabbit') {
             const hop = Math.max(0, Math.sin(phase));
             body.position.y = baseY + hop * 0.16;
@@ -2235,21 +2333,17 @@
           neck.rotation.x += (-0.06 - neck.rotation.x) * Math.min(1, dt * 8);
           neck.rotation.y += (0 - neck.rotation.y) * Math.min(1, dt * 6);
         } else if (this.state === 'sitting') {
-          body.position.y += ((baseY * 0.84) - body.position.y) * Math.min(1, dt * 6);
-          body.rotation.x += (-0.42 - body.rotation.x) * Math.min(1, dt * 6);
+          body.position.y += ((baseY * 0.86) - body.position.y) * Math.min(1, dt * 6);
+          body.rotation.x += (-0.40 - body.rotation.x) * Math.min(1, dt * 6);
           body.rotation.z += (0 - body.rotation.z) * Math.min(1, dt * 6);
           body.scale.set(1, 1 + breath, 1);
-          neck.rotation.x += (0.36 - neck.rotation.x) * Math.min(1, dt * 6);
-          this.rig.legs.forEach(l => {
-            l.hip.rotation.x += ((l.front ? 0.35 : -1.05) - l.hip.rotation.x) * Math.min(1, dt * 6);
-          });
+          neck.rotation.x += (0.34 - neck.rotation.x) * Math.min(1, dt * 6);
+          this.rig.legs.forEach(l => { l.hip.rotation.x += ((l.front ? 0.35 : -1.05) - l.hip.rotation.x) * Math.min(1, dt * 6); });
         } else if (this.state === 'stretching') {
           body.position.y += ((baseY * 0.78) - body.position.y) * Math.min(1, dt * 5);
           body.rotation.x += (0.28 - body.rotation.x) * Math.min(1, dt * 5);
-          this.rig.legs.forEach(l => {
-            l.hip.rotation.x += ((l.front ? -0.95 : 0.25) - l.hip.rotation.x) * Math.min(1, dt * 6);
-          });
-          if (this.stateTimer > 2.2) this.setState('idle', 'relaxed');
+          this.rig.legs.forEach(l => { l.hip.rotation.x += ((l.front ? -0.95 : 0.25) - l.hip.rotation.x) * Math.min(1, dt * 6); });
+          if (this.stateTimer > 2.0) this.setState('idle', 'relaxed');
         } else if (this.state === 'eating') {
           body.position.y += (baseY - body.position.y) * Math.min(1, dt * 6);
           body.rotation.x += (0.18 - body.rotation.x) * Math.min(1, dt * 6);
@@ -2257,11 +2351,11 @@
           this.rig.legs.forEach(l => l.hip.rotation.x *= 0.85);
           if (this.stateTimer > 3.2) this.setState('idle', 'happy');
         } else if (this.state === 'trick') {
-          const tFrac = Math.min(1, this.stateTimer / 1.4);
-          body.position.y = baseY + Math.sin(tFrac * Math.PI) * 0.28;
-          this.root.rotation.y += dt * 4.4;
+          const tFrac = Math.min(1, this.stateTimer / 1.35);
+          body.position.y = baseY + Math.sin(tFrac * Math.PI) * 0.30;
+          this.root.rotation.y += dt * 4.6;
           this.rig.legs.forEach(l => { l.hip.rotation.x = l.front ? -0.85 : 0.45; });
-          if (this.stateTimer > 1.45) this.setState('sitting', 'excited');
+          if (this.stateTimer > 1.4) this.setState('sitting', 'excited');
         } else {
           const arch = this.petReaction * 0.05;
           body.position.y += ((baseY + breath + arch) - body.position.y) * Math.min(1, dt * 7);
@@ -2272,7 +2366,6 @@
           this.rig.legs.forEach(l => { l.hip.rotation.x += (0 - l.hip.rotation.x) * Math.min(1, dt * 8); });
         }
 
-        // Head Tracking
         if (this.state !== 'sleeping' && this.state !== 'eating') {
           const track = featherPos || (ballObj && ballObj.active ? ballObj.mesh.position : cameraPos);
           if (track) {
@@ -2285,26 +2378,22 @@
           }
         }
 
-        // Ear Twitching
         this.rig.ears.forEach((e, idx) => {
           const twitch = Math.sin(elapsed * 2.2 + idx * 2.7) > 0.96 ? 0.18 * e.side : 0;
           const relax = this.petReaction * 0.25 * e.side;
           e.pivot.rotation.z = e.baseRotZ + twitch - relax;
         });
 
-        // Articulated Tail Physics
-        const tailSpeed = (this.mood === 'excited' || this.mood === 'playful' || species === 'dog') ? 6.5 : 2.1;
+        const tailSpeed = (this.mood === 'excited' || this.mood === 'playful' || species === 'dog') ? 6.5 : 2.2;
         const tailAmp = this.state === 'sleeping' ? 0.04 : (species === 'dog' ? 0.38 : 0.18);
         this.rig.tailSegs.forEach((seg, i) => {
-          if (species === 'rabbit') {
-            seg.rotation.x = Math.sin(elapsed * 5) * 0.12;
-          } else {
+          if (species === 'rabbit') seg.rotation.x = Math.sin(elapsed * 5) * 0.12;
+          else {
             seg.rotation.z = Math.sin(elapsed * tailSpeed - i * 0.55) * tailAmp * (1 + i * 0.15);
             seg.rotation.x = (this.state === 'sleeping' ? 0.25 : 0.14) + Math.cos(elapsed * 1.5 - i * 0.4) * 0.06;
           }
         });
 
-        // Fur Shell Ripple when petted
         if (this.furShells.length && this.petReaction > 0.02) {
           const ripple = Math.sin(elapsed * 18) * 0.012 * this.petReaction;
           for (let i = 0; i < this.furShells.length; i++) {
@@ -2317,317 +2406,403 @@
     }
 
     /* =========================================================================
-       6. COZY HOME & PASTEL GARDEN BUILDER (Crisp, Clear, Zero Fog/Haze!)
+       6. RICH COZY HOME & LUSH GARDEN BUILDER (Deep Contrast, Zero White-Out!)
        ========================================================================= */
     const EnvironmentBuilder = {
       wallMeshes: [],
+      sofaMeshes: [],
       rugMesh: null,
+      skyDome: null,
+      clouds: [],
       flowers: [],
       butterflies: [],
-      foodBowlPos: new THREE.Vector3(-2.35, 0, 1.55),
+      foodBowlPos: new THREE.Vector3(-2.35, 0, 1.45),
       sofaSeatPos: new THREE.Vector3(0, 0.56, -1.65),
 
       build(scene, homeConfig) {
         this.wallMeshes = [];
+        this.sofaMeshes = [];
+        this.clouds = [];
         this.flowers = [];
         this.butterflies = [];
 
+        // --- PAINTED CRISP SKY DOME + 3D PUFFY CLOUDS ---
+        const skyGeo = new THREE.SphereGeometry(52, 32, 20);
+        const skyMat = new THREE.MeshBasicMaterial({
+          map: TextureFactory.createSkyDomeTexture('#286EB5', '#5BA8E2', '#B7DDF5'),
+          side: THREE.BackSide
+        });
+        this.skyDome = new THREE.Mesh(skyGeo, skyMat);
+        scene.add(this.skyDome);
+
+        const cloudMat = new THREE.MeshStandardMaterial({ color: '#FFFDF8', roughness: 0.92, metalness: 0 });
+        [[-10, 11, 20], [8, 12.5, 22], [0, 13.5, 25], [-16, 10, 14]].forEach(([cx, cy, cz], idx) => {
+          const cg = new THREE.Group();
+          cg.position.set(cx, cy, cz);
+          [[0, 0, 0, 1.6], [1.4, -0.2, 0.2, 1.2], [-1.3, -0.25, -0.1, 1.15], [0.5, 0.55, 0, 1.1]].forEach(([x, y, z, r]) => {
+            const p = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), cloudMat);
+            p.position.set(x, y, z);
+            cg.add(p);
+          });
+          scene.add(cg);
+          this.clouds.push({ group: cg, baseX: cx, speed: 0.22 + idx * 0.05 });
+        });
+
+        // --- RICH HONEY-WALNUT PARQUET FLOOR (Satin Clearcoat Sheen) ---
         const woodTex = TextureFactory.createWoodTexture();
-        const floorMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.42, metalness: 0.04 });
-        const roomFloor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.2, 7.6), floorMat);
-        roomFloor.position.set(0, -0.1, 0);
+        const floorMat = new THREE.MeshPhysicalMaterial({
+          map: woodTex,
+          roughness: 0.34,
+          metalness: 0.04,
+          clearcoat: 0.35,
+          clearcoatRoughness: 0.28
+        });
+        const roomFloor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.22, 7.6), floorMat);
+        roomFloor.position.set(0, -0.11, 0);
         roomFloor.receiveShadow = true;
         scene.add(roomFloor);
 
+        // --- PATTERNED WOVEN COZY RUG ---
         const rugMat = new THREE.MeshStandardMaterial({
-          map: TextureFactory.createFabricTexture(homeConfig.rugColor || '#E8BCCB'),
-          roughness: 0.92
+          map: TextureFactory.createRugTexture(homeConfig.rugColor || '#B85D78'),
+          roughness: 0.90
         });
-        const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.08, 0.032, 48), rugMat);
-        rug.position.set(0, 0.016, 0.35);
+        const rug = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.18, 0.036, 48), rugMat);
+        rug.position.set(0, 0.018, 0.45);
         rug.receiveShadow = true;
         scene.add(rug);
         this.rugMesh = rug;
 
-        const wallMat = new THREE.MeshStandardMaterial({ color: homeConfig.wallColor || '#F5EDE1', roughness: 0.85 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: '#FAF8F4', roughness: 0.55 });
+        // --- ARCHITECTURAL WALLS WITH WARM WAINSCOTING & WALNUT TRIM ---
+        const wallMat = new THREE.MeshStandardMaterial({ color: homeConfig.wallColor || '#E3CBB5', roughness: 0.84 });
+        const wainscotMat = new THREE.MeshStandardMaterial({ color: '#CEB096', roughness: 0.72 });
+        const walnutMat = new THREE.MeshStandardMaterial({ color: '#7D4E2A', roughness: 0.44 });
 
-        const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.2, 0.24), wallMat);
-        backWall.position.set(0, 2.1, -3.8);
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 4.3, 0.24), wallMat);
+        backWall.position.set(0, 2.15, -3.8);
         backWall.receiveShadow = true;
         scene.add(backWall);
         this.wallMeshes.push(backWall);
 
-        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.2, 7.6), wallMat);
-        leftWall.position.set(-4.8, 2.1, 0);
+        // Lower wainscoting panel + walnut chair rail on back wall
+        const wainBack = new THREE.Mesh(new THREE.BoxGeometry(9.4, 1.15, 0.06), wainscotMat);
+        wainBack.position.set(0, 0.58, -3.65);
+        wainBack.receiveShadow = true;
+        scene.add(wainBack);
+        const railBack = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.08, 0.11), walnutMat);
+        railBack.position.set(0, 1.18, -3.64);
+        scene.add(railBack);
+        const baseBack = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.18, 0.10), walnutMat);
+        baseBack.position.set(0, 0.09, -3.64);
+        scene.add(baseBack);
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.3, 7.6), wallMat);
+        leftWall.position.set(-4.8, 2.15, 0);
         leftWall.receiveShadow = true;
         scene.add(leftWall);
         this.wallMeshes.push(leftWall);
 
-        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.2, 7.6), wallMat);
-        rightWall.position.set(4.8, 2.1, 0);
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.3, 7.6), wallMat);
+        rightWall.position.set(4.8, 2.15, 0);
         rightWall.receiveShadow = true;
         scene.add(rightWall);
         this.wallMeshes.push(rightWall);
 
-        const baseBack = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.22, 0.08), trimMat);
-        baseBack.position.set(0, 0.11, -3.66);
-        scene.add(baseBack);
-
+        // Garden French Archway Pillars + Rich Terracotta Curtains
         [-3.6, 3.6].forEach(x => {
-          const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.2, 0.26), wallMat);
-          pillar.position.set(x, 2.1, 3.8);
-          pillar.castShadow = true;
-          pillar.receiveShadow = true;
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.3, 0.28), wallMat);
+          pillar.position.set(x, 2.15, 3.8);
+          pillar.castShadow = true; pillar.receiveShadow = true;
           scene.add(pillar);
           this.wallMeshes.push(pillar);
         });
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.72, 0.28), trimMat);
-        lintel.position.set(0, 3.84, 3.8);
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.72, 0.30), walnutMat);
+        lintel.position.set(0, 3.92, 3.8);
         scene.add(lintel);
 
-        const curtainMat = new THREE.MeshStandardMaterial({ color: '#F4CBB5', roughness: 0.88 });
+        const curtainMat = new THREE.MeshStandardMaterial({ color: '#D47B6A', roughness: 0.86 });
         [-2.35, 2.35].forEach(x => {
-          const curt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 3.4, 14), curtainMat);
-          curt.scale.set(0.7, 1, 0.6);
+          const curt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.29, 3.5, 14), curtainMat);
+          curt.scale.set(0.75, 1, 0.65);
           curt.position.set(x, 1.85, 3.55);
           curt.castShadow = true;
           scene.add(curt);
         });
 
-        // Cozy Cream Sofa
+        // --- RICH VELVET COZY SOFA (High Contrast Against Ginger/Calico/Silver Pets!) ---
         const sofaGroup = new THREE.Group();
         sofaGroup.position.set(0, 0, -1.85);
         scene.add(sofaGroup);
 
-        const creamFab = new THREE.MeshStandardMaterial({ map: TextureFactory.createFabricTexture('#FAF6EE'), roughness: 0.90 });
-        const woodLegMat = new THREE.MeshStandardMaterial({ color: '#B88962', roughness: 0.45 });
+        const sofaFab = new THREE.MeshStandardMaterial({
+          map: TextureFactory.createFabricTexture(homeConfig.sofaColor || '#6B997C'),
+          roughness: 0.86
+        });
 
-        const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.36, 1.35), creamFab);
+        const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.36, 1.38), sofaFab);
         sofaBase.position.y = 0.28;
         sofaBase.castShadow = true; sofaBase.receiveShadow = true;
         sofaGroup.add(sofaBase);
+        this.sofaMeshes.push(sofaBase);
 
-        [-0.74, 0.74].forEach(x => {
-          const cush = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 1.18), creamFab);
-          cush.position.set(x, 0.50, 0.05);
+        [-0.75, 0.75].forEach(x => {
+          const cush = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.22, 1.20), sofaFab);
+          cush.position.set(x, 0.50, 0.06);
           cush.castShadow = true; cush.receiveShadow = true;
           sofaGroup.add(cush);
+          this.sofaMeshes.push(cush);
         });
 
-        const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.85, 0.34), creamFab);
-        sofaBack.position.set(0, 0.84, -0.52);
+        const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.88, 0.36), sofaFab);
+        sofaBack.position.set(0, 0.86, -0.52);
         sofaBack.castShadow = true; sofaBack.receiveShadow = true;
         sofaGroup.add(sofaBack);
+        this.sofaMeshes.push(sofaBack);
 
-        [-1.48, 1.48].forEach(x => {
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 1.34), creamFab);
+        [-1.50, 1.50].forEach(x => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.64, 1.36), sofaFab);
           arm.position.set(x, 0.58, 0);
           arm.castShadow = true;
           sofaGroup.add(arm);
+          this.sofaMeshes.push(arm);
         });
 
         [[-1.35, -0.5], [1.35, -0.5], [-1.35, 0.5], [1.35, 0.5]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.16, 10), woodLegMat);
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.038, 0.16, 10), walnutMat);
           leg.position.set(lx, 0.08, lz);
           sofaGroup.add(leg);
         });
 
-        const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), new THREE.MeshStandardMaterial({ color: '#E8BCCB', roughness: 0.88 }));
+        // Vibrant Accent Pillows (Goldenrod & Terracotta-Rose)
+        const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), new THREE.MeshStandardMaterial({ color: '#E0748B', roughness: 0.85 }));
         p1.scale.set(1.0, 0.9, 0.45);
-        p1.position.set(-1.05, 0.78, -0.22);
+        p1.position.set(-1.05, 0.79, -0.22);
         p1.rotation.set(-0.2, 0.28, 0.12);
         p1.castShadow = true;
         sofaGroup.add(p1);
 
-        const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), new THREE.MeshStandardMaterial({ color: '#F6E4A6', roughness: 0.88 }));
+        const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), new THREE.MeshStandardMaterial({ color: '#E8B84A', roughness: 0.85 }));
         p2.scale.set(1.0, 0.9, 0.45);
-        p2.position.set(1.05, 0.76, -0.22);
+        p2.position.set(1.05, 0.77, -0.22);
         p2.rotation.set(-0.2, -0.25, -0.1);
         p2.castShadow = true;
         sofaGroup.add(p2);
 
-        // Multi-Tier Cat Tree
+        // --- MULTI-TIER CAT TREE (Warm Walnut & Terracotta Plush) ---
         const catTree = new THREE.Group();
         catTree.position.set(3.25, 0, -2.0);
         scene.add(catTree);
-        const sisalMat = new THREE.MeshStandardMaterial({ color: '#E6CFA8', roughness: 0.95 });
-        const plushMint = new THREE.MeshStandardMaterial({ color: '#C1DFC9', roughness: 0.9 });
+        const sisalMat = new THREE.MeshStandardMaterial({ color: '#C79E6B', roughness: 0.94 });
+        const plushTerr = new THREE.MeshStandardMaterial({ color: '#D98E73', roughness: 0.88 });
 
-        const ctBase = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.68, 0.12, 24), plushMint);
-        ctBase.position.y = 0.06;
-        ctBase.castShadow = true; ctBase.receiveShadow = true;
+        const ctBase = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.68, 0.12, 24), plushTerr);
+        ctBase.position.y = 0.06; ctBase.castShadow = true; ctBase.receiveShadow = true;
         catTree.add(ctBase);
 
         const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.15, 16), sisalMat);
-        post1.position.set(-0.18, 0.62, 0);
-        post1.castShadow = true;
+        post1.position.set(-0.18, 0.62, 0); post1.castShadow = true;
         catTree.add(post1);
 
-        const perch1 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.10, 24), plushMint);
-        perch1.position.set(-0.18, 1.22, 0);
-        perch1.castShadow = true; perch1.receiveShadow = true;
+        const perch1 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.10, 24), plushTerr);
+        perch1.position.set(-0.18, 1.22, 0); perch1.castShadow = true; perch1.receiveShadow = true;
         catTree.add(perch1);
 
         const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.75, 16), sisalMat);
-        post2.position.set(0.24, 0.92, -0.1);
-        post2.castShadow = true;
+        post2.position.set(0.24, 0.92, -0.1); post2.castShadow = true;
         catTree.add(post2);
 
-        const topBed = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#FAF8F4', roughness: 0.92 }));
-        topBed.position.set(0.24, 1.84, -0.1);
-        topBed.castShadow = true;
+        const topBed = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#F2DEC8', roughness: 0.9 }));
+        topBed.position.set(0.24, 1.84, -0.1); topBed.castShadow = true;
         catTree.add(topBed);
 
-        // Food & Water Bowls
+        // --- INDOOR POTTED PLANT (Rich Emerald Foliage + Terracotta Pot) ---
+        const plantGrp = new THREE.Group();
+        plantGrp.position.set(-3.65, 0, 2.55);
+        scene.add(plantGrp);
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.48, 18), new THREE.MeshStandardMaterial({ color: '#C4684B', roughness: 0.72 }));
+        pot.position.y = 0.24; pot.castShadow = true;
+        plantGrp.add(pot);
+        const leafMat = new THREE.MeshStandardMaterial({ color: '#3F8A4D', roughness: 0.48 });
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), leafMat);
+          leaf.scale.set(0.65, 1.45, 0.25);
+          leaf.position.set(Math.cos(a) * 0.24, 0.72 + (i % 2) * 0.18, Math.sin(a) * 0.24);
+          leaf.rotation.set(Math.sin(a) * 0.4, a, Math.cos(a) * 0.4);
+          leaf.castShadow = true;
+          plantGrp.add(leaf);
+        }
+
+        // --- FOOD & WATER BOWLS (Glossy Ceramic) ---
         const bowlGroup = new THREE.Group();
         bowlGroup.position.copy(this.foodBowlPos);
         scene.add(bowlGroup);
 
-        const matTray = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.025, 0.56), new THREE.MeshStandardMaterial({ color: '#D5C9EE', roughness: 0.8 }));
-        matTray.position.y = 0.012;
-        matTray.receiveShadow = true;
+        const matTray = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.028, 0.58), new THREE.MeshStandardMaterial({ color: '#8E73B8', roughness: 0.75 }));
+        matTray.position.y = 0.014; matTray.receiveShadow = true;
         bowlGroup.add(matTray);
 
-        const foodBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.12, 24), new THREE.MeshStandardMaterial({ color: '#C1DFC9', roughness: 0.25 }));
-        foodBowl.position.set(-0.28, 0.07, 0);
-        foodBowl.castShadow = true;
+        const foodBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.12, 24), new THREE.MeshPhysicalMaterial({ color: '#58A878', roughness: 0.16, clearcoat: 0.85 }));
+        foodBowl.position.set(-0.28, 0.07, 0); foodBowl.castShadow = true;
         bowlGroup.add(foodBowl);
-        const kibble = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshStandardMaterial({ color: '#B57B4C', roughness: 0.85 }));
-        kibble.scale.set(1, 0.35, 1);
-        kibble.position.set(-0.28, 0.11, 0);
+        const kibble = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshStandardMaterial({ color: '#7D4925', roughness: 0.82 }));
+        kibble.scale.set(1, 0.35, 1); kibble.position.set(-0.28, 0.11, 0);
         bowlGroup.add(kibble);
 
-        const waterBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.12, 24), new THREE.MeshStandardMaterial({ color: '#C2DDF0', roughness: 0.25 }));
-        waterBowl.position.set(0.28, 0.07, 0);
-        waterBowl.castShadow = true;
+        const waterBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.12, 24), new THREE.MeshPhysicalMaterial({ color: '#4B96CC', roughness: 0.16, clearcoat: 0.85 }));
+        waterBowl.position.set(0.28, 0.07, 0); waterBowl.castShadow = true;
         bowlGroup.add(waterBowl);
-        const water = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), new THREE.MeshPhysicalMaterial({ color: '#8ED8F8', roughness: 0.06, clearcoat: 1.0 }));
-        water.rotation.x = -Math.PI / 2;
-        water.position.set(0.28, 0.122, 0);
+        const water = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), new THREE.MeshPhysicalMaterial({ color: '#5CC4EB', roughness: 0.04, clearcoat: 1.0 }));
+        water.rotation.x = -Math.PI / 2; water.position.set(0.28, 0.122, 0);
         bowlGroup.add(water);
 
-        // Warm Floor Lamp & Framed Art
+        // --- WARM COZY FLOOR LAMP (Real Warm Amber Glow!) ---
         const lampGroup = new THREE.Group();
-        lampGroup.position.set(-3.3, 0, -2.5);
+        lampGroup.position.set(-3.35, 0, -2.45);
         scene.add(lampGroup);
-        const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.05, 12), woodLegMat);
-        lampPole.position.y = 1.02;
-        lampPole.castShadow = true;
+        const brassMat = new THREE.MeshStandardMaterial({ color: '#D4A548', roughness: 0.28, metalness: 0.72 });
+        const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 2.05, 12), brassMat);
+        lampPole.position.y = 1.02; lampPole.castShadow = true;
         lampGroup.add(lampPole);
-        const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.06, 20), woodLegMat);
+        const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.06, 20), brassMat);
         lampBase.position.y = 0.03;
         lampGroup.add(lampBase);
-        const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 0.44, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#FFF4DC', emissive: '#FFE0A3', emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.7 }));
-        lampShade.position.y = 2.02;
+        const lampShade = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.40, 0.46, 24, 1, true),
+          new THREE.MeshStandardMaterial({ color: '#F7D294', emissive: '#FFA94D', emissiveIntensity: 0.55, side: THREE.DoubleSide, roughness: 0.65 })
+        );
+        lampShade.position.y = 2.04;
         lampGroup.add(lampShade);
 
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.95, 0.06), woodLegMat);
-        frame.position.set(0, 2.25, -3.65);
+        const lampLight = new THREE.PointLight('#FFB357', 0.65, 8.5);
+        lampLight.position.set(0, 1.85, 0.15);
+        lampGroup.add(lampLight);
+
+        // --- FRAMED BOTANICAL WALL ART ---
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.05, 0.07), walnutMat);
+        frame.position.set(0, 2.38, -3.65);
         scene.add(frame);
-        const canvasArt = new THREE.Mesh(new THREE.PlaneGeometry(1.20, 0.80), new THREE.MeshStandardMaterial({ color: '#C2DDF0', roughness: 0.8 }));
-        canvasArt.position.set(0, 2.25, -3.61);
+        const canvasArt = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.88), new THREE.MeshStandardMaterial({ color: '#4F96C9', roughness: 0.75 }));
+        canvasArt.position.set(0, 2.38, -3.61);
         scene.add(canvasArt);
-        const artSun = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), new THREE.MeshBasicMaterial({ color: '#F6E4A6' }));
-        artSun.position.set(0.25, 2.38, -3.605);
+        const artHill = new THREE.Mesh(new THREE.CircleGeometry(0.45, 24, 0, Math.PI), new THREE.MeshBasicMaterial({ color: '#58A364' }));
+        artHill.position.set(-0.15, 1.94, -3.605);
+        scene.add(artHill);
+        const artSun = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), new THREE.MeshBasicMaterial({ color: '#F5C95D' }));
+        artSun.position.set(0.32, 2.54, -3.604);
         scene.add(artSun);
 
-        // Adjacent Sunlit Pastel Garden
+        // --- LUSH SUNLIT PASTEL GARDEN (Rich Emerald Grass + Warm Deck + Koi Pond) ---
         const grassTex = TextureFactory.createGrassTexture();
-        const lawnMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.88 });
-        const lawn = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), lawnMat);
+        const lawn = new THREE.Mesh(new THREE.PlaneGeometry(28, 20), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.88 }));
         lawn.rotation.x = -Math.PI / 2;
-        lawn.position.set(0, -0.02, 12.2);
+        lawn.position.set(0, -0.02, 13.0);
         lawn.receiveShadow = true;
         scene.add(lawn);
 
-        const stoneMat = new THREE.MeshStandardMaterial({ color: '#F5EDE1', roughness: 0.75 });
-        for (let i = 0; i < 6; i++) {
+        // Warm wooden patio step outside French Doors
+        const patio = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 1.25), new THREE.MeshStandardMaterial({ color: '#9C683E', roughness: 0.58 }));
+        patio.position.set(0, 0.0, 4.35);
+        patio.receiveShadow = true;
+        scene.add(patio);
+
+        // Warm sandstone stepping stones
+        const stoneMat = new THREE.MeshStandardMaterial({ color: '#D9C3A8', roughness: 0.78 });
+        for (let i = 0; i < 5; i++) {
           const st = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.05, 18), stoneMat);
-          st.position.set(Math.sin(i * 0.7) * 0.45, 0.01, 4.5 + i * 1.05);
+          st.position.set(Math.sin(i * 0.7) * 0.45, 0.01, 5.4 + i * 1.1);
           st.receiveShadow = true;
           scene.add(st);
         }
 
-        const fenceMat = new THREE.MeshStandardMaterial({ color: '#FAF8F4', roughness: 0.55 });
+        // Warm Cream-Wood Garden Fence
+        const fenceMat = new THREE.MeshStandardMaterial({ color: '#E8D8C3', roughness: 0.62 });
         for (let x = -7.5; x <= 7.5; x += 0.75) {
           const picket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.05, 0.06), fenceMat);
-          picket.position.set(x, 0.52, 12.4);
+          picket.position.set(x, 0.52, 12.6);
           picket.castShadow = true;
           scene.add(picket);
         }
         const rail = new THREE.Mesh(new THREE.BoxGeometry(15.4, 0.09, 0.05), fenceMat);
-        rail.position.set(0, 0.72, 12.37);
+        rail.position.set(0, 0.72, 12.57);
         scene.add(rail);
 
+        // Vibrant Sakura, Peach & Emerald Trees with Dark Warm Bark
         const treeSpots = [
-          { x: -4.6, z: 7.4, color: '#F2B8CB', scale: 1.15 },
-          { x: 4.9, z: 8.6, color: '#F4CBB5', scale: 1.05 },
-          { x: -3.2, z: 11.2, color: '#B4DDB8', scale: 0.95 },
-          { x: 3.6, z: 11.4, color: '#D5C9EE', scale: 0.92 }
+          { x: -4.6, z: 7.4, color: '#E88AA8', scale: 1.15 },
+          { x: 4.9, z: 8.6, color: '#EE9E78', scale: 1.08 },
+          { x: -3.2, z: 11.4, color: '#58A662', scale: 1.0 },
+          { x: 3.6, z: 11.5, color: '#A58CD4', scale: 0.96 }
         ];
         treeSpots.forEach(ts => {
           const tg = new THREE.Group();
           tg.position.set(ts.x, 0, ts.z);
           tg.scale.setScalar(ts.scale);
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 12), new THREE.MeshStandardMaterial({ color: '#B68A66', roughness: 0.85 }));
-          trunk.position.y = 1.1;
-          trunk.castShadow = true;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.30, 2.25, 12), new THREE.MeshStandardMaterial({ color: '#613E24', roughness: 0.88 }));
+          trunk.position.y = 1.12; trunk.castShadow = true;
           tg.add(trunk);
 
-          const crownMat = new THREE.MeshStandardMaterial({ color: ts.color, roughness: 0.78 });
-          [[0, 2.6, 0, 1.15], [-0.75, 2.25, 0.35, 0.82], [0.72, 2.3, -0.25, 0.86], [0.1, 3.25, 0.2, 0.78]].forEach(([cx, cy, cz, cr]) => {
+          const crownMat = new THREE.MeshStandardMaterial({ color: ts.color, roughness: 0.74 });
+          [[0, 2.6, 0, 1.18], [-0.78, 2.25, 0.35, 0.85], [0.74, 2.3, -0.25, 0.88], [0.1, 3.28, 0.2, 0.80]].forEach(([cx, cy, cz, cr]) => {
             const puff = new THREE.Mesh(new THREE.SphereGeometry(cr, 18, 14), crownMat);
-            puff.position.set(cx, cy, cz);
-            puff.castShadow = true;
+            puff.position.set(cx, cy, cz); puff.castShadow = true;
             tg.add(puff);
           });
           scene.add(tg);
         });
 
-        const pondRim = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.14, 10, 32), new THREE.MeshStandardMaterial({ color: '#E8DFD3', roughness: 0.8 }));
-        pondRim.rotation.x = Math.PI / 2;
-        pondRim.position.set(3.2, 0.04, 6.4);
+        // Sparkling Deep-Turquoise Pond with Lily Pads & Pink Lotus
+        const pondRim = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.15, 10, 32), new THREE.MeshStandardMaterial({ color: '#A89B8C', roughness: 0.82 }));
+        pondRim.rotation.x = Math.PI / 2; pondRim.position.set(3.2, 0.04, 6.5);
         scene.add(pondRim);
-        const pondWater = new THREE.Mesh(new THREE.CircleGeometry(1.32, 32), new THREE.MeshPhysicalMaterial({ color: '#7ED4F0', roughness: 0.08, clearcoat: 1.0 }));
-        pondWater.rotation.x = -Math.PI / 2;
-        pondWater.position.set(3.2, 0.03, 6.4);
+        const pondWater = new THREE.Mesh(new THREE.CircleGeometry(1.34, 32), new THREE.MeshPhysicalMaterial({ color: '#2FA6C9', roughness: 0.06, clearcoat: 1.0 }));
+        pondWater.rotation.x = -Math.PI / 2; pondWater.position.set(3.2, 0.03, 6.5);
         scene.add(pondWater);
+        const lilyMat = new THREE.MeshStandardMaterial({ color: '#3F8E4B', roughness: 0.55 });
+        [[2.8, 6.2], [3.55, 6.75]].forEach(([lx, lz]) => {
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.02, 16), lilyMat);
+          pad.position.set(lx, 0.045, lz);
+          scene.add(pad);
+        });
+        const lotus = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 10), new THREE.MeshStandardMaterial({ color: '#F07DA0', roughness: 0.5 }));
+        lotus.scale.set(1, 0.65, 1); lotus.position.set(2.8, 0.09, 6.2);
+        scene.add(lotus);
 
-        const flowerColors = ['#F29CB8', '#F6E4A6', '#D5C9EE', '#FAF8F4', '#F4B896'];
-        const stemMat = new THREE.MeshStandardMaterial({ color: '#6FB572', roughness: 0.75 });
-        for (let i = 0; i < 36; i++) {
-          const fx = (Math.random() - 0.5) * 12;
-          const fz = 4.6 + Math.random() * 7.2;
-          if (Math.hypot(fx, fz - 7.5) < 1.35) continue;
-          if (Math.hypot(fx - 3.2, fz - 6.4) < 1.65) continue;
+        // Vibrant Swaying Garden Wildflowers
+        const flowerColors = ['#E85D88', '#F2B830', '#9672D6', '#F28052', '#FFFFFF'];
+        const stemMat = new THREE.MeshStandardMaterial({ color: '#3D8242', roughness: 0.72 });
+        for (let i = 0; i < 42; i++) {
+          const fx = (Math.random() - 0.5) * 12.5;
+          const fz = 4.9 + Math.random() * 7.2;
+          if (Math.hypot(fx, fz - 7.8) < 1.35) continue;
+          if (Math.hypot(fx - 3.2, fz - 6.5) < 1.7) continue;
           const fg = new THREE.Group();
           fg.position.set(fx, 0, fz);
-          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.32, 6), stemMat);
-          stem.position.y = 0.16;
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.34, 6), stemMat);
+          stem.position.y = 0.17;
           fg.add(stem);
-          const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshStandardMaterial({ color: flowerColors[i % flowerColors.length], roughness: 0.55 }));
-          head.scale.set(1.1, 0.65, 1.1);
-          head.position.y = 0.34;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.092, 10, 8), new THREE.MeshStandardMaterial({ color: flowerColors[i % flowerColors.length], roughness: 0.48 }));
+          head.scale.set(1.1, 0.68, 1.1); head.position.y = 0.36;
           fg.add(head);
           scene.add(fg);
           this.flowers.push({ group: fg, phase: Math.random() * Math.PI * 2 });
         }
 
-        const bColors = ['#F6E4A6', '#E8BCCB', '#C2DDF0', '#D5C9EE'];
+        // Vibrant Fluttering Butterflies
+        const bColors = ['#F5C43D', '#E86B96', '#56B4E8', '#A57EE0'];
         for (let b = 0; b < 4; b++) {
           const bg = new THREE.Group();
           const wMat = new THREE.MeshBasicMaterial({ color: bColors[b], side: THREE.DoubleSide });
-          const wGeo = new THREE.CircleGeometry(0.09, 10);
-          const wl = new THREE.Mesh(wGeo, wMat); wl.position.x = -0.07;
-          const wr = new THREE.Mesh(wGeo, wMat); wr.position.x = 0.07;
+          const wGeo = new THREE.CircleGeometry(0.095, 10);
+          const wl = new THREE.Mesh(wGeo, wMat); wl.position.x = -0.075;
+          const wr = new THREE.Mesh(wGeo, wMat); wr.position.x = 0.075;
           bg.add(wl, wr);
           scene.add(bg);
           this.butterflies.push({
             group: bg, wl, wr,
             centerX: (b - 1.5) * 2.1,
-            centerZ: 6.8 + (b % 2) * 2.1,
-            speed: 0.6 + b * 0.15,
+            centerZ: 6.9 + (b % 2) * 2.1,
+            speed: 0.65 + b * 0.14,
             phase: b * 1.7
           });
         }
@@ -2636,14 +2811,27 @@
       setWallColor(hex) { this.wallMeshes.forEach(m => m.material.color.set(hex)); },
       setRugColor(hex) {
         if (!this.rugMesh) return;
-        this.rugMesh.material.map = TextureFactory.createFabricTexture(hex);
+        this.rugMesh.material.map = TextureFactory.createRugTexture(hex);
         this.rugMesh.material.needsUpdate = true;
       },
+      setSofaColor(hex) {
+        const tex = TextureFactory.createFabricTexture(hex);
+        this.sofaMeshes.forEach(m => { m.material.map = tex; m.material.needsUpdate = true; });
+      },
+      setSkyColors(topHex, midHex, botHex) {
+        if (!this.skyDome) return;
+        this.skyDome.material.map = TextureFactory.createSkyDomeTexture(topHex, midHex, botHex);
+        this.skyDome.material.needsUpdate = true;
+      },
 
-      update(elapsed) {
+      update(elapsed, dt) {
         for (let i = 0; i < this.flowers.length; i++) {
           const f = this.flowers[i];
           f.group.rotation.z = Math.sin(elapsed * 1.8 + f.phase) * 0.10;
+        }
+        for (let i = 0; i < this.clouds.length; i++) {
+          const cl = this.clouds[i];
+          cl.group.position.x = cl.baseX + Math.sin(elapsed * 0.06 * cl.speed + i) * 3.5;
         }
         for (let i = 0; i < this.butterflies.length; i++) {
           const b = this.butterflies[i];
@@ -2662,7 +2850,7 @@
     };
 
     /* =========================================================================
-       7. MAIN 3D ENGINE, LIGHTING (CRISP & CLEAR — NO FOG/HAZE), TOYS & WEATHER
+       7. MAIN 3D ENGINE (PMREM IBL, Balanced Cinematic Lighting, 1-Tap Play!)
        ========================================================================= */
     const Engine = {
       scene: null,
@@ -2670,7 +2858,7 @@
       renderer: null,
       sunLight: null,
       hemiLight: null,
-      fillLight: null,
+      rimLight: null,
       pet: null,
       raycaster: new THREE.Raycaster(),
       pointer: new THREE.Vector2(),
@@ -2679,12 +2867,12 @@
       zenMode: false,
       photoMode: false,
 
-      camYaw: 0.38,
-      camPitch: 0.36,
-      camDist: 4.2,
-      camTarget: new THREE.Vector3(0, 0.62, -1.2),
-      desiredTarget: new THREE.Vector3(0, 0.62, -1.2),
-      desiredDist: 4.2,
+      camYaw: 0.34,
+      camPitch: 0.32,
+      camDist: 2.95,
+      camTarget: new THREE.Vector3(0, 0.72, -1.55),
+      desiredTarget: new THREE.Vector3(0, 0.72, -1.55),
+      desiredDist: 2.95,
 
       isPointerDown: false,
       isPettingDrag: false,
@@ -2696,16 +2884,15 @@
       feather: { group: null, pos: new THREE.Vector3(0, 0.8, 0), visible: false },
       weatherParticles: null,
       weatherType: 'clear',
-      aiDecisionTimer: 3.5,
+      aiDecisionTimer: 4.0,
 
       init() {
         const container = document.getElementById('canvas-container');
         this.scene = new THREE.Scene();
-        // ZERO FOG — crisp, vibrant, crystal-clear colors!
-        this.scene.fog = null;
-        this.scene.background = new THREE.Color('#9AD0F5');
+        this.scene.fog = null; // ZERO FOG!
+        this.scene.background = new THREE.Color('#4B94CF');
 
-        this.camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 90);
+        this.camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 110);
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
         this.renderer.setSize(container.clientWidth, container.clientHeight);
@@ -2713,14 +2900,19 @@
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.renderer.outputEncoding = THREE.sRGBEncoding;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.06;
+        // Rich, grounded cinematic exposure — ZERO white-out!
+        this.renderer.toneMappingExposure = 0.88;
         container.appendChild(this.renderer.domElement);
 
-        this.hemiLight = new THREE.HemisphereLight('#EBF6FF', '#F2DFC8', 0.88);
+        // Generate real PBR Environment Map (PMREM) for glossy eye, ceramic & wood reflections!
+        this.buildEnvironmentReflectionMap();
+
+        // Balanced Warm Sunlight + Deep Ground Bounce (High Depth & Contrast)
+        this.hemiLight = new THREE.HemisphereLight('#A9D4F5', '#7D5C40', 0.44);
         this.scene.add(this.hemiLight);
 
-        this.sunLight = new THREE.DirectionalLight('#FFF6E3', 1.25);
-        this.sunLight.position.set(6.5, 10.5, 7.5);
+        this.sunLight = new THREE.DirectionalLight('#FFE7BF', 1.12);
+        this.sunLight.position.set(6.5, 10.0, 7.5);
         this.sunLight.castShadow = true;
         this.sunLight.shadow.mapSize.set(2048, 2048);
         this.sunLight.shadow.camera.near = 1;
@@ -2732,9 +2924,9 @@
         this.sunLight.shadow.bias = -0.0005;
         this.scene.add(this.sunLight);
 
-        this.fillLight = new THREE.DirectionalLight('#D9EBFF', 0.38);
-        this.fillLight.position.set(-6, 5, -4);
-        this.scene.add(this.fillLight);
+        this.rimLight = new THREE.DirectionalLight('#88B8E8', 0.28);
+        this.rimLight.position.set(-6.5, 5.5, -5.0);
+        this.scene.add(this.rimLight);
 
         const prof = SaveManager.getProfile();
         EnvironmentBuilder.build(this.scene, prof.home);
@@ -2752,10 +2944,28 @@
         this.animate();
       },
 
+      buildEnvironmentReflectionMap() {
+        try {
+          const pmrem = new THREE.PMREMGenerator(this.renderer);
+          const envScene = new THREE.Scene();
+          envScene.background = new THREE.Color('#6AAEE0');
+          const light1 = new THREE.Mesh(new THREE.SphereGeometry(2, 12, 12), new THREE.MeshBasicMaterial({ color: '#FFF3D6' }));
+          light1.position.set(8, 8, 6);
+          envScene.add(light1);
+          const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: '#7D5A3C' }));
+          ground.rotation.x = -Math.PI / 2; ground.position.y = -4;
+          envScene.add(ground);
+          const rt = pmrem.fromScene(envScene, 0.04);
+          this.scene.environment = rt.texture;
+          pmrem.dispose();
+        } catch (e) {}
+      },
+
       buildToys() {
+        // Bright Coral-Gold Striped Ball (easy to see!)
         const ballMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.13, 20, 16),
-          new THREE.MeshStandardMaterial({ color: '#F6E4A6', roughness: 0.55 })
+          new THREE.SphereGeometry(0.135, 20, 16),
+          new THREE.MeshPhysicalMaterial({ color: '#F0B63A', roughness: 0.32, clearcoat: 0.45 })
         );
         ballMesh.castShadow = true;
         ballMesh.visible = false;
@@ -2763,11 +2973,11 @@
         this.ball.mesh = ballMesh;
 
         const fg = new THREE.Group();
-        const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.55, 8), new THREE.MeshStandardMaterial({ color: '#E8BCCB' }));
+        const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.55, 8), new THREE.MeshStandardMaterial({ color: '#E06E88' }));
         wand.position.y = 0.28;
         fg.add(wand);
-        const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), new THREE.MeshStandardMaterial({ color: '#F4976C', roughness: 0.6 }));
-        f1.scale.set(0.4, 1.6, 0.9);
+        const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), new THREE.MeshStandardMaterial({ color: '#F28044', roughness: 0.5 }));
+        f1.scale.set(0.42, 1.65, 0.9);
         f1.position.set(0, -0.02, 0);
         fg.add(f1);
         fg.visible = false;
@@ -2782,13 +2992,13 @@
         this.pet = new PetEntity(petData, prof.settings.graphics);
         if (startOnSofa) {
           this.pet.root.position.copy(EnvironmentBuilder.sofaSeatPos);
-          this.pet.root.rotation.y = 0.35;
-          this.pet.setState('sleeping', 'sleepy');
+          this.pet.root.rotation.y = 0.28;
+          this.pet.setState('sitting', 'happy');
           this.pet.onSofa = true;
-          this.desiredTarget.set(0, 0.68, -1.55);
-          this.desiredDist = 3.2;
+          this.desiredTarget.set(0, 0.80, -1.60);
+          this.desiredDist = 2.85;
         } else {
-          this.pet.root.position.set(0, 0, this.zone === 'garden' ? 6.8 : 0.4);
+          this.pet.root.position.set(0, 0, this.zone === 'garden' ? 6.8 : 0.45);
           this.pet.setState('idle', 'happy');
           this.pet.onSofa = false;
         }
@@ -2828,13 +3038,14 @@
 
       applyTimeOfDay(timeKey) {
         const presets = {
-          morning:   { bg: '#A6DBFA', sun: '#FFF9EB', sunInt: 1.22, hemiSky: '#F0F9FF', hemiGnd: '#F4E5D2', hemiInt: 0.90, pos: [8, 8.5, 5], exp: 1.05 },
-          afternoon: { bg: '#9AD0F5', sun: '#FFF5DC', sunInt: 1.28, hemiSky: '#EBF6FF', hemiGnd: '#F2DFC8', hemiInt: 0.88, pos: [6.5, 10.5, 7.5], exp: 1.06 },
-          sunset:    { bg: '#F4B8A8', sun: '#FFD29E', sunInt: 1.35, hemiSky: '#FFE0CC', hemiGnd: '#D9B8C4', hemiInt: 0.82, pos: [-9, 4.5, 7], exp: 1.04 },
-          evening:   { bg: '#2B3A67', sun: '#B8D4FF', sunInt: 0.72, hemiSky: '#6C84BD', hemiGnd: '#5B4D6B', hemiInt: 0.72, pos: [-5, 9, 6], exp: 0.98 }
+          morning:   { sky: ['#2F7EC7', '#6BB6E8', '#C6E4F7'], sun: '#FFF1D4', sunInt: 1.08, hemiSky: '#B5DCFA', hemiGnd: '#806043', hemiInt: 0.46, pos: [8, 8.5, 5], exp: 0.88 },
+          afternoon: { sky: ['#286EB5', '#5BA8E2', '#B7DDF5'], sun: '#FFE7BF', sunInt: 1.12, hemiSky: '#A9D4F5', hemiGnd: '#7D5C40', hemiInt: 0.44, pos: [6.5, 10.0, 7.5], exp: 0.88 },
+          sunset:    { sky: ['#6B4E8A', '#D97B7C', '#F2B880'], sun: '#FFB46E', sunInt: 1.18, hemiSky: '#F0AE94', hemiGnd: '#6B4854', hemiInt: 0.44, pos: [-9, 4.5, 7], exp: 0.90 },
+          evening:   { sky: ['#131B36', '#22315E', '#3A4B7A'], sun: '#94B8F0', sunInt: 0.62, hemiSky: '#4B639E', hemiGnd: '#3A2E47', hemiInt: 0.42, pos: [-5, 9, 6], exp: 0.92 }
         };
         const p = presets[timeKey] || presets.afternoon;
-        this.scene.background.set(p.bg);
+        this.scene.background.set(p.sky[1]);
+        EnvironmentBuilder.setSkyColors(p.sky[0], p.sky[1], p.sky[2]);
         this.sunLight.color.set(p.sun);
         this.sunLight.intensity = p.sunInt;
         this.sunLight.position.set(p.pos[0], p.pos[1], p.pos[2]);
@@ -2864,7 +3075,7 @@
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const color = weatherKey === 'petals' ? '#F5B3C8' : (weatherKey === 'rain' ? '#9FD8FA' : '#FFFFFF');
+        const color = weatherKey === 'petals' ? '#F088AA' : (weatherKey === 'rain' ? '#7EC4F0' : '#FFFFFF');
         const mat = new THREE.PointsMaterial({ color, size: weatherKey === 'rain' ? 0.08 : 0.14, transparent: true, opacity: 0.9 });
         this.weatherParticles = new THREE.Points(geo, mat);
         this.scene.add(this.weatherParticles);
@@ -2875,21 +3086,27 @@
         document.getElementById('zone-room-btn').classList.toggle('active', zone === 'room');
         document.getElementById('zone-garden-btn').classList.toggle('active', zone === 'garden');
         if (zone === 'garden') {
-          this.desiredTarget.set(0, 0.5, 7.2);
-          this.desiredDist = 5.4;
+          this.desiredTarget.set(0, 0.52, 7.0);
+          this.desiredDist = 4.6;
           if (this.pet) {
             this.pet.onSofa = false;
             this.pet.targetPos = new THREE.Vector3(0, 0, 6.8);
             this.pet.setState('running', 'excited');
           }
         } else {
-          this.desiredTarget.set(0, 0.6, -0.5);
-          this.desiredDist = 4.2;
+          this.desiredTarget.set(0, 0.55, 0.2);
+          this.desiredDist = 3.6;
           if (this.pet) {
-            this.pet.targetPos = new THREE.Vector3(0, 0, 0.4);
+            this.pet.targetPos = new THREE.Vector3(0, 0, 0.45);
             this.pet.setState('walking', 'happy');
           }
         }
+      },
+
+      focusOnPet() {
+        if (!this.pet) return;
+        this.desiredTarget.set(this.pet.root.position.x, this.pet.root.position.y + 0.45, this.pet.root.position.z);
+        this.desiredDist = 2.85;
       },
 
       callPet() {
@@ -2935,10 +3152,49 @@
         const el = document.createElement('div');
         el.className = 'float-fx';
         el.textContent = emoji;
-        el.style.left = (x + (Math.random() - 0.5) * 28) + 'px';
-        el.style.top = (y + (Math.random() - 0.5) * 18) + 'px';
+        el.style.left = (x + (Math.random() - 0.5) * 32) + 'px';
+        el.style.top = (y + (Math.random() - 0.5) * 20) + 'px';
         document.getElementById('fx-layer').appendChild(el);
-        setTimeout(() => el.remove(), 1100);
+        setTimeout(() => el.remove(), 1050);
+      },
+
+      spawnPetCenterFX(emoji, count) {
+        if (!this.pet) return;
+        const v = this.pet.root.position.clone().add(new THREE.Vector3(0, 0.65, 0));
+        v.project(this.camera);
+        const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        for (let i = 0; i < (count || 1); i++) {
+          setTimeout(() => this.spawnScreenFX(sx, sy, emoji), i * 110);
+        }
+      },
+
+      // Instant 1-Tap trigger when clicking bottom dock buttons!
+      triggerQuickAction(mode) {
+        AudioManager.unlock();
+        if (!this.pet) return;
+        if (mode === 'pet') {
+          this.handlePetTouch(window.innerWidth * 0.5, window.innerHeight * 0.48, 'head', 'pet');
+          this.spawnPetCenterFX('💖', 2);
+        } else if (mode === 'brush') {
+          this.handlePetTouch(window.innerWidth * 0.5, window.innerHeight * 0.48, 'back', 'brush');
+          this.spawnPetCenterFX('✨', 3);
+        } else if (mode === 'bath') {
+          this.handlePetTouch(window.innerWidth * 0.5, window.innerHeight * 0.48, 'back', 'bath');
+          this.spawnPetCenterFX('🫧', 4);
+        } else if (mode === 'ball') {
+          const targetZ = this.zone === 'garden' ? 8.2 : 1.75;
+          const targetX = (Math.random() - 0.5) * 3.2;
+          this.throwBallTo(new THREE.Vector3(targetX, 0, targetZ));
+        } else if (mode === 'treat') {
+          this.giveTreat();
+        } else if (mode === 'feather') {
+          const p = this.pet.root.position;
+          this.feather.pos.set(p.x + 0.6, 0.72, p.z + 0.75);
+          this.feather.group.position.copy(this.feather.pos);
+          this.feather.group.visible = true;
+          this.feather.visible = true;
+        }
       },
 
       bindPointerEvents(container) {
@@ -2958,13 +3214,14 @@
           this.raycaster.setFromCamera(this.pointer, this.camera);
           const petHits = this.pet ? this.raycaster.intersectObjects(this.pet.interactMeshes, false) : [];
 
-          if (petHits.length > 0 && (this.mode === 'pet' || this.mode === 'brush' || this.mode === 'bath')) {
+          // Direct tap/stroke on pet ALWAYS pets/grooms them (super intuitive!)
+          if (petHits.length > 0 && this.mode !== 'ball' && this.mode !== 'walk') {
             this.isPettingDrag = true;
-            this.handlePetTouch(e.clientX, e.clientY, petHits[0].object.userData.zone);
+            this.handlePetTouch(e.clientX, e.clientY, petHits[0].object.userData.zone, this.mode);
             return;
           }
 
-          if (this.mode === 'ball') { this.throwBallAtPointer(); return; }
+          if (this.mode === 'ball') { this.throwBallTo(this.getGroundHit()); return; }
           if (this.mode === 'treat') { this.giveTreat(); return; }
           if (this.mode === 'walk') { this.walkToPointer(); return; }
 
@@ -2981,9 +3238,9 @@
             this.petDragAccum += dist;
             this.lastX = e.clientX;
             this.lastY = e.clientY;
-            if (this.petDragAccum > 38) {
+            if (this.petDragAccum > 34) {
               this.petDragAccum = 0;
-              this.handlePetTouch(e.clientX, e.clientY, 'back');
+              this.handlePetTouch(e.clientX, e.clientY, 'back', this.mode);
             }
             return;
           }
@@ -3004,24 +3261,26 @@
 
         container.addEventListener('wheel', (e) => {
           e.preventDefault();
-          this.desiredDist = THREE.MathUtils.clamp(this.desiredDist + e.deltaY * 0.003, 2.0, 9.5);
+          this.desiredDist = THREE.MathUtils.clamp(this.desiredDist + e.deltaY * 0.003, 1.9, 9.2);
         }, { passive: false });
 
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             UI.closeModal();
+            document.getElementById('welcome-overlay').classList.add('hidden');
             if (this.zenMode) UI.toggleZen(false);
             if (this.photoMode) UI.togglePhoto(false);
           }
           if (e.key === 'ArrowLeft' || e.key === 'a') this.camYaw -= 0.09;
           if (e.key === 'ArrowRight' || e.key === 'd') this.camYaw += 0.09;
-          if (e.key === 'ArrowUp' || e.key === 'w') this.desiredDist = Math.max(2.0, this.desiredDist - 0.35);
-          if (e.key === 'ArrowDown' || e.key === 's') this.desiredDist = Math.min(9.5, this.desiredDist + 0.35);
+          if (e.key === 'ArrowUp' || e.key === 'w') this.desiredDist = Math.max(1.9, this.desiredDist - 0.35);
+          if (e.key === 'ArrowDown' || e.key === 's') this.desiredDist = Math.min(9.2, this.desiredDist + 0.35);
         });
       },
 
-      handlePetTouch(clientX, clientY, zone) {
+      handlePetTouch(clientX, clientY, zone, activeMode) {
         if (!this.pet) return;
+        const m = activeMode || this.mode;
         if (this.pet.state === 'sleeping') {
           this.pet.setState('stretching', 'affectionate');
           AudioManager.playPetVoice(this.pet.data.species);
@@ -3030,11 +3289,11 @@
         }
         this.pet.petReaction = 1.0;
 
-        if (this.mode === 'brush') {
+        if (m === 'brush') {
           AudioManager.playSparkle();
           this.spawnScreenFX(clientX, clientY, '✨');
           this.addBond(3);
-        } else if (this.mode === 'bath') {
+        } else if (m === 'bath') {
           AudioManager.playBubble();
           this.spawnScreenFX(clientX, clientY, '🫧');
           this.addBond(3);
@@ -3052,19 +3311,18 @@
         const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
         const pt = new THREE.Vector3();
         this.raycaster.ray.intersectPlane(plane, pt);
-        pt.x = THREE.MathUtils.clamp(pt.x, -4.1, 4.1);
-        pt.z = THREE.MathUtils.clamp(pt.z, -2.8, 11.4);
+        pt.x = THREE.MathUtils.clamp(pt.x, -4.0, 4.0);
+        pt.z = THREE.MathUtils.clamp(pt.z, -2.5, 11.4);
         return pt;
       },
 
-      throwBallAtPointer() {
-        const hit = this.getGroundHit();
-        const start = this.camera.position.clone().add(new THREE.Vector3(0, -0.4, 0));
+      throwBallTo(hit) {
+        const start = this.camera.position.clone().add(new THREE.Vector3(0, -0.35, 0));
         this.ball.mesh.position.copy(start);
         this.ball.mesh.visible = true;
         this.ball.active = true;
         const dir = hit.clone().sub(start);
-        this.ball.vel.set(dir.x * 1.4, 3.6, dir.z * 1.4);
+        this.ball.vel.set(dir.x * 1.35, 3.6, dir.z * 1.35);
         AudioManager.playBounce();
         if (this.pet) {
           this.pet.onSofa = false;
@@ -3100,7 +3358,7 @@
           if (this.pet) {
             this.pet.setState('eating', 'happy');
             AudioManager.playCrunch();
-            this.spawnScreenFX(window.innerWidth * 0.5, window.innerHeight * 0.52, '🍪');
+            this.spawnPetCenterFX('🍪', 2);
             this.addBond(6);
           }
         }, 900);
@@ -3121,7 +3379,7 @@
         if (this.aiDecisionTimer > 0) return;
 
         const traits = this.pet.data.personality;
-        this.aiDecisionTimer = 4.5 + Math.random() * 5.0;
+        this.aiDecisionTimer = 5.0 + Math.random() * 5.0;
 
         if (this.pet.state === 'sleeping') {
           if (Math.random() < traits.curiosity * 0.35) this.pet.setState('stretching', 'relaxed');
@@ -3129,15 +3387,15 @@
         }
 
         const roll = Math.random();
-        if (roll < 0.36) {
-          const zMin = this.zone === 'garden' ? 4.8 : -0.6;
-          const zMax = this.zone === 'garden' ? 10.2 : 2.8;
+        if (roll < 0.35) {
+          const zMin = this.zone === 'garden' ? 5.0 : -0.4;
+          const zMax = this.zone === 'garden' ? 10.2 : 2.6;
           this.pet.onSofa = false;
-          this.pet.targetPos = new THREE.Vector3((Math.random() - 0.5) * 5.2, 0, zMin + Math.random() * (zMax - zMin));
+          this.pet.targetPos = new THREE.Vector3((Math.random() - 0.5) * 4.8, 0, zMin + Math.random() * (zMax - zMin));
           this.pet.setState('walking', 'curious');
         } else if (roll < 0.62) {
           this.pet.setState('sitting', 'relaxed');
-        } else if (roll < 0.78) {
+        } else if (roll < 0.80) {
           this.pet.setState('stretching', 'happy');
         } else if (roll < 0.90 && traits.calmness > 0.5) {
           this.pet.setState('sleeping', 'sleepy');
@@ -3158,19 +3416,19 @@
         const dt = Math.min(this.clock.getDelta(), 0.05);
         const elapsed = this.clock.getElapsedTime();
 
-        EnvironmentBuilder.update(elapsed);
+        EnvironmentBuilder.update(elapsed, dt);
 
         if (this.ball.active) {
           this.ball.vel.y -= 9.8 * dt;
           this.ball.mesh.position.addScaledVector(this.ball.vel, dt);
-          if (this.ball.mesh.position.y < 0.13) {
-            this.ball.mesh.position.y = 0.13;
+          if (this.ball.mesh.position.y < 0.135) {
+            this.ball.mesh.position.y = 0.135;
             if (Math.abs(this.ball.vel.y) > 0.6) AudioManager.playBounce();
             this.ball.vel.y = -this.ball.vel.y * 0.52;
             this.ball.vel.x *= 0.84;
             this.ball.vel.z *= 0.84;
           }
-          if (this.ball.vel.lengthSq() < 0.02 && this.ball.mesh.position.y <= 0.14) {
+          if (this.ball.vel.lengthSq() < 0.02 && this.ball.mesh.position.y <= 0.145) {
             this.ball.vel.set(0, 0, 0);
           }
         }
@@ -3186,8 +3444,8 @@
           );
           if (!this.zenMode) {
             this.desiredTarget.lerp(
-              new THREE.Vector3(this.pet.root.position.x, this.pet.root.position.y + 0.48, this.pet.root.position.z),
-              Math.min(1, dt * 1.8)
+              new THREE.Vector3(this.pet.root.position.x, this.pet.root.position.y + 0.46, this.pet.root.position.z),
+              Math.min(1, dt * 2.2)
             );
           }
         }
@@ -3227,7 +3485,7 @@
     };
 
     /* =========================================================================
-       8. UI MANAGER (Profiles, Adoption, Fashion, Home, Photo, Zen, Settings)
+       8. UI MANAGER
        ========================================================================= */
     const UI = {
       toastTimer: null,
@@ -3237,6 +3495,8 @@
         this.renderProfileSelector();
         this.bindEvents();
         this.applyTranslations();
+        this.updateProfileBadge();
+        this.showHint(t('hints.pet'));
       },
 
       showToast(msg) {
@@ -3253,6 +3513,12 @@
         el.classList.add('visible');
         clearTimeout(this.hintTimer);
         this.hintTimer = setTimeout(() => el.classList.remove('visible'), 3600);
+      },
+
+      updateProfileBadge() {
+        const prof = SaveManager.getProfile();
+        document.getElementById('hud-prof-avatar').textContent = prof.avatar;
+        document.getElementById('hud-prof-name').textContent = prof.name;
       },
 
       applyTranslations() {
@@ -3287,8 +3553,10 @@
         currentLang = prof.settings.lang || 'tr';
         document.getElementById('welcome-overlay').classList.add('hidden');
         this.applyTranslations();
+        this.updateProfileBadge();
         EnvironmentBuilder.setWallColor(prof.home.wallColor);
         EnvironmentBuilder.setRugColor(prof.home.rugColor);
+        EnvironmentBuilder.setSofaColor(prof.home.sofaColor || '#6B997C');
         Engine.applyTimeOfDay(prof.home.timeOfDay);
         Engine.applyWeather(prof.home.weather);
         Engine.applyGraphics(prof.settings.graphics);
@@ -3319,6 +3587,7 @@
         });
         const hint = t('hints.' + mode);
         if (hint) this.showHint(hint);
+        Engine.triggerQuickAction(mode);
       },
 
       openModal(title, htmlContent) {
@@ -3327,9 +3596,7 @@
         document.getElementById('modal-backdrop').classList.add('open');
       },
 
-      closeModal() {
-        document.getElementById('modal-backdrop').classList.remove('open');
-      },
+      closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); },
 
       openMyPetsModal() {
         const prof = SaveManager.getProfile();
@@ -3341,8 +3608,8 @@
             <div class="choice-card ${active ? 'selected' : ''}" data-select-pet="${pet.id}">
               <div style="font-size:34px">${em}</div>
               <div style="font-weight:800;margin-top:4px">${pet.name}</div>
-              <div style="font-size:12px;color:#6D6277">♥ Lv.${pet.bondLevel}</div>
-              <div style="margin-top:6px;font-size:11px;font-weight:800;color:${active ? '#D98FA8' : '#6FA8D6'}">
+              <div style="font-size:12px;color:#665870">♥ Lv.${pet.bondLevel}</div>
+              <div style="margin-top:6px;font-size:11px;font-weight:800;color:${active ? '#D94E72' : '#3D84C2'}">
                 ${active ? t('activePet') : t('switchPet')}
               </div>
             </div>
@@ -3378,7 +3645,7 @@
                 </div>
               `).join('')}
             </div>
-            <p style="font-size:13px;color:#6D6277;margin-top:10px;line-height:1.45">${t('bios.' + selSpecies)}</p>
+            <p style="font-size:13px;color:#665870;margin-top:10px;line-height:1.45">${t('bios.' + selSpecies)}</p>
             <div class="section-label">${t('coatColor')}</div>
             <div class="swatch-row">
               ${COAT_PRESETS.map(c => `<div class="swatch ${selCoat === c.id ? 'selected' : ''}" data-coat="${c.id}" style="background:${c.primary}" title="${c.name}"></div>`).join('')}
@@ -3407,7 +3674,7 @@
               coatId: selCoat,
               eyeId: selEye,
               accessory: 'collar',
-              accColor: '#E882A8',
+              accColor: '#D94E72',
               bondXp: 15,
               bondLevel: 1,
               personality: {
@@ -3513,6 +3780,10 @@
             <div class="swatch-row">
               ${WALL_PRESETS.map(c => `<div class="swatch ${home.wallColor === c ? 'selected' : ''}" data-wall="${c}" style="background:${c}"></div>`).join('')}
             </div>
+            <div class="section-label">${t('sofaColor')}</div>
+            <div class="swatch-row">
+              ${SOFA_PRESETS.map(c => `<div class="swatch ${(home.sofaColor || '#6B997C') === c ? 'selected' : ''}" data-sofa="${c}" style="background:${c}"></div>`).join('')}
+            </div>
             <div class="section-label">${t('rugColor')}</div>
             <div class="swatch-row">
               ${RUG_PRESETS.map(c => `<div class="swatch ${home.rugColor === c ? 'selected' : ''}" data-rug="${c}" style="background:${c}"></div>`).join('')}
@@ -3535,6 +3806,12 @@
             home.wallColor = el.getAttribute('data-wall');
             SaveManager.save();
             EnvironmentBuilder.setWallColor(home.wallColor);
+            render();
+          }));
+          document.querySelectorAll('[data-sofa]').forEach(el => el.addEventListener('click', () => {
+            home.sofaColor = el.getAttribute('data-sofa');
+            SaveManager.save();
+            EnvironmentBuilder.setSofaColor(home.sofaColor);
             render();
           }));
           document.querySelectorAll('[data-rug]').forEach(el => el.addEventListener('click', () => {
@@ -3648,7 +3925,7 @@
         document.getElementById('photo-bar').classList.toggle('visible', enable);
         if (!enable) {
           document.getElementById('photo-frame').classList.remove('visible');
-          Engine.camera.fov = 42;
+          Engine.camera.fov = 40;
           Engine.camera.updateProjectionMatrix();
         }
       },
@@ -3657,6 +3934,13 @@
         document.getElementById('welcome-lang-btn').addEventListener('click', () => {
           currentLang = currentLang === 'tr' ? 'en' : 'tr';
           this.applyTranslations();
+        });
+        document.getElementById('welcome-close-btn').addEventListener('click', () => {
+          document.getElementById('welcome-overlay').classList.add('hidden');
+        });
+        document.getElementById('btn-profile').addEventListener('click', () => {
+          this.renderProfileSelector();
+          document.getElementById('welcome-overlay').classList.remove('hidden');
         });
 
         document.getElementById('open-pets-btn').addEventListener('click', () => this.openMyPetsModal());
@@ -3698,6 +3982,14 @@
         document.getElementById('call-pet-btn').addEventListener('click', () => Engine.callPet());
         document.getElementById('btn-trick').addEventListener('click', () => Engine.doTrick());
 
+        document.getElementById('cam-zoom-in').addEventListener('click', () => {
+          Engine.desiredDist = Math.max(1.9, Engine.desiredDist - 0.55);
+        });
+        document.getElementById('cam-zoom-out').addEventListener('click', () => {
+          Engine.desiredDist = Math.min(9.2, Engine.desiredDist + 0.55);
+        });
+        document.getElementById('cam-reset').addEventListener('click', () => Engine.focusOnPet());
+
         document.querySelectorAll('#action-dock .dock-btn[data-mode]').forEach(btn => {
           btn.addEventListener('click', () => this.setMode(btn.getAttribute('data-mode')));
         });
@@ -3723,7 +4015,7 @@
 .zone-switcher{top:64px!important}.zone-chip{padding:6px 10px!important;font-size:16px!important}
 .hud-bottom{padding:6px!important;gap:6px!important;border-radius:24px!important}
 .dock-btn{min-width:48px!important;width:48px;height:48px!important;padding:0!important;border-radius:16px!important}.dock-btn .em{font-size:24px!important}
-.hint-pill{bottom:76px!important;font-size:12px!important}</style><script>(function(){var ex=["#btn-zen", "#btn-photo", "#btn-settings", "[data-mode=feather]", "[data-mode=walk]", ".dock-divider", ".bond-row"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
+.hint-pill{bottom:76px!important;font-size:12px!important}</style><script>(function(){var ex=[".cam-controls", "#btn-zen", "#btn-photo", "#btn-settings", "[data-mode=feather]", "[data-mode=walk]", ".dock-divider", ".bond-row"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
 var b=document.createElement('button');b.id='lxMore';b.type='button';b.textContent='⋯';b.setAttribute('aria-label','Diğer ayarlar');b.onclick=function(){document.body.classList.toggle('lx-more');b.textContent=document.body.classList.contains('lx-more')?'✕':'⋯'};document.body.appendChild(b)})();</script><!--/lx-->
 <a href="../../" id="laleEvBtn" aria-label="Oyun Bahçesine dön" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none">🏠</a>
 </body>
