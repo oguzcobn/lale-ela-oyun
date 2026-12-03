@@ -7,12 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lale &amp; Ela">
-<meta name="theme-color" content="#ffd8ec">
+<meta name="theme-color" content="#1d1147">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/adventure.css">
 <link rel="stylesheet" href="css/kart.css">
+<link rel="stylesheet" href="css/library.css">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
 <title>Lale & Ela Oyun Bahçesi</title>
 <style>
@@ -204,7 +205,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <!-- CHOOSER -->
 <section class="screen" id="scr-home">
   <div class="home-top"><button class="icon-btn" id="muteBtn" onclick="toggleMute()">🔊</button></div>
-  <div class="title"><h1>Kim oynuyor?</h1></div>
+  <div class="lib-brand"><span class="logo">✨ LALE &amp; ELA OYUN BAHÇESİ ✨</span><h1>Kim oynuyor?</h1></div>
   <div class="kids">
     <button class="kid" style="--c:var(--purple)" onclick="go('lale')"><div class="kimg"><img src="img/lale.jpg" alt="Lale"></div><b>LALE</b><span class="age">8 yaş</span></button>
     <button class="kid" style="--c:var(--pink)" onclick="go('ela')"><div class="kimg"><img src="img/ela.jpg" alt="Ela"></div><b>ELA</b><span class="age">4 yaş</span></button>
@@ -212,35 +213,41 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <button class="sib-btn" id="sibBtn" style="display:none" onclick="Adv.siblings()">💖 Ailemizin İki Yıldızı</button>
 </section>
 
-<!-- LALE -->
-<section class="screen kidpage" id="scr-lale" style="--c:var(--purple)">
-  <div class="topbar" style="width:100%"><button class="icon-btn" onclick="back()">⬅️</button><div></div><div style="width:58px"></div></div>
-  <div class="kidhead"><div class="kh-row"><div class="avatar"><img src="img/lale.jpg" alt="Lale"></div><div class="avatar3d" data-kid="lale"><img class="av-fb" src="assets/characters/lale.png" alt="" style="height:88%"><span class="av-tip">👆 Dokun, çevir!</span></div></div><div class="hello"><small>Merhaba</small>LALE! 👋</div></div>
-  <div class="menu">
-    <button class="big adv-card" id="advCard-lale" onclick="go('adv')"><span class="ac-art"><span class="h">💖</span><span class="c">🏰</span><span class="s" style="left:46px;top:0">✨</span><span class="s" style="left:76px;top:20px;animation-delay:-.6s">⭐</span><span class="s" style="left:30px;top:56px;animation-delay:-1.2s">✨</span></span><span class="ac-txt"><b>Sevgi Yolculuğu</b><span>Anne ve Babaya Ulaş!</span><i>✨ 0/5 Sevgi Işığı</i></span></button>
-    <button class="big kart-card" onclick="go('kart')"><span class="emo">🏎️</span><span class="ac-txt"><b>Kart Yarışı</b><span>Trabzon · İskoçya pistleri</span><i>👩 Anne Nicole ve 👨 Baba Oğuzhan da yarışta!</i></span></button>
-    <a class="big kart-card w3d-card" href="3d-macera/?kid=lale" style="text-decoration:none;color:inherit"><span class="emo">🌈</span><span class="ac-txt"><b>Büyülü 3D Dünya</b><span>5 bölgeyi gez, ışıkları topla</span><i>🧭 Yürü, keşfet, görevleri bitir!</i></span></a>
-    <button class="big" style="--c:var(--purple)" onclick="startMemory(10)"><span class="emo">🦁</span><span class="lbl">Hafıza Kartları</span><small>20 kart</small></button>
-    <button class="big" style="--c:var(--blue)" onclick="startMath('add')"><span class="emo">➕</span><span class="lbl">Toplama · Çıkarma</span><small>50'ye kadar</small></button>
-    <button class="big" style="--c:var(--orange)" onclick="startMath('mul')"><span class="emo">✖️</span><span class="lbl">Çarpım Tablosu</span><small>2'den 9'a</small></button>
-    <button class="big" style="--c:var(--green)" onclick="go('draw')"><span class="emo">🎨</span><span class="lbl">Resim Yap</span><small>Renkler ve damgalar</small></button>
-  </div>
-</section>
-
-<!-- ELA -->
-<section class="screen kidpage" id="scr-ela" style="--c:var(--pink)">
-  <div class="topbar" style="width:100%"><button class="icon-btn" onclick="back()">⬅️</button><div></div><div style="width:58px"></div></div>
-  <div class="kidhead"><div class="kh-row"><div class="avatar"><img src="img/ela.jpg" alt="Ela"></div><div class="avatar3d" data-kid="ela"><img class="av-fb" src="assets/characters/ela.png" alt="" style="height:88%"><span class="av-tip">👆 Dokun, çevir!</span></div></div><div class="hello"><small>Merhaba</small>ELA! 👋</div></div>
-  <div class="menu">
-    <button class="big adv-card" id="advCard-ela" onclick="go('adv')"><span class="ac-art"><span class="h">💖</span><span class="c">🏰</span><span class="s" style="left:46px;top:0">✨</span><span class="s" style="left:76px;top:20px;animation-delay:-.6s">⭐</span><span class="s" style="left:30px;top:56px;animation-delay:-1.2s">✨</span></span><span class="ac-txt"><b>Sevgi Yolculuğu</b><span>Anne ve Babaya Ulaş!</span><i>✨ 0/5 Sevgi Işığı</i></span></button>
-    <button class="big kart-card" onclick="go('kart')"><span class="emo">🏎️</span><span class="ac-txt"><b>Kart Yarışı</b><span>Trabzon · İskoçya pistleri</span><i>👩 Anne Nicole ve 👨 Baba Oğuzhan da yarışta!</i></span></button>
-    <a class="big kart-card w3d-card" href="3d-macera/?kid=ela" style="text-decoration:none;color:inherit"><span class="emo">🌈</span><span class="ac-txt"><b>Büyülü 3D Dünya</b><span>5 bölgeyi gez, ışıkları topla</span><i>🧭 Yürü, keşfet, görevleri bitir!</i></span></a>
-    <button class="big" style="--c:var(--pink)" onclick="go('balloon')"><span class="emo">🎈</span><span class="lbl">Balon Patlat</span><small>Dokun, patlat!</small></button>
-    <button class="big" style="--c:var(--purple)" onclick="startMemory(3)"><span class="emo">🐣</span><span class="lbl">Hafıza Kartları</span><small>6 kart</small></button>
-    <button class="big" style="--c:var(--blue)" onclick="startMath('count')"><span class="emo">🍎</span><span class="lbl">Saymayı Öğren</span><small>1'den 10'a</small></button>
-    <button class="big" style="--c:var(--green)" onclick="go('draw')"><span class="emo">🎨</span><span class="lbl">Resim Yap</span><small>Renkler ve damgalar</small></button>
-  </div>
-</section>
+<!-- KIZ SAYFALARI (oyun kütüphanesi) -->
+<section class="screen kidpage" id="scr-lale" style="--c:var(--purple)"></section>
+<section class="screen kidpage" id="scr-ela" style="--c:var(--pink)"></section>
+<script>
+(function(){
+  const MINI={
+    lale:[['startMemory(10)','🦁','Hafıza Kartları','20 kart','MANTIK','linear-gradient(160deg,#b48cff,#6b3fd6)','#9b6bff','🐼','🦊'],
+          ["startMath('add')",'➕','Toplama · Çıkarma',"50'ye kadar",'MATEMATİK','linear-gradient(160deg,#7fd0ff,#2f7fe0)','#4fb3ff','🔢','⭐'],
+          ["startMath('mul')",'✖️','Çarpım Tablosu',"2'den 9'a",'MATEMATİK','linear-gradient(160deg,#ffb36b,#f0662f)','#ff9547','🏆','✨'],
+          ["go('draw')",'🎨','Resim Yap','Renkler ve damgalar','SANAT','linear-gradient(160deg,#6ee7a8,#1fa86a)','#3fcf86','🌈','🖌️']],
+    ela:[["go('balloon')",'🎈','Balon Patlat','Dokun, patlat!','EĞLENCE','linear-gradient(160deg,#ff9ac6,#e2457f)','#ff6fa8','☁️','⭐'],
+         ['startMemory(3)','🐣','Hafıza Kartları','6 kart','MANTIK','linear-gradient(160deg,#b48cff,#6b3fd6)','#9b6bff','🐰','🐶'],
+         ["startMath('count')",'🍎','Saymayı Öğren',"1'den 10'a",'SAYILAR','linear-gradient(160deg,#7fd0ff,#2f7fe0)','#4fb3ff','🍓','🍌'],
+         ["go('draw')",'🎨','Resim Yap','Renkler ve damgalar','SANAT','linear-gradient(160deg,#6ee7a8,#1fa86a)','#3fcf86','🌈','🖌️']]
+  };
+  const NAME={lale:'LALE',ela:'ELA'};
+  ['lale','ela'].forEach(k=>{
+    const mini=MINI[k].map(m=>`<button class="cover" style="--bg:${m[5]};--glow:${m[6]}" onclick="${m[0]}"><span class="deco" style="left:12%;top:10%">${m[7]}</span><span class="deco" style="right:12%;top:20%;animation-delay:-1s">${m[8]}</span><span class="icon">${m[1]}</span><span class="meta"><span class="genre">${m[4]}</span><b>${m[2]}</b><span>${m[3]}</span></span></button>`).join('');
+    document.getElementById('scr-'+k).innerHTML=`
+  <div class="lib-nav"><button class="icon-btn" onclick="back()" aria-label="Geri">⬅️</button>
+    <div class="lib-me"><img src="img/${k}.jpg" alt=""><b>${NAME[k]}</b></div><div class="grow"></div>
+    <div class="lib-tabs"><span class="on" onclick="this.closest('.kidpage').scrollTo({top:0,behavior:'smooth'})">Oyunlarım</span><span onclick="this.closest('.kidpage').querySelectorAll('.lib-row')[0].scrollIntoView({behavior:'smooth'})">Maceralar</span><span onclick="this.closest('.kidpage').querySelectorAll('.lib-row')[1].scrollIntoView({behavior:'smooth'})">Mini Oyunlar</span></div></div>
+  <button class="lib-hero adv-card" id="advCard-${k}" onclick="go('adv')">
+    <span class="art" style="background-image:url(assets/family/anne-baba.webp)"></span>
+    <span class="info"><span class="kicker">⭐ ÖNE ÇIKAN MACERA</span><h2>Sevgi<br>Yolculuğu</h2><p>5 büyülü bölümü geç, Anne ve Babaya ulaş!</p><i>✨ 0/5 Sevgi Işığı</i><span class="lib-play">▶ OYNA</span></span>
+    <span class="showcase"><span class="avatar3d" data-kid="${k}"><img class="av-fb" src="assets/characters/${k}.png" alt="" style="height:88%"><span class="av-tip">👆 Dokun, çevir!</span></span></span>
+  </button>
+  <div class="lib-row"><h3>🚀 Büyük Maceralar</h3><div class="rail">
+    <button class="cover wide" style="--bg:linear-gradient(135deg,#ffb36b,#ff6f61 45%,#7b3fd6);--glow:#ff9547" onclick="go('kart')"><span class="badge3">YARIŞ</span><span class="chars"><img src="assets/characters/anne.png" alt=""><img src="assets/characters/${k}.png" alt=""><img src="assets/characters/baba.png" alt=""></span><span class="meta"><span class="genre">TRABZON · İSKOÇYA</span><b>Kart Yarışı</b><span>Anne Nicole ve Baba Oğuzhan da yarışta!</span></span></button>
+    <a class="cover wide" href="3d-macera/?kid=${k}" style="--bg:linear-gradient(135deg,#5ee0c9,#4f8fff 50%,#b46bff);--glow:#4fb3ff"><span class="badge3">3D DÜNYA</span><span class="deco" style="left:50%;top:14%">✨</span><span class="deco" style="right:10%;top:12%;animation-delay:-.8s">⭐</span><span class="icon">🌈</span><span class="meta"><span class="genre">KEŞİF</span><b>Büyülü 3D Dünya</b><span>5 bölgeyi gez, ışıkları topla</span></span></a>
+  </div></div>
+  <div class="lib-row"><h3>🎮 Mini Oyunlar <small>${MINI[k].length} oyun</small></h3><div class="rail">${mini}</div></div>`;
+  });
+})();
+</script>
 
 <!-- BALLOON -->
 <section class="screen" id="scr-balloon">

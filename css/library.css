@@ -1,0 +1,109 @@
+/* =========================================================
+   OYUN KÜTÜPHANESİ — konsol tarzı ana ekran ve kız sayfaları
+   (oyun ekranları eski açık temayı korur)
+   ========================================================= */
+:root{--lib-bg1:#1d1147;--lib-bg2:#2c1768;--lib-bg3:#0f2a5c;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);--lib-ink:#fff}
+
+/* ---------- ortak sahne ---------- */
+#scr-home,.kidpage{color:var(--lib-ink);
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(255,111,168,.35),transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,rgba(79,179,255,.30),transparent 60%),
+             linear-gradient(160deg,var(--lib-bg1),var(--lib-bg2) 50%,var(--lib-bg3))}
+#scr-home::before,.kidpage::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 12%,#fff 50%,transparent 51%),
+  radial-gradient(2px 2px at 40% 70%,#ffe7a3 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 58%,#fff 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 22% 88%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 60% 35%,#ffd1ec 50%,transparent 51%);
+  animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.25}}
+#scr-home>*,.kidpage>*{position:relative;z-index:1}
+
+/* ---------- PROFİL SEÇİMİ ---------- */
+#scr-home{justify-content:safe center;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#scr-home .home-top{z-index:3}
+#scr-home .icon-btn,.lib-nav .icon-btn{background:var(--glass);color:#fff;box-shadow:inset 0 0 0 1.5px var(--glass2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:52px;height:52px;border-radius:18px;font-size:24px}
+.lib-brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 22px;text-align:center}
+.lib-brand .logo{font-size:clamp(15px,3.6vw,18px);font-weight:900;letter-spacing:.18em;opacity:.8}
+.lib-brand h1{margin:0;font-size:clamp(34px,8.5vw,58px);font-weight:900;line-height:1.05;
+  background:linear-gradient(90deg,#ffb3d6,#fff 40%,#c9b5ff 70%,#9fe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 24px rgba(255,111,168,.35))}
+#scr-home .kids{gap:clamp(14px,3vw,26px)}
+#scr-home .kid{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 24px 50px rgba(0,0,0,.35);
+  border-radius:34px;padding:12px 12px 18px;color:#fff;transition:transform .25s,box-shadow .25s}
+#scr-home .kid:hover,#scr-home .kid:focus-visible{transform:translateY(-6px) scale(1.02);box-shadow:inset 0 0 0 3px var(--c),0 0 46px var(--c),0 28px 60px rgba(0,0,0,.4);outline:none}
+#scr-home .kid:active{transform:scale(.97)}
+#scr-home .kimg{border-radius:26px;box-shadow:0 0 0 4px var(--c),0 0 34px var(--c)}
+#scr-home .kid b{color:#fff;text-shadow:0 0 24px var(--c),0 3px 0 rgba(0,0,0,.25);letter-spacing:.12em}
+#scr-home .kid .age{box-shadow:0 0 18px var(--c)}
+#scr-home .sib-btn{margin:18px 0 0}
+
+/* ---------- KIZ SAYFASI ---------- */
+.kidpage{align-items:stretch!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+.lib-nav{display:flex;align-items:center;gap:10px;padding:12px clamp(14px,3vw,28px);position:sticky;top:0;z-index:5;
+  background:linear-gradient(180deg,rgba(20,10,52,.85),rgba(20,10,52,0));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lib-me{display:flex;align-items:center;gap:10px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--glass2);border-radius:999px;padding:5px 16px 5px 5px}
+.lib-me img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 3px var(--c)}
+.lib-me b{font-size:19px;font-weight:900;letter-spacing:.06em}
+.lib-nav .grow{flex:1}
+.lib-tabs{display:flex;gap:6px}
+.lib-tabs span{cursor:pointer;font-weight:900;font-size:15px;padding:8px 14px;border-radius:999px;opacity:.6}
+.lib-tabs span.on{opacity:1;background:#fff;color:var(--lib-bg2)}
+@media(max-width:640px){.lib-tabs{display:none}}
+
+/* öne çıkan */
+.lib-hero{margin:4px clamp(14px,3vw,28px) 6px;border-radius:32px;overflow:hidden;position:relative;min-height:clamp(300px,52vw,420px);
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:end;cursor:pointer;
+  box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.12);border:0;padding:0;color:#fff;text-align:left;font:inherit;
+  background:#3a1c6e}
+.lib-hero .art{position:absolute;inset:0;background-position:center 30%;background-size:cover;transform:scale(1.06);animation:heroPan 18s ease-in-out infinite alternate}
+@keyframes heroPan{to{transform:scale(1.14) translateX(-2%)}}
+.lib-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,17,71,.96) 0%,rgba(29,17,71,.75) 38%,rgba(29,17,71,.05) 75%),linear-gradient(0deg,rgba(29,17,71,.9),transparent 50%)}
+.lib-hero .info{position:relative;z-index:2;padding:clamp(18px,4vw,38px);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.lib-hero .kicker{font-size:13px;font-weight:900;letter-spacing:.16em;background:linear-gradient(90deg,#ff6fa8,#ffb04a);padding:6px 12px;border-radius:999px}
+.lib-hero h2{margin:0;font-size:clamp(32px,7vw,56px);font-weight:900;line-height:1;text-shadow:0 4px 30px rgba(255,111,168,.55)}
+.lib-hero p{margin:0;font-size:clamp(15px,3.6vw,19px);font-weight:800;opacity:.85;max-width:30ch}
+.lib-hero i{font-style:normal;font-weight:900;font-size:15px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);padding:6px 12px;border-radius:999px}
+.lib-play{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#2c1768;font-weight:900;font-size:clamp(18px,4.4vw,22px);padding:13px 30px;border-radius:999px;
+  box-shadow:0 0 0 0 rgba(255,255,255,.6),0 10px 26px rgba(0,0,0,.3);animation:playPulse 2.2s ease-in-out infinite;margin-top:4px}
+@keyframes playPulse{50%{box-shadow:0 0 0 12px rgba(255,255,255,0),0 10px 26px rgba(0,0,0,.3)}}
+.lib-hero .showcase{position:relative;z-index:2;display:flex;justify-content:center;align-items:flex-end;height:100%}
+.lib-hero .avatar3d{width:clamp(150px,30vw,260px)!important;height:clamp(190px,40vw,340px)!important;margin:0!important;filter:drop-shadow(0 20px 30px rgba(0,0,0,.45))}
+.lib-hero .avatar3d .av-tip{background:rgba(255,255,255,.9);color:#2c1768}
+.lib-hero:active{transform:scale(.99)}
+@media(max-width:560px){.lib-hero{grid-template-columns:minmax(0,1fr) 128px}.lib-hero .avatar3d{width:128px!important;height:170px!important}.lib-hero .info{padding:18px 4px 18px 18px}}
+
+/* raflar */
+.lib-row{margin-top:22px}
+.lib-row h3{margin:0 clamp(14px,3vw,28px) 10px;font-size:clamp(20px,4.6vw,24px);font-weight:900;display:flex;align-items:center;gap:8px}
+.lib-row h3 small{font-size:14px;font-weight:800;opacity:.6}
+.rail{display:flex;gap:clamp(12px,2.4vw,18px);overflow-x:auto;scroll-snap-type:x mandatory;padding:6px clamp(14px,3vw,28px) 18px;scrollbar-width:none;scroll-padding:0 clamp(14px,3vw,28px)}
+.rail::-webkit-scrollbar{display:none}
+
+/* kapak kartları */
+.cover{flex:0 0 auto;scroll-snap-align:start;position:relative;border:0;padding:0;border-radius:26px;overflow:hidden;color:#fff;text-align:left;font:inherit;cursor:pointer;text-decoration:none;
+  width:clamp(150px,38vw,200px);aspect-ratio:3/4;background:var(--bg);box-shadow:0 16px 34px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.14);
+  transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s;animation:coverIn .6s cubic-bezier(.3,1.4,.5,1) both}
+.cover.wide{width:clamp(270px,72vw,420px);aspect-ratio:16/10}
+.rail .cover:nth-child(2){animation-delay:.07s}.rail .cover:nth-child(3){animation-delay:.14s}.rail .cover:nth-child(4){animation-delay:.21s}
+@keyframes coverIn{from{opacity:0;transform:translateY(30px) scale(.92)}}
+.cover:hover,.cover:focus-visible{transform:translateY(-6px) scale(1.03);box-shadow:0 0 0 3px #fff,0 0 40px var(--glow),0 22px 44px rgba(0,0,0,.45);outline:none}
+.cover:active{transform:scale(.96)}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.45),transparent 55%)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s}
+.cover:hover::after{transform:translateX(120%)}
+.cover .icon{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(64px,17vw,90px);line-height:1;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35));animation:bob 3s ease-in-out infinite}
+.cover.wide .icon{left:72%;top:46%;font-size:clamp(70px,16vw,100px)}
+.cover .deco{position:absolute;font-size:22px;opacity:.9;animation:advTw 2s ease-in-out infinite}
+.cover .chars{position:absolute;right:2%;bottom:0;height:86%;max-width:52%;justify-content:flex-end;display:flex;align-items:flex-end}
+.cover .chars img{height:100%;width:auto;max-width:45%;object-fit:contain;object-position:bottom;margin-left:-10%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
+.cover .meta{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;background:linear-gradient(0deg,rgba(15,8,40,.92),rgba(15,8,40,.55) 60%,transparent);display:flex;flex-direction:column;gap:4px}
+.cover.wide .meta{right:45%;top:0;justify-content:flex-end;background:linear-gradient(90deg,rgba(15,8,40,.88),rgba(15,8,40,.35) 80%,transparent)}
+.cover .meta b{font-size:clamp(17px,4.2vw,21px);font-weight:900;line-height:1.1}
+.cover .meta span{font-size:13px;font-weight:800;opacity:.8}
+.cover .genre{white-space:nowrap;align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:.1em;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.cover .badge3{position:absolute;top:12px;left:12px;font-size:11px;font-weight:900;letter-spacing:.08em;background:#ffc93c;color:#4a2a00;padding:4px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+
+@media (orientation:landscape) and (max-height:520px){
+  .lib-hero{min-height:230px}.lib-hero .avatar3d{width:140px!important;height:190px!important}
+  .lib-row{margin-top:10px}.cover{width:140px}.cover.wide{width:300px}
+}
+@media (prefers-reduced-motion:reduce){.lib-hero .art,.cover,.cover .icon,.lib-play,#scr-home::before,.kidpage::before{animation:none!important}}
