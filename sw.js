@@ -1,4 +1,4 @@
-const CACHE='lale-ela-v14';
+const CACHE='lale-ela-v15';
 const FILES=['./','index.html','manifest.webmanifest','css/adventure.css',
  'js/family-config.js','js/tam-ekran.js','js/adventure-progress.js','js/adventure-audio.js','js/adventure.js','js/adventure-lale.js','js/adventure-ela.js','js/char3d.js','js/kart.js','js/gfx.js','js/vendor/objects/Sky.js','js/vendor/geometries/RoundedBoxGeometry.js','js/vendor/postprocessing/EffectComposer.js','js/vendor/postprocessing/RenderPass.js','js/vendor/postprocessing/UnrealBloomPass.js','js/vendor/postprocessing/OutputPass.js','js/vendor/postprocessing/ShaderPass.js','js/vendor/postprocessing/MaskPass.js','js/vendor/postprocessing/Pass.js','js/vendor/shaders/CopyShader.js','js/vendor/shaders/LuminosityHighPassShader.js','js/vendor/shaders/OutputShader.js','3d-macera/','3d-macera/index.html','3d-macera/main.js','3d-macera/style.css','css/kart.css','css/library.css',
  'js/vendor/three.module.min.js','js/vendor/loaders/GLTFLoader.js','js/vendor/utils/BufferGeometryUtils.js',
