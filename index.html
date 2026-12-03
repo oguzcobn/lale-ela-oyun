@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="js/tam-ekran.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lale &amp; Ela">
 <meta name="theme-color" content="#1d1147">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -372,6 +373,7 @@ function render(){
   if(r==='memory-play'&&!memPairsCount){location.replace('#');return}
   if(r==='math-play'&&!mathMode){location.replace('#');return}
   if(r==='lale'||r==='ela')kid=r;if(r==='home')kid=null;
+  if(window.YBYon)YBYon.ayarla(r==='kart'?'yatay':null);
   const sid=isAdv?'adv':r;
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='scr-'+sid));
   if(!$('#scr-'+sid)){$('#scr-home').classList.add('active');return}
