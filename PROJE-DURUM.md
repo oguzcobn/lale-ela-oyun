@@ -9,3 +9,4 @@
 - Tam ekran + yön: js/tam-ekran.js (ilk dokunuşta tam ekran; <html data-yon="yatay"> sayfalar yatay kilit, kilit yoksa "Telefonu yan çevir" ekranı). Yatay: Kart Yarışı (#kart), 3D Dünya, Pet World, Bloom, Lulu Land. Manifest display: fullscreen
 - Kapak görselleri: img/kapak/*.webp (Gemini ile üretildi)
 - Yeni Oyunlar: little-world eklendi (tek dosya 6.4MB, yatay, lx-simple sade arayüz; kapak img/kapak/little-world.webp bekleniyor)
+- Little World: Avatar World tarzı düzen (sağda dikey menü, solda dar panel, 🏠 sağ altta)

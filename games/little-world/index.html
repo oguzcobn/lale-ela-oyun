@@ -5389,6 +5389,22 @@ html, body {
 .dock-btn svg{width:20px!important;height:20px!important}
 .dock{gap:3px!important;padding:4px!important;border-radius:16px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;min-height:0!important;height:auto!important;background:rgba(255,253,249,.82)!important}
 .pan-bar{display:none!important}
+/* Avatar World tarzı: dikey sağ menü + sol dar panel */
+.dock{left:auto!important;right:calc(6px + env(safe-area-inset-right))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;flex-direction:column!important}
+.drawer{left:calc(6px + env(safe-area-inset-left))!important;top:6px!important;bottom:6px!important;transform:none!important;width:min(150px,34vw)!important;max-height:none!important;border-radius:20px!important;border-width:2px!important}
+.drawer-head{padding:6px!important;gap:5px!important}
+.drawer-title{font-size:13px!important;flex:1}
+.drawer-head .close-btn{width:28px!important;height:28px!important;font-size:14px!important}
+.drawer-head .cat-tabs{flex-basis:100%!important;order:3}
+.drawer-head .cat-tab{padding:4px 8px!important;font-size:11px!important}
+.drawer-search{width:100%!important;flex-basis:100%!important;order:2;padding:6px 8px!important;font-size:12px!important}
+.drawer-head .btn,.drawer-head button:not(.close-btn):not(.cat-tab){font-size:11px!important;padding:4px 8px!important}
+.drawer-body{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:6px!important}
+.drawer-body>*{padding:4px 2px!important;border-radius:12px!important;min-width:0!important}
+.drawer-body *{font-size:10px!important;line-height:1.15!important}
+.drawer-body svg,.drawer-body canvas,.drawer-body img{max-width:100%!important;max-height:46px!important}
+#lxMore{right:calc(6px + env(safe-area-inset-right))!important}
+#laleEvBtn{left:auto!important;right:calc(50px + env(safe-area-inset-right))!important}
 #lxMore,#laleEvBtn{width:38px!important;height:38px!important;font-size:18px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important}
 .icon-btn{width:36px!important;height:36px!important}</style><script>(function(){var ex=["#btnLiveMode","#btnCamera","#btnUndo","#btnWeather","#btnSettings","#roomBar","#btnMapFit","#dockSecrets"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);
 var b=document.createElement('button');b.id='lxMore';b.type='button';b.textContent='⋯';b.setAttribute('aria-label','Diğer ayarlar');b.onclick=function(){document.body.classList.toggle('lx-more');b.textContent=document.body.classList.contains('lx-more')?'✕':'⋯'};document.body.appendChild(b)})();</script><!--/lx-->
