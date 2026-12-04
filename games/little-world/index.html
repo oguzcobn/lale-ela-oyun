@@ -3,7 +3,7 @@
 <head>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><script src="../../js/tam-ekran.js"></script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>LITTLE WORLD. — Interactive Avatar Life Simulation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3542,6 +3542,28 @@ html, body {
   const WALL_ONLY = new Set(['chalkboard']);
   const SURFACE_SHAPES = new Set(['table','rug','oven','sink','display','sofa','bowl']);
 
+  // Varsayılan zemin: ahşap parke bandı (odanın alt %35'i)
+  function drawDefaultFloor(x0, sw, h) {
+    const fy = h * 0.65, fh = h - fy;
+    ctx.save();
+    const g = ctx.createLinearGradient(0, fy, 0, h);
+    g.addColorStop(0, '#E2B486'); g.addColorStop(1, '#C98F5E');
+    ctx.fillStyle = g; ctx.fillRect(x0, fy, sw, fh);
+    const rows = 6, rh = fh / rows;
+    for (let r = 0; r < rows; r++) {
+      const y = fy + r * rh;
+      ctx.fillStyle = 'rgba(120,70,35,0.22)'; ctx.fillRect(x0, y, sw, 2);
+      ctx.fillStyle = 'rgba(255,240,215,0.18)'; ctx.fillRect(x0, y + 2, sw, 2);
+      const pw = 160 + r * 14, off = (r % 2) * pw / 2;
+      ctx.fillStyle = 'rgba(120,70,35,0.16)';
+      for (let x = x0 - off; x < x0 + sw; x += pw) ctx.fillRect(x, y, 2, rh);
+    }
+    // süpürgelik
+    ctx.fillStyle = '#FFF6EA'; ctx.fillRect(x0, fy - 8, sw, 10);
+    ctx.fillStyle = 'rgba(58,46,57,0.12)'; ctx.fillRect(x0, fy + 2, sw, 5);
+    ctx.restore();
+  }
+
   function renderRoom(t) {
     const room = state.rooms[state.roomId];
     if (!room) return;
@@ -3562,6 +3584,7 @@ html, body {
       ctx.fillRect(stageLeft, 0, camera.stageW, H * 0.65);
     }
     const fl = FLOORS.find(f => f.id === room.floor);
+    drawDefaultFloor(stageLeft, camera.stageW, H);
     if (fl && fl.color) {
       ctx.fillStyle = fl.color;
       ctx.fillRect(stageLeft, H * 0.65, camera.stageW, H * 0.35);
@@ -5404,6 +5427,7 @@ html, body {
 .drawer-body *{font-size:10px!important;line-height:1.15!important}
 .drawer-body svg,.drawer-body canvas,.drawer-body img{max-width:100%!important;max-height:46px!important}
 #lxMore{right:calc(6px + env(safe-area-inset-right))!important}
+.hud-top{top:calc(8px + env(safe-area-inset-top))!important;left:calc(10px + env(safe-area-inset-left))!important;right:calc(10px + env(safe-area-inset-right))!important}
 #laleEvBtn{left:auto!important;right:calc(50px + env(safe-area-inset-right))!important}
 #lxMore,#laleEvBtn{width:38px!important;height:38px!important;font-size:18px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important}
 .icon-btn{width:36px!important;height:36px!important}</style><script>(function(){var ex=["#btnLiveMode","#btnCamera","#btnUndo","#btnWeather","#btnSettings","#roomBar","#btnMapFit","#dockSecrets"];function mark(){ex.forEach(function(s){document.querySelectorAll(s).forEach(function(e){e.classList.add('lx-extra')})})}mark();setTimeout(mark,1500);

@@ -10,3 +10,4 @@
 - Kapak görselleri: img/kapak/*.webp (Gemini ile üretildi)
 - Yeni Oyunlar: little-world eklendi (tek dosya 6.4MB, yatay, lx-simple sade arayüz; kapak img/kapak/little-world.webp bekleniyor)
 - Little World: Avatar World tarzı düzen (sağda dikey menü, solda dar panel, 🏠 sağ altta)
+- Little World: tam ekran (viewport-fit=cover, güvenli alan), tüm odalarda ahşap zemin (drawDefaultFloor)
