@@ -12,3 +12,4 @@
 - Little World: Avatar World tarzı düzen (sağda dikey menü, solda dar panel, 🏠 sağ altta)
 - Little World: tam ekran (viewport-fit=cover, güvenli alan), tüm odalarda ahşap zemin (drawDefaultFloor)
 - Dumpling Usta: kapak img/kapak/dumpling-usta.webp; animasyonlu açılış menüsü (dm-menu: ışınlar, uçuşan emojiler, parlayan kart, zıplayan panel)
+- Little World: index.html animasyonlu açılış (güneş, bulut, tepeler, zıplayan harfler, karakterler, OYNA); play.html lx-fun çocuk arayüzü (renkli yuvarlak menü, zıplama, yıldız patlaması, panel/pencere animasyonları; 🏠/⋯ sol altta)

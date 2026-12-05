@@ -1,44 +1,126 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-yon="yatay">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f9d8e7">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8fd3ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Little World • Oyun Bahçesi</title>
+<script src="../../js/tam-ekran.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Nunito,system-ui,-apple-system,sans-serif;color:#54374e}
-body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 10% 20%,#fff1c7,transparent 48%),radial-gradient(ellipse at 90% 20%,#d6c8ff,transparent 55%),linear-gradient(135deg,#fbd0e1,#cdeafa);padding:clamp(10px,3vw,36px);padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
-main{width:min(880px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:center;gap:clamp(20px,4vw,48px);padding:clamp(14px,3vw,28px);border-radius:36px;background:#fff9f2d9;box-shadow:0 18px 70px #85598736,inset 0 0 0 2px #fff;overflow:hidden}
-.art{margin:0;position:relative;display:grid;place-items:center;min-width:0}
-.art img{display:block;width:auto;max-width:100%;height:auto;max-height:min(78vh,78dvh,680px);object-fit:contain;border-radius:26px;box-shadow:0 8px 24px #9b718b35}
-.panel{text-align:center;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
-.kicker{display:inline-flex;align-items:center;gap:6px;background:#f6e5ff;color:#8658bb;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:850;letter-spacing:.06em}
-h1{font-size:clamp(28px,5vw,50px);line-height:1.08;margin:0;font-weight:950;letter-spacing:-.045em;color:#a15ec5}
-p{margin:0;max-width:28ch;font-size:clamp(14px,2vw,18px);line-height:1.5;font-weight:650;color:#805d76}
-.actions{display:grid;gap:11px;width:100%;max-width:300px;margin-top:7px}
-a{display:block;text-decoration:none;text-align:center;border-radius:22px;font-weight:900;transition:transform .15s;touch-action:manipulation}
-a:active{transform:scale(.97)}a:focus-visible{outline:3px solid #9268df;outline-offset:3px}
-.play{background:linear-gradient(135deg,#ff8eb8,#bd8df5);color:white;padding:17px;font-size:clamp(18px,3vw,23px);box-shadow:0 6px 0 #aa64c5,0 10px 20px #d994c84d;text-shadow:0 1px 2px #85539b}
-.back{color:#8a618c;background:#fff;padding:12px 14px;border:2px solid #f0d9ef;font-size:14px}
-@media(max-width:620px) and (orientation:portrait){body{padding:12px}main{max-width:430px;grid-template-columns:1fr;gap:8px;padding:12px;border-radius:30px}.art img{max-height:55vh;max-height:55dvh;border-radius:22px}.panel{gap:8px;padding:3px 5px 8px}.kicker{display:none}h1{font-size:27px}p{font-size:14px}.actions{margin-top:4px;gap:8px}.play{padding:13px}.back{padding:10px}}
-@media(orientation:landscape) and (max-height:500px){body{padding:8px}main{gap:14px;padding:10px;max-width:680px;border-radius:24px}.art img{max-height:84vh;max-height:84dvh;border-radius:16px}.panel{gap:8px;padding:2px}h1{font-size:29px}p{font-size:13px}.kicker{font-size:10px;padding:5px 10px}.actions{gap:7px;margin-top:1px}.play{padding:11px;font-size:18px}.back{padding:8px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){a{transition:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Fredoka,Nunito,system-ui,sans-serif}
+body{background:linear-gradient(180deg,#7cc8ff 0%,#b9e4ff 45%,#ffe0ee 100%)}
+.sky{position:fixed;inset:0;overflow:hidden}
+/* güneş */
+.sun{position:absolute;right:8vmin;top:6vmin;width:20vmin;height:20vmin;border-radius:50%;background:radial-gradient(circle,#fff7c2,#ffd54a 60%,#ffb52e);box-shadow:0 0 60px #ffe27a}
+.sun::before{content:"";position:absolute;inset:-14vmin;background:repeating-conic-gradient(#fff3b0 0 10deg,transparent 10deg 30deg);border-radius:50%;opacity:.55;z-index:-1;animation:spin 24s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.sun i{position:absolute;left:28%;top:38%;width:44%;height:24%;font-style:normal}
+.sun i::before,.sun i::after{content:"";position:absolute;top:0;width:12%;height:40%;background:#8a4b1f;border-radius:50%;animation:blink 4s infinite}
+.sun i::before{left:12%}.sun i::after{right:12%}
+.sun b{position:absolute;left:34%;top:58%;width:32%;height:16%;border:0.8vmin solid #8a4b1f;border-top:0;border-radius:0 0 50% 50%}
+/* bulutlar */
+.cloud{position:absolute;width:22vmin;height:7vmin;background:#fff;border-radius:7vmin;opacity:.95;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:9vmin;height:9vmin;left:3vmin;top:-4.5vmin}
+.cloud::after{width:12vmin;height:12vmin;left:9vmin;top:-6vmin}
+.c1{top:12vh;animation-duration:38s}.c2{top:28vh;transform:scale(.7);animation-duration:52s;animation-delay:-20s}.c3{top:6vh;transform:scale(.55);animation-duration:64s;animation-delay:-40s}
+/* tepeler */
+.hill{position:absolute;border-radius:50%;bottom:-38vh}
+.h1{left:-20vw;width:80vw;height:70vh;background:linear-gradient(#9be27a,#62c35a)}
+.h2{right:-25vw;width:90vw;height:76vh;background:linear-gradient(#b5ec8f,#77cf63)}
+.h3{left:15vw;width:75vw;height:52vh;bottom:-30vh;background:linear-gradient(#c8f3a2,#8bd86f)}
+.spot{position:absolute;font-size:9vmin;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(0,80,0,.2))}
+/* başlık */
+.title{position:absolute;left:0;right:0;top:calc(5vh + env(safe-area-inset-top));text-align:center;z-index:5;pointer-events:none}
+.title h1{margin:0;font-size:clamp(40px,12vmin,110px);line-height:1;letter-spacing:.02em}
+.title h1 span{display:inline-block;color:var(--c);-webkit-text-stroke:.6vmin #fff;paint-order:stroke fill;text-shadow:0 .9vmin 0 rgba(120,60,140,.35);animation:jump 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+.title h1 .sp{width:.35em}
+.title p{display:inline-block;margin:1.6vmin 0 0;background:#fff;color:#a15ec5;font-size:clamp(14px,3.6vmin,26px);padding:1vmin 3.2vmin;border-radius:99px;box-shadow:0 .7vmin 0 #e7c6f5;animation:pop .7s cubic-bezier(.2,1.6,.4,1) .9s both}
+/* karakterler */
+.chars{position:absolute;left:50%;bottom:calc(3vh + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:flex-end;gap:2vmin;z-index:4}
+.chars img{height:min(30vh,34vmin);cursor:pointer;transform-origin:50% 100%;animation:hop 1.8s ease-in-out infinite,enter .8s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 1.2vmin .6vmin rgba(40,80,20,.3))}
+.chars img:nth-child(1){animation-delay:0s,.2s}.chars img:nth-child(2){animation-delay:.3s,.35s;height:min(24vh,27vmin)}
+.chars img:nth-child(3){animation-delay:.6s,.5s;height:min(36vh,40vmin)}.chars img:nth-child(4){animation-delay:.9s,.65s;height:min(38vh,42vmin)}
+.chars img.yay{animation:yay .6s cubic-bezier(.2,1.6,.4,1)}
+/* oyna */
+.play{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:6;width:clamp(110px,26vmin,190px);height:clamp(110px,26vmin,190px);border-radius:50%;border:1.2vmin solid #fff;
+ background:radial-gradient(circle at 35% 30%,#ffb3d1,#ff5d8f 55%,#e0457a);color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ box-shadow:0 1.6vmin 0 #c23a6c,0 3vmin 5vmin rgba(200,60,110,.45);animation:enter .9s cubic-bezier(.2,1.6,.4,1) .5s both,beat 1.4s ease-in-out 1.4s infinite}
+.play svg{width:42%;height:42%;margin-left:8%;filter:drop-shadow(0 .5vmin 0 rgba(150,30,70,.4))}
+.play span{font-size:clamp(16px,4.4vmin,30px);margin-top:-.5vmin;text-shadow:0 .4vmin 0 rgba(150,30,70,.4)}
+.play::before,.play::after{content:"";position:absolute;inset:-1.2vmin;border-radius:50%;border:.8vmin solid #fff;animation:ring 2s ease-out infinite;opacity:0}
+.play::after{animation-delay:1s}
+.play:active{transform:translate(-50%,-46%) scale(.94);box-shadow:0 .4vmin 0 #c23a6c}
+.back{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));z-index:7;width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 5px 0 #d9c3e8;animation:pop .6s cubic-bezier(.2,1.6,.4,1) .2s both}
+.back:active{transform:translateY(4px);box-shadow:0 1px 0 #d9c3e8}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.fx i{position:absolute;bottom:-50px;font-style:normal;animation:rise linear forwards}
+.heart{position:fixed;z-index:9;font-size:30px;pointer-events:none;animation:heart 1s ease-out forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes drift{from{left:-30vmin}to{left:110vw}}
+@keyframes bob{50%{transform:translateY(-1.6vmin) rotate(-3deg)}}
+@keyframes jump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-2.4vmin) rotate(-4deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes enter{from{opacity:0;transform:translateY(20vh) scale(.6)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-1.8vmin) scale(.97,1.03)}55%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes yay{30%{transform:translateY(-7vmin) rotate(-10deg)}60%{transform:translateY(0) rotate(8deg) scale(1.08,.92)}}
+@keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+@keyframes ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes rise{to{transform:translateY(-110vh) translateX(var(--x));opacity:.2}}
+@keyframes heart{to{transform:translateY(-90px) scale(1.6);opacity:0}}
+@media (orientation:portrait){.play{top:46%}.title{top:calc(9vh + env(safe-area-inset-top))}.chars img{height:min(20vh,30vmin)!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-<figure class="art"><img src="../../img/kapak/little-world.webp" alt="Little World: pastel evler, sevimli karakterler ve hayal gücüyle dolu bir dünya" width="320" height="477"></figure>
-<section class="panel" aria-labelledby="welcome">
-<span class="kicker">✨ HAYAL ET • KEŞFET • OYNA</span>
-<h1 id="welcome">Kendi dünyanı yarat!</h1>
-<p>Karakterini giydir, evini dekore et ve sevimli dünyanda yeni maceralara çık.</p>
-<div class="actions"><a class="play" id="play" href="play.html">▶ Oyuna Başla</a><a class="back" id="back" href="../../">🏠 Oyun Bahçesine Dön</a></div>
-</section>
-</main>
+<div class="sky" aria-hidden="true">
+  <div class="sun"><i></i><b></b></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div>
+  <span class="spot" style="left:6vw;bottom:34vh">🏡</span>
+  <span class="spot" style="left:22vw;bottom:40vh;animation-delay:-1s;font-size:7vmin">🌳</span>
+  <span class="spot" style="right:8vw;bottom:36vh;animation-delay:-.6s">🎡</span>
+  <span class="spot" style="right:26vw;bottom:42vh;animation-delay:-1.6s;font-size:7vmin">🏫</span>
+  <span class="spot" style="left:38vw;bottom:44vh;animation-delay:-2.2s;font-size:6vmin">🌷</span>
+</div>
+<div class="fx" id="fx"></div>
+<a class="back" id="back" href="../../" aria-label="Oyun Bahçesine dön">🏠</a>
+<div class="title">
+  <h1 id="ttl"></h1>
+  <p>Kendi dünyanı yarat!</p>
+</div>
+<a class="play" id="play" href="play.html" aria-label="Oyna">
+  <svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+  <span>OYNA</span>
+</a>
+<div class="chars" id="chars">
+  <img src="../../assets/characters/lale.png" alt="Lale">
+  <img src="../../assets/characters/ela.png" alt="Ela">
+  <img src="../../assets/characters/anne.png" alt="Anne">
+  <img src="../../assets/characters/baba.png" alt="Baba">
+</div>
 <script>
-(function(){const k=new URLSearchParams(location.search).get('kid');if(k==='lale'||k==='ela'){document.getElementById('play').href='play.html?kid='+k;document.getElementById('back').href='../../#'+k;}})();
+(function(){
+  var k=new URLSearchParams(location.search).get('kid');
+  if(k==='lale'||k==='ela'){document.getElementById('play').href='play.html?kid='+k;document.getElementById('back').href='../../#'+k;}
+  // zıplayan harfler
+  var C=['#ff5d8f','#ff9f43','#ffc93c','#3fcf86','#38a3e8','#9b6bff','#ff6fa8','#2ec4b6','#ff8a3d','#a15ec5','#ff5d8f'];
+  document.getElementById('ttl').innerHTML='Little World'.split('').map(function(ch,i){return ch===' '?'<span class="sp"></span>':'<span style="--i:'+i+';--c:'+C[i%C.length]+'">'+ch+'</span>'}).join('');
+  // uçuşan süsler
+  var E=['🎈','🦋','⭐','✨','🌸','🎈','🫧'],fx=document.getElementById('fx');
+  setInterval(function(){var i=document.createElement('i'),d=7+Math.random()*6;i.textContent=E[Math.random()*E.length|0];
+    i.style.cssText='left:'+Math.random()*100+'%;font-size:'+(18+Math.random()*22)+'px;animation-duration:'+d+'s;--x:'+((Math.random()-.5)*120)+'px';
+    fx.appendChild(i);setTimeout(function(){i.remove()},d*1000)},700);
+  // karaktere dokununca sevinç + kalp
+  document.getElementById('chars').addEventListener('pointerdown',function(e){var t=e.target;if(t.tagName!=='IMG')return;
+    t.classList.remove('yay');void t.offsetWidth;t.classList.add('yay');
+    var h=document.createElement('div');h.className='heart';h.textContent=['💖','⭐','✨','💕'][Math.random()*4|0];h.style.left=(e.clientX-15)+'px';h.style.top=(e.clientY-30)+'px';document.body.appendChild(h);setTimeout(function(){h.remove()},1000)});
+})();
 </script>
 </body>
 </html>
