@@ -98,32 +98,64 @@
     }
   </style>
 <style id="dm-menu-css">
-#overlay-menu.dm-menu:not(.hidden){display:block}
-.dm-menu{overflow:hidden;background:#3a2418}
-.dm-fill{position:absolute;inset:-30px;background:url(../../img/kapak/dumpling-usta.webp) center/cover;filter:blur(22px) brightness(.75)}
-.dm-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.dm-panel{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 24px));
- background:rgba(40,22,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid rgba(255,214,150,.35);border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:7px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+#overlay-menu.dm-menu{position:absolute;inset:0;z-index:40}#overlay-menu.dm-menu.hidden{display:none}#overlay-menu.dm-menu:not(.hidden){display:flex}
+.dm-menu{overflow:hidden;background:#2a160c;align-items:center;justify-content:center;gap:clamp(18px,5vw,70px);padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.dm-fill{position:absolute;inset:-40px;background:url(../../img/kapak/dumpling-usta.webp?v=2) center/cover;filter:blur(26px) saturate(1.2) brightness(.62);animation:dmPan 22s ease-in-out infinite alternate}
+.dm-menu::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(255,190,110,.28),transparent 60%),radial-gradient(ellipse at 50% 110%,rgba(40,15,5,.75),transparent 60%)}
+.dm-rays{position:absolute;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;opacity:.16;background:repeating-conic-gradient(from 0deg,#ffd27a 0 7deg,transparent 7deg 22deg);animation:dmSpin 60s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+.dm-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.dm-fx i{position:absolute;bottom:-60px;font-style:normal;animation:dmRise linear forwards;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.dm-card{position:relative;z-index:2;height:min(86vh,calc(100vw * 1.3));aspect-ratio:1696/2528;border-radius:28px;overflow:hidden;flex:none;
+ box-shadow:0 0 0 4px rgba(255,226,170,.55),0 30px 70px rgba(0,0,0,.55),0 0 80px rgba(255,170,80,.35);animation:dmIn .9s cubic-bezier(.2,1.4,.4,1) both,dmBob 5s ease-in-out 1s infinite}
+.dm-art{width:100%;height:100%;object-fit:cover;display:block;animation:dmZoom 14s ease-in-out infinite alternate}
+.dm-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%);animation:dmShine 4.5s ease-in-out 1.2s infinite}
+.dm-panel{position:relative;z-index:3;width:min(400px,92vw);flex:none;background:linear-gradient(160deg,rgba(255,236,205,.16),rgba(80,40,18,.55));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border:2px solid rgba(255,220,160,.45);border-radius:26px;padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:dmUp .8s cubic-bezier(.2,1.3,.4,1) .35s both}
+.dm-panel>*{animation:dmPop .5s cubic-bezier(.2,1.5,.4,1) both}
+.dm-panel>*:nth-child(1){animation-delay:.55s}.dm-panel>*:nth-child(2){animation-delay:.65s}.dm-panel>*:nth-child(3){animation-delay:.75s}.dm-panel>*:nth-child(4){animation-delay:.85s}.dm-panel>*:nth-child(5){animation-delay:.95s}
 .dm-row{display:flex;align-items:center;gap:6px}
-.dm-lbl{flex:none;width:44px;font-size:11px;font-weight:800;color:#ffd99a}
-.dm-row>.grid{flex:1;display:flex!important;gap:4px;overflow-x:auto;scrollbar-width:none}
+.dm-lbl{flex:none;width:46px;font-size:12px;font-weight:900;color:#ffd99a;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.dm-row>.grid{flex:1;display:flex!important;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .dm-row>.grid::-webkit-scrollbar{display:none}
-.dm-row .choice-btn{flex:none;white-space:nowrap;padding:5px 8px!important;font-size:11px!important}
-.dm-panel .mb-3\.5{margin-bottom:0!important;padding:5px 10px!important}
-.dm-panel #btn-start{font-size:18px!important}
-.dm-panel #back-to-library{margin-top:0!important;padding:6px!important;font-size:12px!important}
-.dm-panel .choice-btn{border-radius:12px;border:1.5px solid rgba(255,214,150,.25);background:rgba(70,38,18,.7);color:#ffe9c7;font-weight:800;cursor:pointer}
-.dm-panel .choice-btn.active{background:linear-gradient(135deg,#ffb547,#ff8a3d);color:#3b1d06;border-color:#ffe0a3}
-.dm-panel>.flex{display:flex;justify-content:space-between;color:#ffe2ad;font-weight:800;font-size:13px;background:rgba(70,38,18,.6);border-radius:12px}
+.dm-panel .choice-btn{flex:none;white-space:nowrap;padding:6px 10px!important;font-size:12px!important;border-radius:999px;border:2px solid rgba(255,214,150,.3);background:rgba(60,30,12,.7);color:#ffe9c7;font-weight:900;cursor:pointer;transition:transform .15s}
+.dm-panel .choice-btn:active{transform:scale(.92)}
+.dm-panel .choice-btn.active{background:linear-gradient(135deg,#ffd166,#ff8a3d);color:#3b1d06;border-color:#fff1c9;box-shadow:0 4px 12px rgba(255,150,60,.5)}
+.dm-panel>.flex{display:flex;justify-content:space-around;color:#ffe2ad;font-weight:900;font-size:14px;background:rgba(50,24,10,.55);border-radius:14px;margin:0!important;padding:6px!important}
 .dm-panel>.grid{display:grid;grid-template-columns:3fr 2fr;gap:8px}
-.dm-panel #btn-start{border:0;border-radius:16px;padding:12px;background:linear-gradient(90deg,#ffb547,#ff7a3d);color:#3b1d06;font-weight:900;box-shadow:0 6px 18px rgba(255,140,60,.45);cursor:pointer}
-.dm-panel #btn-open-shop{border-radius:16px;padding:12px;background:rgba(70,38,18,.9);border:1.5px solid rgba(255,190,90,.4);color:#ffd99a;font-weight:800;font-size:14px;cursor:pointer}
-.dm-panel #back-to-library{display:block;text-align:center;color:#ffe9c7;text-decoration:none;font-weight:800;border:1.5px solid rgba(255,214,150,.25);border-radius:12px}
-@media (orientation:landscape){
- .dm-art{object-fit:contain;object-position:left center;width:auto;max-width:56%;left:calc(8px + env(safe-area-inset-left))}
- .dm-panel{left:auto;right:calc(14px + env(safe-area-inset-right));transform:none;top:50%;bottom:auto;transform:translateY(-50%);width:min(360px,44%)}
+.dm-panel #btn-start{position:relative;overflow:hidden;border:0;border-radius:18px;padding:14px;font-size:20px!important;background:linear-gradient(180deg,#ffcf5c,#ff8a2b);color:#3b1d06;font-weight:900;
+ box-shadow:0 6px 0 #c4561a,0 12px 24px rgba(255,140,60,.5);cursor:pointer;animation:dmPulse 1.6s ease-in-out infinite}
+.dm-panel #btn-start::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(-120%);animation:dmShine 2.6s ease-in-out infinite}
+.dm-panel #btn-start:active{transform:translateY(4px);box-shadow:0 2px 0 #c4561a}
+.dm-panel #btn-open-shop{border-radius:18px;padding:12px;background:rgba(60,30,12,.85);border:2px solid rgba(255,190,90,.5);color:#ffd99a;font-weight:900;font-size:15px;cursor:pointer}
+.dm-panel #back-to-library{display:block;text-align:center;color:#ffe9c7;text-decoration:none;font-weight:800;font-size:13px;padding:7px;margin:0!important;border-radius:14px;background:rgba(50,24,10,.4)}
+@keyframes dmIn{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
+@keyframes dmUp{from{opacity:0;transform:translateY(60px)}}
+@keyframes dmPop{from{opacity:0;transform:scale(.7)}}
+@keyframes dmBob{50%{transform:translateY(-8px) rotate(.6deg)}}
+@keyframes dmZoom{to{transform:scale(1.07)}}
+@keyframes dmPan{to{transform:scale(1.1) translate(2%,-2%)}}
+@keyframes dmSpin{to{transform:rotate(360deg)}}
+@keyframes dmShine{0%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
+@keyframes dmPulse{50%{box-shadow:0 6px 0 #c4561a,0 12px 34px rgba(255,180,80,.85)}}
+@keyframes dmRise{to{transform:translateY(-115vh) rotate(var(--r));opacity:0}}
+@media (orientation:portrait){
+ .dm-menu{flex-direction:column;justify-content:flex-end;gap:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .dm-card{position:absolute;inset:0;height:auto;aspect-ratio:auto;border-radius:0;box-shadow:none;animation:dmFade 1s both}
+ .dm-card .dm-art{object-position:50% 0}
+ .dm-panel{width:min(420px,calc(100% - 20px))}
 }
+@keyframes dmFade{from{opacity:0}}
+@media (orientation:portrait){.dm-card{z-index:1}.dm-fx{z-index:2}}
+@media (prefers-reduced-motion:reduce){.dm-menu *{animation:none!important}}
 </style>
+<script>
+(function(){var E=['🥟','✨','⭐','🍤','🥟','🌟','🍜','✨'];
+function spawn(){var fx=document.getElementById('dmFx'),m=document.getElementById('overlay-menu');if(!fx||!m||m.classList.contains('hidden'))return;
+ var i=document.createElement('i');i.textContent=E[Math.random()*E.length|0];var d=6+Math.random()*6;
+ i.style.cssText='left:'+(Math.random()*100)+'%;font-size:'+(16+Math.random()*26)+'px;animation-duration:'+d+'s;--r:'+((Math.random()-.5)*540)+'deg;opacity:'+(.55+Math.random()*.45);
+ fx.appendChild(i);setTimeout(function(){i.remove()},d*1000)}
+setInterval(spawn,420);})();
+</script>
 </head>
 <body class="text-amber-50">
   <div id="game-container">
@@ -252,7 +284,9 @@
     <!-- Start Menu Overlay -->
     <div id="overlay-menu" class="absolute inset-0 z-40 dm-menu">
       <div class="dm-fill" aria-hidden="true"></div>
-      <img class="dm-art" src="../../img/kapak/dumpling-usta.webp" alt="Dumpling Usta 3D">
+      <div class="dm-rays" aria-hidden="true"></div>
+      <div class="dm-fx" id="dmFx" aria-hidden="true"></div>
+      <div class="dm-card"><img class="dm-art" src="../../img/kapak/dumpling-usta.webp?v=2" alt="Dumpling Usta 3D"><span class="dm-shine"></span></div>
       <div class="dm-panel">
         <div class="dm-row"><span class="dm-lbl">Tabak</span><div class="grid grid-cols-3 gap-1.5" id="skin-selector">
               <button type="button" data-skin="bamboo" class="choice-btn active rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">🎍 Bambu</button>
