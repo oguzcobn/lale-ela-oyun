@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <script src="../../js/tam-ekran.js"></script>
+  <title>Dumpling Usta 3D — Ziyafet & Tabak Koleksiyonu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../vendor/three-r128.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #1c130d;
+      touch-action: none;
+    }
+    #game-container {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+    .glass-panel {
+      background: rgba(26, 17, 11, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 226, 184, 0.22);
+    }
+    .glass-pill {
+      background: rgba(26, 17, 11, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 226, 184, 0.2);
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      30% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
+    }
+    .floating-score {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+      animation: floatUp 0.88s ease-out forwards;
+      z-index: 25;
+      white-space: nowrap;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+    }
+    .btn-primary-glow {
+      animation: pulseGlow 2.2s infinite;
+    }
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.35s ease;
+    }
+    .vignette-fever {
+      box-shadow: inset 0 0 90px rgba(245, 158, 11, 0.48);
+    }
+    .vignette-slowmo {
+      box-shadow: inset 0 0 95px rgba(56, 189, 248, 0.45);
+    }
+    .vignette-boss {
+      box-shadow: inset 0 0 100px rgba(239, 68, 68, 0.42);
+    }
+    .choice-btn.active {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: rgba(251, 191, 36, 0.82);
+      color: #fef3c7;
+    }
+  </style>
+</head>
+<body class="text-amber-50">
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Dynamic Mode Vignettes -->
+    <div id="vignette-fever" class="vignette-overlay vignette-fever opacity-0"></div>
+    <div id="vignette-slowmo" class="vignette-overlay vignette-slowmo opacity-0"></div>
+    <div id="vignette-boss" class="vignette-overlay vignette-boss opacity-0"></div>
+
+    <!-- Floating Score Popups Layer -->
+    <div id="floating-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden absolute top-0 left-0 right-0 z-30 p-3 sm:p-4 flex items-center justify-between gap-2 pointer-events-none">
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap pointer-events-auto">
+        <div class="glass-pill rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-lg">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/75 font-semibold leading-none">Puan</div>
+            <div id="hud-score" class="text-lg sm:text-2xl font-black text-amber-300 leading-tight tabular-nums">0</div>
+          </div>
+          <div class="h-7 w-px bg-amber-200/15"></div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/75 font-semibold leading-none">Kombo</div>
+            <div id="hud-combo" class="text-base sm:text-xl font-extrabold text-orange-400 leading-tight tabular-nums">x1</div>
+          </div>
+          <div class="h-7 w-px bg-amber-200/15"></div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/75 font-semibold leading-none">Altın</div>
+            <div id="hud-coins" class="text-sm sm:text-lg font-extrabold text-yellow-300 leading-tight tabular-nums">🪙 0</div>
+          </div>
+          <div class="hidden sm:block h-7 w-px bg-amber-200/15"></div>
+          <div class="hidden sm:block">
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/75 font-semibold leading-none">Tabak</div>
+            <div id="hud-plates" class="text-sm sm:text-lg font-extrabold text-sky-300 leading-tight tabular-nums">🍽️ 0</div>
+          </div>
+        </div>
+
+        <div class="glass-pill rounded-2xl px-3 py-2 flex items-center gap-2 shadow-lg">
+          <div class="text-xs font-bold text-amber-200/90">Sv.<span id="hud-level" class="text-white ml-0.5">1</span></div>
+          <div class="h-4 w-px bg-amber-200/15"></div>
+          <div id="hud-lives" class="flex items-center gap-1 text-base sm:text-lg" aria-label="Canlar">
+            <span>❤️</span><span>❤️</span><span>❤️</span>
+          </div>
+          <span id="shield-badge" class="hidden text-base" title="Bambu Kalkanı Aktif">🛡️</span>
+        </div>
+
+        <div id="fever-badge" class="hidden glass-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 border-amber-400/70 bg-amber-600/40 shadow-lg">
+          <span class="text-sm">🔥</span>
+          <span class="text-xs font-black text-amber-200">ALEV x2</span>
+          <span id="fever-timer" class="text-xs font-black text-white tabular-nums">6.0s</span>
+        </div>
+
+        <div id="magnet-badge" class="hidden glass-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 border-cyan-400/50 bg-cyan-950/60 shadow-lg">
+          <span class="text-sm">🧲</span>
+          <span class="text-xs font-bold text-cyan-200">Mıknatıs</span>
+          <span id="magnet-timer" class="text-xs font-black text-white tabular-nums">6.0s</span>
+        </div>
+
+        <div id="slowmo-badge" class="hidden glass-pill rounded-2xl px-3 py-2 flex items-center gap-1.5 border-sky-400/60 bg-sky-950/65 shadow-lg">
+          <span class="text-sm">❄️</span>
+          <span class="text-xs font-bold text-sky-200">Yavaş</span>
+          <span id="slowmo-timer" class="text-xs font-black text-white tabular-nums">5.0s</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <button id="btn-camera" type="button" title="Kamera Açısı" class="glass-pill hover:bg-amber-900/60 active:scale-95 transition rounded-xl px-2.5 py-2 text-xs sm:text-sm font-semibold text-amber-100 flex items-center gap-1.5 shadow-lg">
+          <span>🎥</span><span class="hidden sm:inline" id="camera-label">Klasik</span>
+        </button>
+        <button id="btn-music" type="button" title="Müzik Aç/Kapat" class="glass-pill hover:bg-amber-900/60 active:scale-95 transition rounded-xl w-10 h-10 flex items-center justify-center text-base shadow-lg">
+          🎵
+        </button>
+        <button id="btn-mute" type="button" title="Efekt Sesi Aç/Kapat" class="glass-pill hover:bg-amber-900/60 active:scale-95 transition rounded-xl w-10 h-10 flex items-center justify-center text-base shadow-lg">
+          🔊
+        </button>
+        <button id="btn-pause" type="button" title="Duraklat (P)" class="glass-pill hover:bg-amber-900/60 active:scale-95 transition rounded-xl w-10 h-10 flex items-center justify-center text-base shadow-lg">
+          ⏸️
+        </button>
+      </div>
+    </header>
+
+    <!-- Boss Wave Banner -->
+    <div id="boss-banner" class="hidden pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 z-30 glass-pill border-red-400/60 bg-red-950/80 px-4 py-2 rounded-2xl shadow-2xl w-64 sm:w-80 text-center">
+      <div class="flex items-center justify-between text-xs font-black text-amber-200 mb-1">
+        <span>👑 KRAL MANTI FIRTINASI</span>
+        <span id="boss-timer" class="tabular-nums text-red-300">10.0s</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-red-950 overflow-hidden border border-red-400/30">
+        <div id="boss-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 transition-all duration-100" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Service Progress, Chef Order & Dash Control -->
+    <div id="bottom-controls" class="hidden absolute bottom-3 sm:bottom-5 left-3 right-3 sm:left-5 sm:right-5 z-30 flex items-end justify-between gap-3 pointer-events-none">
+      <div class="glass-pill rounded-2xl px-3.5 py-2.5 w-52 sm:w-64 shadow-lg pointer-events-auto space-y-2">
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-amber-200/90 mb-1">
+            <span>🍽️ Sıradaki Tabak</span>
+            <span id="hud-basket-count" class="tabular-nums text-amber-300 font-bold">0 / 10</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-amber-950/90 overflow-hidden border border-amber-200/10">
+            <div id="hud-basket-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="pt-1 border-t border-amber-200/10 flex items-center justify-between text-[11px]">
+          <span id="chef-order-label" class="text-amber-100/85 font-semibold truncate">✨ Bonus: 2 Altın Gyoza</span>
+          <span id="chef-order-progress" class="tabular-nums font-extrabold text-amber-300 ml-2">0/2</span>
+        </div>
+      </div>
+
+      <button id="btn-dash" type="button" class="pointer-events-auto glass-pill hover:bg-amber-500/30 active:scale-95 transition rounded-2xl px-4 py-3 flex items-center gap-2 shadow-xl border-amber-400/40">
+        <span class="text-lg">💨</span>
+        <div class="text-left">
+          <div class="text-xs font-extrabold text-amber-200 leading-none">HIZLI KAYMA</div>
+          <div id="dash-status" class="text-[10px] text-amber-100/75 font-semibold mt-0.5">Hazır (Boşluk)</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Toast Banner -->
+    <div id="toast-banner" class="pointer-events-none hidden absolute top-32 left-1/2 -translate-x-1/2 z-40 glass-pill border-amber-400/60 bg-amber-900/90 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold text-amber-200 shadow-2xl whitespace-nowrap">
+      🍽️ Tabak Servis Edildi! +100 Bonus
+    </div>
+
+    <!-- Start Menu Overlay -->
+    <div id="overlay-menu" class="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-gradient-to-t from-[#160e09]/92 via-[#160e09]/45 to-transparent overflow-y-auto">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full text-center shadow-2xl my-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[11px] font-bold mb-2">
+          <span>🍽️</span> 3D ZİYAFET & TABAK KOLEKSİYONU
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-1">
+          Dumpling Usta <span class="text-amber-400">3D</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-amber-100/80 mb-3 leading-relaxed">
+          6 farklı 3B tabaktan birini seç, yeni <span class="text-pink-300 font-bold">Karides Mantısı</span> &amp; <span class="text-amber-200 font-bold">Baozi</span>'leri yakala ve tezgâhtaki 6 servis tabağını doldur!
+        </p>
+
+        <!-- Compact Legend -->
+        <div class="grid grid-cols-3 gap-1.5 text-left mb-3">
+          <div class="rounded-xl bg-amber-950/60 border border-amber-200/10 p-2">
+            <div class="text-sm leading-none mb-0.5">🥟 🦐 🥯</div>
+            <div class="text-[11px] font-bold text-amber-100 leading-tight">Mantı / Karides</div>
+            <div class="text-[10px] text-amber-300/80">+10 / +20 / x2 Dolum</div>
+          </div>
+          <div class="rounded-xl bg-amber-950/60 border border-emerald-400/20 p-2">
+            <div class="text-sm leading-none mb-0.5">✨ 💚 🛡️</div>
+            <div class="text-[11px] font-bold text-emerald-300 leading-tight">Gyoza / Şifa</div>
+            <div class="text-[10px] text-emerald-200/80">+30 / Can / Kalkan</div>
+          </div>
+          <div class="rounded-xl bg-amber-950/60 border border-cyan-400/20 p-2">
+            <div class="text-sm leading-none mb-0.5">🧲 ❄️ 🔥</div>
+            <div class="text-[11px] font-bold text-cyan-300 leading-tight">Güçler &amp; Acı</div>
+            <div class="text-[10px] text-cyan-200/80">Çekim / Buz / Kaç!</div>
+          </div>
+        </div>
+
+        <!-- 6-Plate & Dish Selector -->
+        <div class="space-y-2 mb-3 text-left">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider font-bold text-amber-200/70 mb-1">3B Tabak &amp; Sepet Seç (6 Model)</div>
+            <div class="grid grid-cols-3 gap-1.5" id="skin-selector">
+              <button type="button" data-skin="bamboo" class="choice-btn active rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">🎍 Bambu</button>
+              <button type="button" data-skin="imperial" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">🏮 Ejderha</button>
+              <button type="button" data-skin="jade" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">💚 Yeşim</button>
+              <button type="button" data-skin="porcelain" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">🔵 Porselen</button>
+              <button type="button" data-skin="boat" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">🍣 Tekne</button>
+              <button type="button" data-skin="royal" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-1.5 text-[11px] font-bold text-amber-100/85 transition">👑 Altın Tepsi</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider font-bold text-amber-200/70 mb-1">Zorluk</div>
+            <div class="grid grid-cols-3 gap-1.5" id="difficulty-selector">
+              <button type="button" data-diff="easy" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-2 text-xs font-bold text-amber-100/80 transition">Kolay</button>
+              <button type="button" data-diff="normal" class="choice-btn active rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-2 text-xs font-bold text-amber-100/80 transition">Normal</button>
+              <button type="button" data-diff="master" class="choice-btn rounded-xl border border-amber-200/15 bg-amber-950/50 py-1.5 px-2 text-xs font-bold text-amber-100/80 transition">Usta</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="flex items-center justify-between text-xs text-amber-200/85 mb-3.5 px-2.5 py-2 rounded-xl bg-amber-950/50 border border-amber-200/10">
+          <span id="menu-best-wrap" class="font-bold text-amber-300">🏆 <span id="menu-best-score">0</span></span>
+          <span class="font-bold text-yellow-300">🪙 <span id="menu-coins">0</span></span>
+          <span class="font-bold text-emerald-300">🎖️ <span id="menu-badges">0/5</span></span>
+        </div>
+
+        <div class="grid grid-cols-5 gap-2">
+          <button id="btn-start" type="button" class="col-span-3 btn-primary-glow py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.98] transition text-amber-950 font-black text-base shadow-xl">
+            Oyuna Başla
+          </button>
+          <button id="btn-open-shop" type="button" class="col-span-2 py-3.5 px-3 rounded-2xl bg-amber-950/90 hover:bg-amber-900/90 border border-amber-400/35 active:scale-[0.98] transition text-amber-200 font-extrabold text-sm shadow-lg">
+            🛒 Dükkan
+          </button>
+        </div>
+        <a id="back-to-library" href="../../" class="block mt-3 py-2.5 rounded-xl border border-amber-200/20 text-amber-100 font-bold text-sm">← Oyun Bahçesine Dön</a>
+      </div>
+    </div>
+
+    <!-- Kitchen Upgrade Shop Modal -->
+    <div id="overlay-shop" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-[#140c08]/85 backdrop-blur-md">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-black text-white">🛒 Mutfak Dükkanı</h2>
+            <p class="text-xs text-amber-200/75">Kalıcı tabak, sepet ve güç yükseltmeleri</p>
+          </div>
+          <div class="glass-pill rounded-xl px-3 py-1.5 text-sm font-black text-yellow-300 tabular-nums">
+            🪙 <span id="shop-coins">0</span>
+          </div>
+        </div>
+
+        <div id="shop-items" class="space-y-2.5 mb-5"></div>
+
+        <button id="btn-close-shop" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-amber-950 font-black text-sm">
+          Kapat
+        </button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-[#140c08]/75 backdrop-blur-sm">
+      <div class="glass-panel rounded-3xl p-6 sm:p-7 max-w-xs w-full text-center shadow-2xl">
+        <div class="text-3xl mb-2">⏸️</div>
+        <h2 class="text-2xl font-black text-white mb-1">Oyun Duraklatıldı</h2>
+        <p class="text-xs text-amber-200/75 mb-5">Servis tabakların seni bekliyor.</p>
+        <div class="flex flex-col gap-2.5">
+          <button id="btn-resume" type="button" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-amber-950 font-extrabold text-sm">
+            Devam Et
+          </button>
+          <button id="btn-restart-pause" type="button" class="w-full py-2.5 rounded-xl bg-amber-950/80 hover:bg-amber-900/80 border border-amber-200/15 active:scale-95 transition text-amber-100 font-bold text-sm">
+            Yeniden Başlat
+          </button>
+          <button id="btn-menu-pause" type="button" class="w-full py-2 rounded-xl bg-transparent hover:bg-amber-950/60 border border-amber-200/10 active:scale-95 transition text-amber-200/80 font-semibold text-xs">
+            Ana Menüye Dön
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-gameover" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-[#140c08]/80 backdrop-blur-sm">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl">
+        <div class="text-4xl mb-2">🍽️</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">Servis Bitti!</h2>
+        <p id="gameover-subtitle" class="text-xs text-amber-200/80 mb-5">Harika bir ziyafet çıkardın!</p>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-5">
+          <div class="rounded-2xl bg-amber-950/70 border border-amber-200/15 p-3">
+            <div class="text-[11px] text-amber-200/70 font-semibold">Toplam Puan</div>
+            <div id="go-score" class="text-2xl font-black text-amber-300 tabular-nums">0</div>
+          </div>
+          <div class="rounded-2xl bg-amber-950/70 border border-amber-200/15 p-3">
+            <div class="text-[11px] text-amber-200/70 font-semibold">En İyi Skor</div>
+            <div id="go-best" class="text-2xl font-black text-orange-300 tabular-nums">0</div>
+          </div>
+          <div class="rounded-2xl bg-amber-950/70 border border-amber-200/15 p-3">
+            <div class="text-[11px] text-amber-200/70 font-semibold">Yakalanan / Tabak</div>
+            <div class="text-lg font-extrabold text-white tabular-nums"><span id="go-caught">0</span> • 🍽️<span id="go-plates">0</span></div>
+          </div>
+          <div class="rounded-2xl bg-amber-950/70 border border-amber-200/15 p-3">
+            <div class="text-[11px] text-amber-200/70 font-semibold">Maks. Kombo</div>
+            <div id="go-max-combo" class="text-xl font-extrabold text-amber-400 tabular-nums">x1</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button id="btn-play-again" type="button" class="btn-primary-glow w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.98] transition text-amber-950 font-black text-base shadow-xl">
+            Tekrar Oyna
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-shop-gameover" type="button" class="py-2.5 rounded-xl bg-amber-950/85 hover:bg-amber-900/85 border border-amber-400/30 active:scale-95 transition text-yellow-300 font-bold text-xs">
+              🛒 Dükkan
+            </button>
+            <button id="btn-menu-gameover" type="button" class="py-2.5 rounded-xl bg-amber-950/70 hover:bg-amber-900/70 border border-amber-200/15 active:scale-95 transition text-amber-200 font-bold text-xs">
+              Ana Menü
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const player = new URLSearchParams(location.search).get("kid");
+    if (player === "lale" || player === "ela") document.getElementById("back-to-library").href = "../../#" + player;
+  </script>
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Audio Engine (Web Audio API SFX + Cozy Pentatonic Kitchen Music) ---
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        musicEnabled: true,
+        musicStep: 0,
+        musicAccum: 0,
+        scale: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25],
+        melodyPattern: [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 5, 7, 5, 4, 2, 1],
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTone(freq, duration, type = 'sine', volume = 0.14, slideTo = null, delay = 0) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+        tickMusic(dt, fastMode) {
+          if (!this.musicEnabled || this.muted || !this.ctx || this.ctx.state !== 'running') return;
+          const stepInterval = fastMode ? 0.24 : 0.34;
+          this.musicAccum += dt;
+          if (this.musicAccum >= stepInterval) {
+            this.musicAccum -= stepInterval;
+            const noteIdx = this.melodyPattern[this.musicStep % this.melodyPattern.length];
+            const freq = this.scale[noteIdx];
+            this.playTone(freq, 0.22, 'triangle', 0.032, null, 0);
+            if (this.musicStep % 4 === 0) {
+              this.playTone(freq * 0.5, 0.28, 'sine', 0.028, null, 0);
+            }
+            this.musicStep++;
+          }
+        },
+        catchNormal(combo) {
+          const base = 390 + Math.min(combo, 12) * 30;
+          this.playTone(base, 0.12, 'triangle', 0.16, base * 1.35);
+          this.playTone(base * 1.5, 0.09, 'sine', 0.09, base * 1.8, 0.04);
+        },
+        catchShrimp() {
+          this.playTone(493.88, 0.12, 'triangle', 0.16, 659.25, 0);
+          this.playTone(739.99, 0.14, 'sine', 0.13, 880, 0.05);
+        },
+        catchGolden() {
+          this.playTone(587.33, 0.14, 'triangle', 0.16, null, 0);
+          this.playTone(783.99, 0.14, 'triangle', 0.16, null, 0.06);
+          this.playTone(1046.5, 0.24, 'sine', 0.18, null, 0.12);
+        },
+        catchHeal() {
+          this.playTone(523.25, 0.15, 'sine', 0.16, null, 0);
+          this.playTone(659.25, 0.15, 'sine', 0.16, null, 0.07);
+          this.playTone(880, 0.25, 'triangle', 0.15, null, 0.14);
+        },
+        catchShield() {
+          this.playTone(440, 0.14, 'triangle', 0.15, 660, 0);
+          this.playTone(660, 0.2, 'sine', 0.15, 990, 0.06);
+        },
+        shieldBlock() {
+          this.playTone(720, 0.16, 'triangle', 0.18, 420, 0);
+          this.playTone(960, 0.18, 'sine', 0.12, 640, 0.04);
+        },
+        catchMagnet() {
+          this.playTone(330, 0.22, 'sine', 0.14, 880, 0);
+          this.playTone(660, 0.2, 'triangle', 0.1, 1320, 0.08);
+        },
+        catchSlowMo() {
+          this.playTone(760, 0.28, 'sine', 0.14, 280, 0);
+          this.playTone(520, 0.25, 'triangle', 0.1, 210, 0.08);
+        },
+        feverStart() {
+          const notes = [440, 554.37, 659.25, 880, 1108.73];
+          notes.forEach((n, i) => this.playTone(n, 0.18, 'triangle', 0.14, null, i * 0.055));
+        },
+        bossStart() {
+          const notes = [220, 207.65, 196, 174.61, 293.66];
+          notes.forEach((n, i) => this.playTone(n, 0.22, 'sawtooth', 0.08, null, i * 0.08));
+        },
+        buyUpgrade() {
+          this.playTone(659.25, 0.12, 'triangle', 0.15, null, 0);
+          this.playTone(987.77, 0.2, 'sine', 0.16, null, 0.07);
+        },
+        hitBurnt() {
+          this.playTone(170, 0.22, 'sawtooth', 0.16, 72, 0);
+          this.playTone(125, 0.26, 'square', 0.1, 55, 0.05);
+        },
+        miss() {
+          this.playTone(230, 0.14, 'sine', 0.1, 140, 0);
+        },
+        dash() {
+          this.playTone(280, 0.12, 'triangle', 0.12, 520, 0);
+        },
+        serviceComplete() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => this.playTone(n, 0.18, 'triangle', 0.15, null, i * 0.07));
+        },
+        gameOver() {
+          const notes = [392, 349.23, 311.13, 261.63];
+          notes.forEach((n, i) => this.playTone(n, 0.26, 'sawtooth', 0.09, null, i * 0.11));
+        }
+      };
+
+      // --- Storage Helpers ---
+      function loadStored(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveStored(key, val) {
+        try {
+          localStorage.setItem(key, String(val));
+        } catch (e) {
+          // ignore
+        }
+      }
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      // --- Procedural Textures ---
+      function createWoodTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#5c361e';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 90; i++) {
+          const y = Math.random() * 512;
+          const h = 2 + Math.random() * 10;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(42, 22, 10, 0.22)' : 'rgba(130, 82, 46, 0.16)';
+          ctx.fillRect(0, y, 512, h);
+        }
+        ctx.strokeStyle = 'rgba(28, 14, 6, 0.45)';
+        ctx.lineWidth = 3;
+        for (let y = 128; y < 512; y += 128) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(512, y);
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 2);
+        return tex;
+      }
+
+      function createSteamerTexture(palette) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = palette.base;
+        ctx.fillRect(0, 0, 256, 128);
+        for (let y = 0; y < 128; y += 16) {
+          ctx.fillStyle = (y / 16) % 2 === 0 ? palette.stripeA : palette.stripeB;
+          ctx.fillRect(0, y, 256, 14);
+          ctx.fillStyle = palette.line;
+          ctx.fillRect(0, y + 14, 256, 2);
+        }
+        for (let x = 0; x < 256; x += 24) {
+          ctx.fillStyle = palette.weave;
+          ctx.fillRect(x, 0, 4, 128);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 1);
+        return tex;
+      }
+
+      function createPorcelainTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, 256, 256);
+        // Concentric Ming blue rings & floral petals
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(128, 128, 114, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(128, 128, 96, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#2563eb';
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(128 + Math.cos(a) * 105, 128 + Math.sin(a) * 105, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      const SKIN_CONFIGS = {
+        bamboo: {
+          shape: 'steamer',
+          base: '#d8a661', stripeA: '#c9934c', stripeB: '#e0b370',
+          line: 'rgba(92, 55, 18, 0.35)', weave: 'rgba(110, 68, 24, 0.18)',
+          rim: 0xb67a38, floor: 0x9b6630, liner: 0xf7ecd6
+        },
+        imperial: {
+          shape: 'steamer',
+          base: '#8c1d18', stripeA: '#9e211b', stripeB: '#7a1510',
+          line: 'rgba(245, 185, 66, 0.5)', weave: 'rgba(245, 185, 66, 0.25)',
+          rim: 0xf5b942, floor: 0x5c110d, liner: 0xfff5e0
+        },
+        jade: {
+          shape: 'plate',
+          rim: 0x6ee7b7, body: 0x2b7a62, inner: 0xd1fae5
+        },
+        porcelain: {
+          shape: 'porcelain',
+          rim: 0x1d4ed8, body: 0xf8fafc
+        },
+        boat: {
+          shape: 'boat',
+          rim: 0x9a5b2c, body: 0xc98c4e, inner: 0xedd3aa
+        },
+        royal: {
+          shape: 'royal',
+          rim: 0xffd700, body: 0xd97706, inner: 0x991b1b
+        }
+      };
+
+      const DIFFICULTY_CONFIGS = {
+        easy: { speedMul: 0.84, spawnMul: 1.18, burntCap: 0.24 },
+        normal: { speedMul: 1.0, spawnMul: 1.0, burntCap: 0.32 },
+        master: { speedMul: 1.22, spawnMul: 0.84, burntCap: 0.38 }
+      };
+
+      const UPGRADE_DEFS = [
+        { key: 'basket', icon: '🍽️', name: 'Geniş Tabak', desc: 'Tabak boyutunu ve yakalama alanını artırır', max: 4, baseCost: 40 },
+        { key: 'dash', icon: '💨', name: 'Hızlı Kayma', desc: 'Kayma bekleme süresini kısaltır', max: 4, baseCost: 35 },
+        { key: 'power', icon: '⚡', name: 'Uzun Güçler', desc: 'Mıknatıs, Buz ve Alev süresini uzatır', max: 4, baseCost: 45 }
+      ];
+
+      // --- 3D Mesh Builders ---
+      function buildNormalDumpling(scale = 1, tintColor = 0xfff3db, pleatColor = 0xf4dcb4) {
+        const group = new THREE.Group();
+        const doughMat = new THREE.MeshStandardMaterial({ color: tintColor, roughness: 0.42, metalness: 0.04 });
+        const warmTintMat = new THREE.MeshStandardMaterial({ color: pleatColor, roughness: 0.5, metalness: 0.02 });
+
+        const bodyGeo = new THREE.SphereGeometry(0.52, 20, 14);
+        bodyGeo.scale(1.08, 0.72, 1.08);
+        const body = new THREE.Mesh(bodyGeo, doughMat);
+        body.position.y = 0.26;
+        body.castShadow = true;
+        group.add(body);
+
+        const pleatCount = 9;
+        const pleatGeo = new THREE.ConeGeometry(0.11, 0.46, 6);
+        for (let i = 0; i < pleatCount; i++) {
+          const angle = (i / pleatCount) * Math.PI * 2;
+          const pleat = new THREE.Mesh(pleatGeo, warmTintMat);
+          pleat.position.set(Math.cos(angle) * 0.2, 0.48, Math.sin(angle) * 0.2);
+          pleat.rotation.z = Math.cos(angle) * 0.55;
+          pleat.rotation.x = -Math.sin(angle) * 0.55;
+          pleat.castShadow = true;
+          group.add(pleat);
+        }
+
+        const knotGeo = new THREE.SphereGeometry(0.14, 12, 10);
+        knotGeo.scale(1, 0.75, 1);
+        const knot = new THREE.Mesh(knotGeo, doughMat);
+        knot.position.y = 0.66;
+        group.add(knot);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x2b1810 });
+        const eyeGeo = new THREE.SphereGeometry(0.045, 8, 8);
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(-0.15, 0.3, 0.51);
+        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rightEye.position.set(0.15, 0.3, 0.51);
+        group.add(leftEye, rightEye);
+
+        const cheekMat = new THREE.MeshBasicMaterial({ color: 0xf48c8c });
+        const cheekGeo = new THREE.SphereGeometry(0.05, 8, 8);
+        cheekGeo.scale(1.2, 0.6, 0.5);
+        const leftCheek = new THREE.Mesh(cheekGeo, cheekMat);
+        leftCheek.position.set(-0.26, 0.23, 0.46);
+        const rightCheek = new THREE.Mesh(cheekGeo, cheekMat);
+        rightCheek.position.set(0.26, 0.23, 0.46);
+        group.add(leftCheek, rightCheek);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildShrimpDumpling(scale = 1) {
+        // Pink translucent-style Har Gow crescent dumpling
+        const group = new THREE.Group();
+        const pinkMat = new THREE.MeshStandardMaterial({
+          color: 0xffb3c6,
+          emissive: 0x831843,
+          emissiveIntensity: 0.16,
+          roughness: 0.25,
+          metalness: 0.08
+        });
+        const ridgeMat = new THREE.MeshStandardMaterial({ color: 0xffe4ec, roughness: 0.3 });
+
+        const bodyGeo = new THREE.SphereGeometry(0.54, 18, 14);
+        bodyGeo.scale(1.22, 0.72, 0.78);
+        const body = new THREE.Mesh(bodyGeo, pinkMat);
+        body.position.y = 0.32;
+        body.castShadow = true;
+        group.add(body);
+
+        for (let i = -3; i <= 3; i++) {
+          const t = i / 3;
+          const pleat = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), ridgeMat);
+          pleat.scale.set(0.75, 1.25, 0.5);
+          pleat.position.set(t * 0.48, 0.62 - t * t * 0.16, 0.08);
+          pleat.rotation.z = -t * 0.42;
+          group.add(pleat);
+        }
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildBaozi(scale = 1) {
+        // Fluffy steamed Bao bun with golden sesame seeds
+        const group = new THREE.Group();
+        const bunMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.02 });
+        const sesameMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4 });
+
+        const bunGeo = new THREE.SphereGeometry(0.56, 20, 14);
+        bunGeo.scale(1.06, 0.85, 1.06);
+        const bun = new THREE.Mesh(bunGeo, bunMat);
+        bun.position.y = 0.36;
+        bun.castShadow = true;
+        group.add(bun);
+
+        const seedGeo = new THREE.SphereGeometry(0.038, 6, 6);
+        seedGeo.scale(1.4, 0.6, 0.8);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const r = i % 2 === 0 ? 0.22 : 0.36;
+          const seed = new THREE.Mesh(seedGeo, sesameMat);
+          seed.position.set(Math.cos(a) * r, 0.8 - r * 0.32, Math.sin(a) * r);
+          group.add(seed);
+        }
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildKingDumpling() {
+        const group = buildNormalDumpling(2.3, 0xffd166, 0xf59e0b);
+        const crownMat = new THREE.MeshStandardMaterial({
+          color: 0xffd700,
+          emissive: 0x92400e,
+          emissiveIntensity: 0.45,
+          metalness: 0.65,
+          roughness: 0.2
+        });
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.14, 14), crownMat);
+        band.position.y = 0.78;
+        group.add(band);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          const pt = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.18, 6), crownMat);
+          pt.position.set(Math.cos(a) * 0.2, 0.9, Math.sin(a) * 0.2);
+          group.add(pt);
+        }
+        return group;
+      }
+
+      function buildHealDumpling(scale = 1) {
+        const group = buildNormalDumpling(1, 0xbef2cc, 0x6ee7b7);
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.64, 0.035, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.8 })
+        );
+        halo.rotation.x = Math.PI / 2;
+        halo.position.y = 0.36;
+        group.add(halo);
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildShieldPowerup(scale = 1) {
+        const group = new THREE.Group();
+        const shieldMat = new THREE.MeshStandardMaterial({
+          color: 0xfde047,
+          emissive: 0xca8a04,
+          emissiveIntensity: 0.4,
+          metalness: 0.55,
+          roughness: 0.22
+        });
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), shieldMat);
+        core.position.y = 0.45;
+        core.castShadow = true;
+        group.add(core);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.62, 0.04, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.45;
+        group.add(ring);
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildGoldenGyoza(scale = 1) {
+        const group = new THREE.Group();
+        const goldMat = new THREE.MeshStandardMaterial({
+          color: 0xffc233,
+          emissive: 0x7a4200,
+          emissiveIntensity: 0.38,
+          roughness: 0.26,
+          metalness: 0.35
+        });
+        const searMat = new THREE.MeshStandardMaterial({ color: 0xc96b14, roughness: 0.5, metalness: 0.1 });
+
+        const bodyGeo = new THREE.SphereGeometry(0.55, 18, 14);
+        bodyGeo.scale(1.25, 0.68, 0.72);
+        const body = new THREE.Mesh(bodyGeo, goldMat);
+        body.position.y = 0.32;
+        body.castShadow = true;
+        group.add(body);
+
+        const bottomGeo = new THREE.CylinderGeometry(0.42, 0.48, 0.12, 14);
+        bottomGeo.scale(1.3, 1, 0.75);
+        const bottom = new THREE.Mesh(bottomGeo, searMat);
+        bottom.position.y = 0.08;
+        group.add(bottom);
+
+        for (let i = -3; i <= 3; i++) {
+          const t = i / 3;
+          const crimp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), goldMat);
+          crimp.scale.set(0.85, 1.3, 0.45);
+          crimp.position.set(t * 0.52, 0.64 - t * t * 0.18, 0);
+          crimp.rotation.z = -t * 0.45;
+          group.add(crimp);
+        }
+
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.66, 0.032, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffe484, transparent: true, opacity: 0.75 })
+        );
+        halo.rotation.x = Math.PI / 2;
+        halo.position.y = 0.38;
+        group.add(halo);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildBurntDumpling(scale = 1) {
+        const group = new THREE.Group();
+        const charMat = new THREE.MeshStandardMaterial({
+          color: 0x2a1b19,
+          emissive: 0x6b1208,
+          emissiveIntensity: 0.55,
+          roughness: 0.85,
+          metalness: 0.05
+        });
+        const lavaMat = new THREE.MeshBasicMaterial({ color: 0xff3b1f });
+
+        const bodyGeo = new THREE.DodecahedronGeometry(0.5, 1);
+        bodyGeo.scale(1.05, 0.8, 1.05);
+        const body = new THREE.Mesh(bodyGeo, charMat);
+        body.position.y = 0.35;
+        body.castShadow = true;
+        group.add(body);
+
+        const spikeGeo = new THREE.ConeGeometry(0.12, 0.38, 6);
+        for (let i = 0; i < 4; i++) {
+          const angle = (i / 4) * Math.PI * 2 + 0.4;
+          const spike = new THREE.Mesh(spikeGeo, lavaMat);
+          spike.position.set(Math.cos(angle) * 0.34, 0.56, Math.sin(angle) * 0.34);
+          spike.rotation.z = -Math.cos(angle) * 0.5;
+          spike.rotation.x = Math.sin(angle) * 0.5;
+          group.add(spike);
+        }
+
+        const eyeGeo = new THREE.BoxGeometry(0.16, 0.06, 0.06);
+        const lEye = new THREE.Mesh(eyeGeo, lavaMat);
+        lEye.position.set(-0.16, 0.38, 0.47);
+        lEye.rotation.z = -0.35;
+        const rEye = new THREE.Mesh(eyeGeo, lavaMat);
+        rEye.position.set(0.16, 0.38, 0.47);
+        rEye.rotation.z = 0.35;
+        group.add(lEye, rEye);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildMagnetPowerup(scale = 1) {
+        const group = new THREE.Group();
+        const bowlMat = new THREE.MeshStandardMaterial({ color: 0xf0f9ff, roughness: 0.2, metalness: 0.1 });
+        const soyMat = new THREE.MeshStandardMaterial({ color: 0x1e0e08, roughness: 0.1, metalness: 0.3 });
+        const glowMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85 });
+
+        const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.34, 0.28, 20), bowlMat);
+        dish.position.y = 0.22;
+        dish.castShadow = true;
+        group.add(dish);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.04, 8, 24), glowMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.36;
+        group.add(rim);
+
+        const soy = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.05, 18), soyMat);
+        soy.position.y = 0.34;
+        group.add(soy);
+
+        const aura = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.035, 8, 28), glowMat);
+        aura.rotation.x = Math.PI / 3;
+        aura.position.y = 0.36;
+        group.add(aura);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildSlowMoPowerup(scale = 1) {
+        const group = new THREE.Group();
+        const cupMat = new THREE.MeshStandardMaterial({
+          color: 0xbae6fd,
+          emissive: 0x0369a1,
+          emissiveIntensity: 0.35,
+          roughness: 0.22,
+          metalness: 0.25
+        });
+        const iceMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.64, 18), cupMat);
+        cup.position.y = 0.36;
+        cup.castShadow = true;
+        group.add(cup);
+
+        const ice = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), iceMat);
+        ice.position.set(0, 0.72, 0);
+        ice.rotation.set(0.4, 0.6, 0.3);
+        group.add(ice);
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.035, 8, 24), iceMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.42;
+        group.add(ring);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      function buildPaperLantern() {
+        const group = new THREE.Group();
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x26140c, roughness: 0.6 });
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: 0xe63928,
+          emissive: 0xff5a1f,
+          emissiveIntensity: 0.72,
+          roughness: 0.45
+        });
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 6), capMat);
+        cord.position.y = 1.4;
+        group.add(cord);
+
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 12), bodyMat);
+        body.scale.set(0.92, 1.18, 0.92);
+        group.add(body);
+
+        const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.14, 12), capMat);
+        topCap.position.y = 0.72;
+        const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 0.14, 12), capMat);
+        botCap.position.y = -0.72;
+        group.add(topCap, botCap);
+
+        const tassel = new THREE.Mesh(
+          new THREE.ConeGeometry(0.09, 0.5, 8),
+          new THREE.MeshBasicMaterial({ color: 0xf5b942 })
+        );
+        tassel.position.y = -1.04;
+        group.add(tassel);
+
+        return group;
+      }
+
+      // --- 3D Counter Serving Plate Builder (Decorative & Fillable) ---
+      function buildCounterServingPlate(styleIdx, porcelainTex) {
+        const group = new THREE.Group();
+        const styles = [
+          { rim: 0x1d4ed8, base: 0xf8fafc, usePorcelain: true },
+          { rim: 0xf5b942, base: 0x8c1d18, usePorcelain: false },
+          { rim: 0x6ee7b7, base: 0x2b7a62, usePorcelain: false },
+          { rim: 0x9a5b2c, base: 0xd8a661, usePorcelain: false },
+          { rim: 0xfde047, base: 0x7c2d12, usePorcelain: false },
+          { rim: 0x38bdf8, base: 0xf1f5f9, usePorcelain: true }
+        ];
+        const st = styles[styleIdx % styles.length];
+
+        const baseMat = st.usePorcelain
+          ? new THREE.MeshStandardMaterial({ map: porcelainTex, roughness: 0.22, metalness: 0.08 })
+          : new THREE.MeshStandardMaterial({ color: st.base, roughness: 0.32, metalness: 0.12 });
+
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 0.72, 0.16, 24), baseMat);
+        plate.position.y = 0.08;
+        plate.receiveShadow = true;
+        plate.castShadow = true;
+        group.add(plate);
+
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.96, 0.045, 8, 24),
+          new THREE.MeshStandardMaterial({ color: st.rim, roughness: 0.3, metalness: 0.25 })
+        );
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.16;
+        group.add(rim);
+
+        const foodGroup = new THREE.Group();
+        foodGroup.position.y = 0.16;
+        group.add(foodGroup);
+
+        function fillWithFeast() {
+          while (foodGroup.children.length > 0) foodGroup.remove(foodGroup.children[0]);
+          const offsets = [
+            [0, 0, 0], [0.36, 0, 0.18], [-0.36, 0, 0.18], [0, 0, -0.34]
+          ];
+          offsets.forEach((o, i) => {
+            let d;
+            if (i === 0) d = buildGoldenGyoza(0.45);
+            else if (i === 1) d = buildShrimpDumpling(0.45);
+            else if (i === 2) d = buildBaozi(0.42);
+            else d = buildNormalDumpling(0.45);
+            d.position.set(o[0], o[1], o[2]);
+            d.rotation.y = i * 1.4;
+            foodGroup.add(d);
+          });
+        }
+
+        function clearFeast() {
+          while (foodGroup.children.length > 0) foodGroup.remove(foodGroup.children[0]);
+        }
+
+        return { group, fillWithFeast, clearFeast };
+      }
+
+      // --- 6-Model Dynamic Player Plate / Steamer Builder ---
+      function buildPlayerDish(initialSkin, porcelainTex) {
+        const group = new THREE.Group();
+        const modelGroup = new THREE.Group();
+        group.add(modelGroup);
+
+        const magnetAura = new THREE.Mesh(
+          new THREE.RingGeometry(1.38, 1.58, 32),
+          new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+        );
+        magnetAura.rotation.x = -Math.PI / 2;
+        magnetAura.position.y = 0.04;
+        magnetAura.visible = false;
+        group.add(magnetAura);
+
+        const feverAura = new THREE.Mesh(
+          new THREE.RingGeometry(1.28, 1.5, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+        );
+        feverAura.rotation.x = -Math.PI / 2;
+        feverAura.position.y = 0.05;
+        feverAura.visible = false;
+        group.add(feverAura);
+
+        const shieldDome = new THREE.Mesh(
+          new THREE.TorusGeometry(1.42, 0.06, 10, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85 })
+        );
+        shieldDome.rotation.x = Math.PI / 2;
+        shieldDome.position.y = 0.55;
+        shieldDome.visible = false;
+        group.add(shieldDome);
+
+        const pileGroup = new THREE.Group();
+        pileGroup.position.y = 0.22;
+        group.add(pileGroup);
+
+        function applySkin(skinKey) {
+          while (modelGroup.children.length > 0) {
+            modelGroup.remove(modelGroup.children[0]);
+          }
+          const cfg = SKIN_CONFIGS[skinKey] || SKIN_CONFIGS.bamboo;
+
+          if (cfg.shape === 'steamer') {
+            const tex = createSteamerTexture(cfg);
+            const wall = new THREE.Mesh(
+              new THREE.CylinderGeometry(1.22, 1.16, 0.72, 28, 1, true),
+              new THREE.MeshStandardMaterial({ map: tex, roughness: 0.68, side: THREE.DoubleSide })
+            );
+            wall.position.y = 0.36;
+            wall.castShadow = true;
+            wall.receiveShadow = true;
+            modelGroup.add(wall);
+
+            const rimMat = new THREE.MeshStandardMaterial({ color: cfg.rim, roughness: 0.42, metalness: skinKey === 'imperial' ? 0.45 : 0.1 });
+            const topRim = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.075, 10, 32), rimMat);
+            topRim.rotation.x = Math.PI / 2;
+            topRim.position.y = 0.72;
+            topRim.castShadow = true;
+            modelGroup.add(topRim);
+
+            const botRim = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.06, 8, 32), rimMat);
+            botRim.rotation.x = Math.PI / 2;
+            botRim.position.y = 0.06;
+            modelGroup.add(botRim);
+
+            const floor = new THREE.Mesh(
+              new THREE.CylinderGeometry(1.12, 1.12, 0.08, 24),
+              new THREE.MeshStandardMaterial({ color: cfg.floor, roughness: 0.85 })
+            );
+            floor.position.y = 0.14;
+            modelGroup.add(floor);
+
+            const liner = new THREE.Mesh(
+              new THREE.CylinderGeometry(1.04, 1.04, 0.02, 24),
+              new THREE.MeshStandardMaterial({ color: cfg.liner, roughness: 0.9 })
+            );
+            liner.position.y = 0.19;
+            modelGroup.add(liner);
+            pileGroup.position.y = 0.22;
+          } else if (cfg.shape === 'porcelain' || cfg.shape === 'plate') {
+            // Wide flared ceramic dinner plate
+            const dishMat = cfg.shape === 'porcelain'
+              ? new THREE.MeshStandardMaterial({ map: porcelainTex, roughness: 0.2, metalness: 0.1 })
+              : new THREE.MeshStandardMaterial({ color: cfg.body, roughness: 0.25, metalness: 0.12 });
+
+            const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 0.88, 0.26, 32), dishMat);
+            plate.position.y = 0.16;
+            plate.castShadow = true;
+            plate.receiveShadow = true;
+            modelGroup.add(plate);
+
+            const rim = new THREE.Mesh(
+              new THREE.TorusGeometry(1.35, 0.06, 10, 32),
+              new THREE.MeshStandardMaterial({ color: cfg.rim, roughness: 0.28, metalness: 0.25 })
+            );
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.29;
+            modelGroup.add(rim);
+
+            if (cfg.inner) {
+              const center = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.95, 0.95, 0.03, 24),
+                new THREE.MeshStandardMaterial({ color: cfg.inner, roughness: 0.3 })
+              );
+              center.position.y = 0.29;
+              modelGroup.add(center);
+            }
+            pileGroup.position.y = 0.3;
+          } else if (cfg.shape === 'boat') {
+            // Curved Wooden Sushi / Gyoza Boat Platter
+            const hullGeo = new THREE.CylinderGeometry(1.24, 0.92, 0.42, 24);
+            hullGeo.scale(1.28, 1, 0.82);
+            const hull = new THREE.Mesh(
+              hullGeo,
+              new THREE.MeshStandardMaterial({ color: cfg.body, roughness: 0.62 })
+            );
+            hull.position.y = 0.22;
+            hull.castShadow = true;
+            hull.receiveShadow = true;
+            modelGroup.add(hull);
+
+            const deckGeo = new THREE.CylinderGeometry(1.12, 1.12, 0.05, 24);
+            deckGeo.scale(1.25, 1, 0.78);
+            const deck = new THREE.Mesh(
+              deckGeo,
+              new THREE.MeshStandardMaterial({ color: cfg.inner, roughness: 0.75 })
+            );
+            deck.position.y = 0.43;
+            modelGroup.add(deck);
+
+            // Raised prow & stern accents
+            const tipMat = new THREE.MeshStandardMaterial({ color: cfg.rim, roughness: 0.5 });
+            [-1.45, 1.45].forEach((xPos) => {
+              const tip = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 8), tipMat);
+              tip.position.set(xPos, 0.48, 0);
+              tip.rotation.z = xPos > 0 ? -0.7 : 0.7;
+              modelGroup.add(tip);
+            });
+            pileGroup.position.y = 0.45;
+          } else if (cfg.shape === 'royal') {
+            // Ornate Octagonal Royal Golden Platter
+            const platter = new THREE.Mesh(
+              new THREE.CylinderGeometry(1.38, 1.12, 0.26, 8),
+              new THREE.MeshStandardMaterial({ color: cfg.body, metalness: 0.6, roughness: 0.24 })
+            );
+            platter.position.y = 0.16;
+            platter.castShadow = true;
+            platter.receiveShadow = true;
+            modelGroup.add(platter);
+
+            const velvet = new THREE.Mesh(
+              new THREE.CylinderGeometry(1.06, 1.06, 0.04, 8),
+              new THREE.MeshStandardMaterial({ color: cfg.inner, roughness: 0.78 })
+            );
+            velvet.position.y = 0.29;
+            modelGroup.add(velvet);
+
+            const goldRim = new THREE.Mesh(
+              new THREE.TorusGeometry(1.32, 0.075, 10, 8),
+              new THREE.MeshStandardMaterial({ color: cfg.rim, emissive: 0x78350f, emissiveIntensity: 0.3, metalness: 0.75, roughness: 0.2 })
+            );
+            goldRim.rotation.x = Math.PI / 2;
+            goldRim.position.y = 0.31;
+            modelGroup.add(goldRim);
+            pileGroup.position.y = 0.32;
+          }
+        }
+
+        applySkin(initialSkin);
+
+        return { group, magnetAura, feverAura, shieldDome, pileGroup, applySkin };
+      }
+
+      // --- Main Game Application ---
+      window.onload = function () {
+        const container = document.getElementById('game-container');
+        const canvas = document.getElementById('game-canvas');
+        const floatingLayer = document.getElementById('floating-layer');
+
+        const vignetteFever = document.getElementById('vignette-fever');
+        const vignetteSlowMo = document.getElementById('vignette-slowmo');
+        const vignetteBoss = document.getElementById('vignette-boss');
+
+        // UI Elements
+        const hud = document.getElementById('hud');
+        const bottomControls = document.getElementById('bottom-controls');
+        const hudScore = document.getElementById('hud-score');
+        const hudCombo = document.getElementById('hud-combo');
+        const hudCoins = document.getElementById('hud-coins');
+        const hudPlates = document.getElementById('hud-plates');
+        const hudLevel = document.getElementById('hud-level');
+        const hudLives = document.getElementById('hud-lives');
+        const shieldBadge = document.getElementById('shield-badge');
+        const hudBasketCount = document.getElementById('hud-basket-count');
+        const hudBasketBar = document.getElementById('hud-basket-bar');
+        const chefOrderLabel = document.getElementById('chef-order-label');
+        const chefOrderProgress = document.getElementById('chef-order-progress');
+
+        const bossBanner = document.getElementById('boss-banner');
+        const bossTimerEl = document.getElementById('boss-timer');
+        const bossBar = document.getElementById('boss-bar');
+
+        const feverBadge = document.getElementById('fever-badge');
+        const feverTimerEl = document.getElementById('fever-timer');
+        const magnetBadge = document.getElementById('magnet-badge');
+        const magnetTimerEl = document.getElementById('magnet-timer');
+        const slowmoBadge = document.getElementById('slowmo-badge');
+        const slowmoTimerEl = document.getElementById('slowmo-timer');
+        const dashStatusEl = document.getElementById('dash-status');
+        const toastBanner = document.getElementById('toast-banner');
+
+        const overlayMenu = document.getElementById('overlay-menu');
+        const overlayShop = document.getElementById('overlay-shop');
+        const overlayPause = document.getElementById('overlay-pause');
+        const overlayGameOver = document.getElementById('overlay-gameover');
+
+        const menuBestScore = document.getElementById('menu-best-score');
+        const menuCoinsEl = document.getElementById('menu-coins');
+        const menuBadgesEl = document.getElementById('menu-badges');
+        const shopCoinsEl = document.getElementById('shop-coins');
+        const shopItemsEl = document.getElementById('shop-items');
+
+        const goScore = document.getElementById('go-score');
+        const goBest = document.getElementById('go-best');
+        const goCaught = document.getElementById('go-caught');
+        const goPlates = document.getElementById('go-plates');
+        const goMaxCombo = document.getElementById('go-max-combo');
+        const goSubtitle = document.getElementById('gameover-subtitle');
+
+        const btnStart = document.getElementById('btn-start');
+        const btnOpenShop = document.getElementById('btn-open-shop');
+        const btnShopGameOver = document.getElementById('btn-shop-gameover');
+        const btnCloseShop = document.getElementById('btn-close-shop');
+        const btnPause = document.getElementById('btn-pause');
+        const btnResume = document.getElementById('btn-resume');
+        const btnRestartPause = document.getElementById('btn-restart-pause');
+        const btnMenuPause = document.getElementById('btn-menu-pause');
+        const btnPlayAgain = document.getElementById('btn-play-again');
+        const btnMenuGameOver = document.getElementById('btn-menu-gameover');
+        const btnMute = document.getElementById('btn-mute');
+        const btnMusic = document.getElementById('btn-music');
+        const btnCamera = document.getElementById('btn-camera');
+        const cameraLabel = document.getElementById('camera-label');
+        const btnDash = document.getElementById('btn-dash');
+
+        const skinButtons = Array.from(document.querySelectorAll('#skin-selector button'));
+        const diffButtons = Array.from(document.querySelectorAll('#difficulty-selector button'));
+
+        // --- Persistent Player Progression ---
+        const profile = {
+          coins: parseInt(loadStored('dumpling_usta_3d_coins', '0'), 10) || 0,
+          upgrades: loadJSON('dumpling_usta_3d_upgrades', { basket: 0, dash: 0, power: 0 }),
+          badges: loadJSON('dumpling_usta_3d_badges', {})
+        };
+        if (typeof profile.upgrades.basket !== 'number') profile.upgrades = { basket: 0, dash: 0, power: 0 };
+
+        function saveProfile() {
+          saveStored('dumpling_usta_3d_coins', profile.coins);
+          saveStored('dumpling_usta_3d_upgrades', JSON.stringify(profile.upgrades));
+          saveStored('dumpling_usta_3d_badges', JSON.stringify(profile.badges));
+          menuCoinsEl.textContent = profile.coins;
+          shopCoinsEl.textContent = profile.coins;
+          hudCoins.textContent = `🪙 ${profile.coins}`;
+          menuBadgesEl.textContent = `${Object.keys(profile.badges).length}/5`;
+        }
+
+        function unlockBadge(id, title) {
+          if (profile.badges[id]) return;
+          profile.badges[id] = true;
+          profile.coins += 25;
+          saveProfile();
+          showToast(`🎖️ Rozet Kazanıldı: ${title} (+25 🪙)`);
+        }
+
+        // --- Three.js Setup ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x21140d);
+        scene.fog = new THREE.FogExp2(0x21140d, 0.018);
+
+        const camera = new THREE.PerspectiveCamera(48, container.clientWidth / container.clientHeight, 0.1, 100);
+        const CAMERA_PRESETS = [
+          { name: 'Klasik', pos: new THREE.Vector3(0, 10.8, 11.6), look: new THREE.Vector3(0, 0.6, 0.4), track: false },
+          { name: 'Yakın 3D', pos: new THREE.Vector3(0, 7.2, 9.5), look: new THREE.Vector3(0, 1.1, 0), track: false },
+          { name: 'Takip 3D', pos: new THREE.Vector3(0, 8.2, 9.8), look: new THREE.Vector3(0, 0.8, 0), track: true }
+        ];
+        let cameraMode = 0;
+        camera.position.copy(CAMERA_PRESETS[0].pos);
+        camera.lookAt(CAMERA_PRESETS[0].look);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight, false);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x3b2012, 0.76);
+        scene.add(hemiLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffdfad, 1.15);
+        mainLight.position.set(6, 15, 8);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 1024;
+        mainLight.shadow.mapSize.height = 1024;
+        mainLight.shadow.camera.near = 2;
+        mainLight.shadow.camera.far = 35;
+        mainLight.shadow.camera.left = -10;
+        mainLight.shadow.camera.right = 10;
+        mainLight.shadow.camera.top = 10;
+        mainLight.shadow.camera.bottom = -10;
+        mainLight.shadow.bias = -0.001;
+        scene.add(mainLight);
+
+        const warmRimLight = new THREE.PointLight(0xff7b29, 0.9, 24);
+        warmRimLight.position.set(-7, 5, -5);
+        scene.add(warmRimLight);
+
+        const feverLight = new THREE.PointLight(0xffb703, 0, 22);
+        feverLight.position.set(0, 6.5, 0);
+        scene.add(feverLight);
+
+        // --- Kitchen Counter / Play Arena ---
+        const ARENA_HALF_X = 5.4;
+        const ARENA_HALF_Z = 3.6;
+        const woodTex = createWoodTexture();
+        const porcelainTex = createPorcelainTexture();
+
+        const table = new THREE.Mesh(
+          new THREE.BoxGeometry(25, 0.8, 18),
+          new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.04 })
+        );
+        table.position.y = -0.4;
+        table.receiveShadow = true;
+        scene.add(table);
+
+        const backRail = new THREE.Mesh(
+          new THREE.BoxGeometry(23, 1.4, 0.9),
+          new THREE.MeshStandardMaterial({ color: 0x331c0f, roughness: 0.82 })
+        );
+        backRail.position.set(0, 0.7, -6.2);
+        backRail.receiveShadow = true;
+        scene.add(backRail);
+
+        const matBorder = new THREE.Mesh(
+          new THREE.BoxGeometry(ARENA_HALF_X * 2 + 0.9, 0.08, ARENA_HALF_Z * 2 + 0.9),
+          new THREE.MeshStandardMaterial({ color: 0x3a2011, roughness: 0.85 })
+        );
+        matBorder.position.y = 0.02;
+        matBorder.receiveShadow = true;
+        scene.add(matBorder);
+
+        const playMat = new THREE.Mesh(
+          new THREE.BoxGeometry(ARENA_HALF_X * 2 + 0.5, 0.1, ARENA_HALF_Z * 2 + 0.5),
+          new THREE.MeshStandardMaterial({ color: 0x8d5b34, roughness: 0.88 })
+        );
+        playMat.position.y = 0.03;
+        playMat.receiveShadow = true;
+        scene.add(playMat);
+
+        // --- 6 3D Counter Serving Plates (Visibly Filled on Each Completed Service!) ---
+        const counterPlates = [];
+        const COUNTER_PLATE_COORDS = [
+          { x: -7.2, z: 2.3 },
+          { x: -7.2, z: 0.0 },
+          { x: -7.2, z: -2.3 },
+          { x: 7.2, z: 2.3 },
+          { x: 7.2, z: 0.0 },
+          { x: 7.2, z: -2.3 }
+        ];
+        COUNTER_PLATE_COORDS.forEach((coord, idx) => {
+          const p = buildCounterServingPlate(idx, porcelainTex);
+          p.group.position.set(coord.x, 0.02, coord.z);
+          scene.add(p.group);
+          counterPlates.push(p);
+        });
+
+        // Swaying 3D Paper Lanterns & Kitchen Props
+        const lanterns = [];
+        function addKitchenProps() {
+          const stickMat = new THREE.MeshStandardMaterial({ color: 0x2c160c, roughness: 0.45 });
+          for (let i = 0; i < 2; i++) {
+            const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.075, 4.2, 8), stickMat);
+            stick.rotation.z = Math.PI / 2;
+            stick.rotation.y = 0.1 + i * 0.05;
+            stick.position.set(2.4, 0.16, -4.95 + i * 0.28);
+            stick.castShadow = true;
+            scene.add(stick);
+          }
+
+          const bottleBody = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.3, 0.5, 1.25, 16),
+            new THREE.MeshStandardMaterial({ color: 0x1b0d08, roughness: 0.2, metalness: 0.15 })
+          );
+          bottleBody.position.set(-2.5, 0.62, -5.0);
+          bottleBody.castShadow = true;
+          scene.add(bottleBody);
+
+          const bottleCap = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.22, 0.24, 0.34, 14),
+            new THREE.MeshStandardMaterial({ color: 0xd93829, roughness: 0.35 })
+          );
+          bottleCap.position.set(-2.5, 1.4, -5.0);
+          scene.add(bottleCap);
+
+          const cup = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.42, 0.32, 0.68, 18),
+            new THREE.MeshStandardMaterial({ color: 0xd9cdb8, roughness: 0.35 })
+          );
+          cup.position.set(-0.8, 0.34, -5.0);
+          cup.castShadow = true;
+          scene.add(cup);
+
+          const tea = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.35, 0.35, 0.04, 16),
+            new THREE.MeshStandardMaterial({ color: 0x6f8c3a, roughness: 0.2 })
+          );
+          tea.position.set(-0.8, 0.65, -5.0);
+          scene.add(tea);
+
+          // Decorative stacked bamboo steamers on back counter
+          const stackTex = createSteamerTexture(SKIN_CONFIGS.bamboo);
+          const stackMat = new THREE.MeshStandardMaterial({ map: stackTex, roughness: 0.72 });
+          for (let s = 0; s < 3; s++) {
+            const tier = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.55, 20), stackMat);
+            tier.position.set(-4.8, 1.65 + s * 0.56, -6.15);
+            scene.add(tier);
+          }
+          // Giant sizzling Wok on back right
+          const wok = new THREE.Mesh(
+            new THREE.SphereGeometry(1.3, 20, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5),
+            new THREE.MeshStandardMaterial({ color: 0x202022, metalness: 0.65, roughness: 0.35, side: THREE.DoubleSide })
+          );
+          wok.position.set(4.6, 2.3, -6.1);
+          scene.add(wok);
+
+          // Glowing Paper Lanterns
+          const lanternCoords = [
+            { x: -6.8, y: 6.2, z: -4.2, phase: 0 },
+            { x: 6.8, y: 6.2, z: -4.2, phase: 1.8 }
+          ];
+          lanternCoords.forEach((lc) => {
+            const l = buildPaperLantern();
+            l.position.set(lc.x, lc.y, lc.z);
+            scene.add(l);
+            lanterns.push({ mesh: l, phase: lc.phase });
+          });
+        }
+        addKitchenProps();
+
+        // --- King Dumpling Boss Mesh ---
+        const kingDumpling = buildKingDumpling();
+        kingDumpling.position.set(0, 7.5, -2.5);
+        kingDumpling.visible = false;
+        scene.add(kingDumpling);
+
+        // --- Player Dish / Steamer ---
+        let currentSkin = loadStored('dumpling_usta_3d_skin', 'bamboo');
+        if (!SKIN_CONFIGS[currentSkin]) currentSkin = 'bamboo';
+        let currentDifficulty = loadStored('dumpling_usta_3d_diff', 'normal');
+        if (!DIFFICULTY_CONFIGS[currentDifficulty]) currentDifficulty = 'normal';
+
+        const basketObj = buildPlayerDish(currentSkin, porcelainTex);
+        const basket = basketObj.group;
+        basket.position.set(0, 0.08, 0.8);
+        scene.add(basket);
+
+        const showcaseDumpling = buildShrimpDumpling(1.15);
+        showcaseDumpling.position.set(0, 2.25, 0.8);
+        scene.add(showcaseDumpling);
+
+        function getBasketScaleMultiplier() {
+          return 1 + profile.upgrades.basket * 0.09;
+        }
+        function getDashCooldownBase() {
+          return Math.max(0.8, 2.0 - profile.upgrades.dash * 0.28);
+        }
+        function getPowerDurationBonus() {
+          return profile.upgrades.power * 1.4;
+        }
+
+        // --- Chef Bonus Orders ---
+        const CHEF_ORDERS = [
+          { type: 'golden', target: 2, bonus: 150, label: '✨ Bonus: 2 Altın Gyoza' },
+          { type: 'shrimp', target: 3, bonus: 160, label: '🦐 Bonus: 3 Karides Mantı' },
+          { type: 'baozi', target: 3, bonus: 140, label: '🥯 Bonus: 3 Susamlı Baozi' },
+          { type: 'normal', target: 6, bonus: 120, label: '🥟 Bonus: 6 Buhar Mantısı' }
+        ];
+
+        // --- Game State ---
+        const SERVICE_GOAL = 10;
+        const BOSS_DURATION = 10.0;
+        const state = {
+          mode: 'menu',
+          score: 0,
+          bestScore: parseInt(loadStored('dumpling_usta_3d_best', '0'), 10) || 0,
+          combo: 1,
+          maxCombo: 1,
+          lives: 3,
+          hasShield: false,
+          level: 1,
+          caughtTotal: 0,
+          platesServed: 0,
+          goldenCaught: 0,
+          basketFill: 0,
+          magnetTime: 0,
+          slowMoTime: 0,
+          feverTime: 0,
+          bossTime: 0,
+          bossShootTimer: 0,
+          dashCooldown: 0,
+          dashActiveTime: 0,
+          dashDir: new THREE.Vector2(0, 0),
+          spawnTimer: 0,
+          elapsed: 0,
+          screenShake: 0,
+          basketBounce: 0,
+          orderIndex: 0,
+          orderProgress: 0
+        };
+
+        menuBestScore.textContent = state.bestScore;
+        saveProfile();
+
+        // --- Shop UI Logic ---
+        function renderShop() {
+          shopCoinsEl.textContent = profile.coins;
+          shopItemsEl.innerHTML = '';
+          UPGRADE_DEFS.forEach((u) => {
+            const lvl = profile.upgrades[u.key] || 0;
+            const maxed = lvl >= u.max;
+            const cost = u.baseCost + lvl * 35;
+            const canBuy = !maxed && profile.coins >= cost;
+
+            const row = document.createElement('div');
+            row.className = 'rounded-2xl bg-amber-950/70 border border-amber-200/15 p-3 flex items-center justify-between gap-3';
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="text-2xl">${u.icon}</div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-amber-100 flex items-center gap-1.5">
+                    <span>${u.name}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300">Sv.${lvl}/${u.max}</span>
+                  </div>
+                  <div class="text-[11px] text-amber-200/70 leading-snug">${u.desc}</div>
+                </div>
+              </div>
+              <button type="button" data-upg="${u.key}" ${!canBuy ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-xl text-xs font-black transition ${
+                maxed
+                  ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-400/20 cursor-default'
+                  : canBuy
+                  ? 'bg-amber-500 hover:bg-amber-400 text-amber-950 active:scale-95'
+                  : 'bg-amber-950/80 text-amber-200/40 border border-amber-200/10 cursor-not-allowed'
+              }">
+                ${maxed ? 'MAKS' : `🪙 ${cost}`}
+              </button>
+            `;
+            shopItemsEl.appendChild(row);
+          });
+
+          shopItemsEl.querySelectorAll('button[data-upg]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.upg;
+              const def = UPGRADE_DEFS.find((d) => d.key === key);
+              const lvl = profile.upgrades[key] || 0;
+              const cost = def.baseCost + lvl * 35;
+              if (lvl < def.max && profile.coins >= cost) {
+                SoundFX.init();
+                profile.coins -= cost;
+                profile.upgrades[key] = lvl + 1;
+                saveProfile();
+                SoundFX.buyUpgrade();
+                basket.scale.setScalar(getBasketScaleMultiplier());
+                renderShop();
+              }
+            });
+          });
+        }
+
+        function openShop() {
+          SoundFX.init();
+          renderShop();
+          overlayShop.classList.remove('hidden');
+        }
+        function closeShop() {
+          overlayShop.classList.add('hidden');
+        }
+
+        btnOpenShop.addEventListener('click', openShop);
+        btnShopGameOver.addEventListener('click', openShop);
+        btnCloseShop.addEventListener('click', closeShop);
+
+        function syncOptionButtons() {
+          skinButtons.forEach((b) => b.classList.toggle('active', b.dataset.skin === currentSkin));
+          diffButtons.forEach((b) => b.classList.toggle('active', b.dataset.diff === currentDifficulty));
+        }
+        syncOptionButtons();
+
+        skinButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SoundFX.init();
+            currentSkin = btn.dataset.skin;
+            saveStored('dumpling_usta_3d_skin', currentSkin);
+            basketObj.applySkin(currentSkin);
+            syncOptionButtons();
+            SoundFX.catchNormal(2);
+          });
+        });
+
+        diffButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SoundFX.init();
+            currentDifficulty = btn.dataset.diff;
+            saveStored('dumpling_usta_3d_diff', currentDifficulty);
+            syncOptionButtons();
+            SoundFX.catchNormal(1);
+          });
+        });
+
+        const basketPos = new THREE.Vector2(0, 0.8);
+        const basketTarget = new THREE.Vector2(0, 0.8);
+        let pointerControlActive = false;
+
+        const fallingItems = [];
+        const particles = [];
+        const shockwaves = [];
+
+        const keys = { up: false, down: false, left: false, right: false };
+
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+        const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.08);
+        const rayIntersect = new THREE.Vector3();
+
+        function updatePointerTarget(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          if (raycaster.ray.intersectPlane(groundPlane, rayIntersect)) {
+            basketTarget.x = THREE.MathUtils.clamp(rayIntersect.x, -ARENA_HALF_X + 0.8, ARENA_HALF_X - 0.8);
+            basketTarget.y = THREE.MathUtils.clamp(rayIntersect.z, -ARENA_HALF_Z + 0.8, ARENA_HALF_Z - 0.8);
+            pointerControlActive = true;
+          }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          SoundFX.init();
+          if (state.mode !== 'playing') return;
+          updatePointerTarget(e.clientX, e.clientY);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+          if (state.mode !== 'playing') return;
+          if (e.pointerType === 'mouse' || e.buttons > 0) {
+            updatePointerTarget(e.clientX, e.clientY);
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+            e.preventDefault();
+          }
+          if (e.code === 'KeyP' || e.code === 'Escape') {
+            if (!overlayShop.classList.contains('hidden')) { closeShop(); return; }
+            if (state.mode === 'playing') pauseGame();
+            else if (state.mode === 'paused') resumeGame();
+            return;
+          }
+          if (state.mode !== 'playing') return;
+          SoundFX.init();
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.up = true; pointerControlActive = false; }
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') { keys.down = true; pointerControlActive = false; }
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; pointerControlActive = false; }
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; pointerControlActive = false; }
+          if (e.code === 'Space') triggerDash();
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+        });
+
+        function triggerDash() {
+          if (state.mode !== 'playing' || state.dashCooldown > 0) return;
+          SoundFX.init();
+          let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+          let dz = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+          if (dx === 0 && dz === 0 && pointerControlActive) {
+            dx = basketTarget.x - basketPos.x;
+            dz = basketTarget.y - basketPos.y;
+          }
+          const len = Math.hypot(dx, dz);
+          if (len > 0.05) state.dashDir.set(dx / len, dz / len);
+          else state.dashDir.set(0, -1);
+
+          state.dashActiveTime = 0.16 + profile.upgrades.dash * 0.015;
+          state.dashCooldown = getDashCooldownBase();
+          SoundFX.dash();
+          spawnBurst(basket.position.x, 0.4, basket.position.z, 0xffe4b5, 8);
+        }
+
+        // --- Particle, Shockwave & Floating Text Helpers ---
+        const particleGeo = new THREE.SphereGeometry(0.11, 6, 6);
+
+        function spawnShockwave(x, z, colorHex) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: colorHex,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.8
+          });
+          const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.28, 28), mat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(x, 0.14, z);
+          scene.add(ring);
+          shockwaves.push({ mesh: ring, life: 0.35, maxLife: 0.35 });
+        }
+
+        function spawnBurst(x, y, z, colorHex, count = 10) {
+          for (let i = 0; i < count; i++) {
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 });
+            const p = new THREE.Mesh(particleGeo, mat);
+            p.position.set(x, y, z);
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.6 + Math.random() * 3.2;
+            scene.add(p);
+            particles.push({
+              mesh: p,
+              vx: Math.cos(angle) * speed,
+              vy: 2.2 + Math.random() * 3.0,
+              vz: Math.sin(angle) * speed,
+              life: 0.45 + Math.random() * 0.35,
+              maxLife: 0.8,
+              gravity: 7.5
+            });
+          }
+        }
+
+        function spawnSteamWisp(x, y, z, colorHex = 0xffffff) {
+          const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.35 });
+          const p = new THREE.Mesh(particleGeo, mat);
+          p.position.set(x + (Math.random() - 0.5) * 0.8, y, z + (Math.random() - 0.5) * 0.8);
+          p.scale.setScalar(0.8 + Math.random() * 0.9);
+          scene.add(p);
+          particles.push({
+            mesh: p,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: 1.2 + Math.random() * 0.9,
+            vz: (Math.random() - 0.5) * 0.4,
+            life: 0.7 + Math.random() * 0.4,
+            maxLife: 1.1,
+            gravity: -0.3
+          });
+        }
+
+        function showFloatingText(worldPos, text, colorClass) {
+          const projected = worldPos.clone().project(camera);
+          const x = (projected.x * 0.5 + 0.5) * container.clientWidth;
+          const y = (-projected.y * 0.5 + 0.5) * container.clientHeight;
+          const el = document.createElement('div');
+          el.className = `floating-score text-lg sm:text-xl ${colorClass}`;
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.textContent = text;
+          floatingLayer.appendChild(el);
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 900);
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+          toastBanner.textContent = msg;
+          toastBanner.classList.remove('hidden');
+          if (toastTimeout) clearTimeout(toastTimeout);
+          toastTimeout = setTimeout(() => {
+            toastBanner.classList.add('hidden');
+          }, 2300);
+        }
+
+        // --- Basket Pile Management ---
+        const PILE_SLOTS = [
+          [0, 0, 0], [0.48, 0, 0.2], [-0.48, 0, 0.22],
+          [0.24, 0, -0.45], [-0.28, 0, -0.42], [0.54, 0, -0.22],
+          [-0.54, 0, -0.18], [0.12, 0.34, 0.14], [-0.22, 0.34, -0.1],
+          [0.0, 0.54, 0.0]
+        ];
+
+        function clearBasketPile() {
+          while (basketObj.pileGroup.children.length > 0) {
+            basketObj.pileGroup.remove(basketObj.pileGroup.children[0]);
+          }
+        }
+
+        function addMiniDumplingToPile(type) {
+          const idx = basketObj.pileGroup.children.length;
+          if (idx >= PILE_SLOTS.length) return;
+          const slot = PILE_SLOTS[idx];
+          let mini;
+          if (type === 'golden') mini = buildGoldenGyoza(0.46);
+          else if (type === 'shrimp') mini = buildShrimpDumpling(0.46);
+          else if (type === 'baozi') mini = buildBaozi(0.44);
+          else if (type === 'heal') mini = buildHealDumpling(0.46);
+          else mini = buildNormalDumpling(0.48);
+          mini.position.set(slot[0], slot[1], slot[2]);
+          mini.rotation.y = Math.random() * Math.PI * 2;
+          basketObj.pileGroup.add(mini);
+        }
+
+        // --- Spawning Falling Items ---
+        function spawnSpecificItem(type, customX, customZ, customY, speedBoost = 1) {
+          const diff = DIFFICULTY_CONFIGS[currentDifficulty] || DIFFICULTY_CONFIGS.normal;
+          let mesh;
+          let ringColor;
+          let fallSpeed = (3.4 + state.level * 0.32) * diff.speedMul * speedBoost;
+
+          if (type === 'normal') {
+            mesh = buildNormalDumpling(0.95);
+            ringColor = 0xfef08a;
+          } else if (type === 'shrimp') {
+            mesh = buildShrimpDumpling(0.96);
+            ringColor = 0xf472b6;
+            fallSpeed *= 1.08;
+          } else if (type === 'baozi') {
+            mesh = buildBaozi(0.94);
+            ringColor = 0xffffff;
+            fallSpeed *= 0.95;
+          } else if (type === 'golden') {
+            mesh = buildGoldenGyoza(0.95);
+            ringColor = 0xf59e0b;
+            fallSpeed *= 1.2;
+          } else if (type === 'heal') {
+            mesh = buildHealDumpling(0.95);
+            ringColor = 0x34d399;
+            fallSpeed *= 1.05;
+          } else if (type === 'shield') {
+            mesh = buildShieldPowerup(0.95);
+            ringColor = 0xfde047;
+            fallSpeed *= 0.96;
+          } else if (type === 'burnt') {
+            mesh = buildBurntDumpling(0.92);
+            ringColor = 0xef4444;
+            fallSpeed *= 1.08;
+          } else if (type === 'magnet') {
+            mesh = buildMagnetPowerup(0.95);
+            ringColor = 0x22d3ee;
+            fallSpeed *= 0.94;
+          } else {
+            mesh = buildSlowMoPowerup(0.95);
+            ringColor = 0x38bdf8;
+            fallSpeed *= 0.96;
+          }
+
+          const x = customX !== undefined ? customX : (Math.random() * 2 - 1) * (ARENA_HALF_X - 0.9);
+          const z = customZ !== undefined ? customZ : (Math.random() * 2 - 1) * (ARENA_HALF_Z - 0.9);
+          const startY = customY !== undefined ? customY : 10.6 + Math.random() * 1.4;
+
+          mesh.position.set(x, startY, z);
+          scene.add(mesh);
+
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.42, 0.56, 24),
+            new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(x, 0.1, z);
+          scene.add(ring);
+
+          fallingItems.push({
+            type,
+            mesh,
+            ring,
+            x,
+            z,
+            y: startY,
+            speed: fallSpeed,
+            rotSpeed: (Math.random() - 0.5) * 3.0
+          });
+        }
+
+        function spawnItem() {
+          const diff = DIFFICULTY_CONFIGS[currentDifficulty] || DIFFICULTY_CONFIGS.normal;
+          const roll = Math.random();
+          const burntChance = Math.min(0.15 + state.level * 0.022, diff.burntCap);
+          const goldenChance = 0.13;
+          const shrimpChance = 0.14;
+          const baoziChance = 0.11;
+          const healChance = state.lives < 3 ? 0.065 : 0.02;
+          const shieldChance = !state.hasShield ? 0.045 : 0.01;
+          const magnetChance = state.magnetTime > 0 ? 0.015 : 0.045;
+          const slowChance = state.slowMoTime > 0 ? 0.015 : 0.04;
+
+          let acc = burntChance;
+          let type = 'normal';
+          if (roll < acc) type = 'burnt';
+          else if (roll < (acc += goldenChance)) type = 'golden';
+          else if (roll < (acc += shrimpChance)) type = 'shrimp';
+          else if (roll < (acc += baoziChance)) type = 'baozi';
+          else if (roll < (acc += healChance)) type = 'heal';
+          else if (roll < (acc += shieldChance)) type = 'shield';
+          else if (roll < (acc += magnetChance)) type = 'magnet';
+          else if (roll < (acc += slowChance)) type = 'slowmo';
+
+          spawnSpecificItem(type);
+        }
+
+        function startBossWave() {
+          state.bossTime = BOSS_DURATION;
+          state.bossShootTimer = 0.4;
+          kingDumpling.visible = true;
+          bossBanner.classList.remove('hidden');
+          SoundFX.bossStart();
+          showToast('👑 KRAL MANTI GELDİ! Altın Yağmurunu Yakala!');
+        }
+
+        function removeFallingItem(index) {
+          const item = fallingItems[index];
+          scene.remove(item.mesh);
+          scene.remove(item.ring);
+          fallingItems.splice(index, 1);
+        }
+
+        function clearAllFallingItems() {
+          while (fallingItems.length > 0) removeFallingItem(0);
+        }
+
+        // --- HUD Sync ---
+        function updateHUD() {
+          hudScore.textContent = state.score;
+          hudCombo.textContent = `x${state.combo}`;
+          hudCoins.textContent = `🪙 ${profile.coins}`;
+          hudPlates.textContent = `🍽️ ${state.platesServed}`;
+          hudLevel.textContent = state.level;
+          hudLives.innerHTML = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+          shieldBadge.classList.toggle('hidden', !state.hasShield);
+          hudBasketCount.textContent = `${state.basketFill} / ${SERVICE_GOAL}`;
+          hudBasketBar.style.width = `${Math.min(100, (state.basketFill / SERVICE_GOAL) * 100)}%`;
+
+          const order = CHEF_ORDERS[state.orderIndex % CHEF_ORDERS.length];
+          chefOrderLabel.textContent = order.label;
+          chefOrderProgress.textContent = `${state.orderProgress}/${order.target}`;
+
+          if (state.bossTime > 0) {
+            bossBanner.classList.remove('hidden');
+            bossTimerEl.textContent = `${state.bossTime.toFixed(1)}s`;
+            bossBar.style.width = `${Math.max(0, (state.bossTime / BOSS_DURATION) * 100)}%`;
+            vignetteBoss.style.opacity = '1';
+          } else {
+            bossBanner.classList.add('hidden');
+            vignetteBoss.style.opacity = '0';
+          }
+
+          if (state.feverTime > 0) {
+            feverBadge.classList.remove('hidden');
+            feverTimerEl.textContent = `${state.feverTime.toFixed(1)}s`;
+            vignetteFever.style.opacity = '1';
+          } else {
+            feverBadge.classList.add('hidden');
+            vignetteFever.style.opacity = '0';
+          }
+
+          if (state.magnetTime > 0) {
+            magnetBadge.classList.remove('hidden');
+            magnetTimerEl.textContent = `${state.magnetTime.toFixed(1)}s`;
+          } else {
+            magnetBadge.classList.add('hidden');
+          }
+
+          if (state.slowMoTime > 0) {
+            slowmoBadge.classList.remove('hidden');
+            slowmoTimerEl.textContent = `${state.slowMoTime.toFixed(1)}s`;
+            vignetteSlowMo.style.opacity = '1';
+          } else {
+            slowmoBadge.classList.add('hidden');
+            vignetteSlowMo.style.opacity = '0';
+          }
+
+          if (state.dashCooldown > 0) {
+            dashStatusEl.textContent = `${state.dashCooldown.toFixed(1)}s`;
+            btnDash.classList.add('opacity-60');
+          } else {
+            dashStatusEl.textContent = 'Hazır (Boşluk)';
+            btnDash.classList.remove('opacity-60');
+          }
+        }
+
+        // --- Game Lifecycle ---
+        function startGame() {
+          SoundFX.init();
+          clearAllFallingItems();
+          clearBasketPile();
+          counterPlates.forEach((cp) => cp.clearFeast());
+
+          state.mode = 'playing';
+          state.score = 0;
+          state.combo = 1;
+          state.maxCombo = 1;
+          state.lives = 3;
+          state.hasShield = false;
+          state.level = 1;
+          state.caughtTotal = 0;
+          state.platesServed = 0;
+          state.goldenCaught = 0;
+          state.basketFill = 0;
+          state.magnetTime = 0;
+          state.slowMoTime = 0;
+          state.feverTime = 0;
+          state.bossTime = 0;
+          state.dashCooldown = 0;
+          state.dashActiveTime = 0;
+          state.spawnTimer = 0.45;
+          state.screenShake = 0;
+          state.basketBounce = 0;
+          state.orderIndex = 0;
+          state.orderProgress = 0;
+
+          basketPos.set(0, 0.8);
+          basketTarget.set(0, 0.8);
+          basket.position.set(0, 0.08, 0.8);
+          basket.scale.setScalar(getBasketScaleMultiplier());
+          basketObj.magnetAura.visible = false;
+          basketObj.feverAura.visible = false;
+          basketObj.shieldDome.visible = false;
+          showcaseDumpling.visible = false;
+          kingDumpling.visible = false;
+
+          overlayMenu.classList.add('hidden');
+          overlayShop.classList.add('hidden');
+          overlayPause.classList.add('hidden');
+          overlayGameOver.classList.add('hidden');
+          hud.classList.remove('hidden');
+          bottomControls.classList.remove('hidden');
+
+          updateHUD();
+        }
+
+        function returnToMenu() {
+          clearAllFallingItems();
+          clearBasketPile();
+          state.mode = 'menu';
+          state.feverTime = 0;
+          state.slowMoTime = 0;
+          state.magnetTime = 0;
+          state.bossTime = 0;
+          keys.up = keys.down = keys.left = keys.right = false;
+          basketPos.set(0, 0.8);
+          basket.position.set(0, 0.08, 0.8);
+          basket.rotation.set(0, 0, 0);
+          basket.scale.setScalar(getBasketScaleMultiplier());
+          basketObj.magnetAura.visible = false;
+          basketObj.feverAura.visible = false;
+          basketObj.shieldDome.visible = false;
+          kingDumpling.visible = false;
+          showcaseDumpling.visible = true;
+          vignetteFever.style.opacity = '0';
+          vignetteSlowMo.style.opacity = '0';
+          vignetteBoss.style.opacity = '0';
+
+          hud.classList.add('hidden');
+          bossBanner.classList.add('hidden');
+          bottomControls.classList.add('hidden');
+          overlayPause.classList.add('hidden');
+          overlayGameOver.classList.add('hidden');
+          overlayMenu.classList.remove('hidden');
+          menuBestScore.textContent = state.bestScore;
+          saveProfile();
+        }
+
+        function pauseGame() {
+          if (state.mode !== 'playing') return;
+          state.mode = 'paused';
+          keys.up = keys.down = keys.left = keys.right = false;
+          overlayPause.classList.remove('hidden');
+        }
+
+        function resumeGame() {
+          if (state.mode !== 'paused') return;
+          state.mode = 'playing';
+          overlayPause.classList.add('hidden');
+        }
+
+        function triggerGameOver() {
+          state.mode = 'gameover';
+          keys.up = keys.down = keys.left = keys.right = false;
+          kingDumpling.visible = false;
+          bossBanner.classList.add('hidden');
+          vignetteFever.style.opacity = '0';
+          vignetteSlowMo.style.opacity = '0';
+          vignetteBoss.style.opacity = '0';
+          SoundFX.gameOver();
+
+          if (state.score > state.bestScore) {
+            state.bestScore = state.score;
+            saveStored('dumpling_usta_3d_best', state.bestScore);
+            goSubtitle.textContent = '🎉 Yeni rekor kırdın, gerçek bir Ziyafet Ustasısın!';
+          } else if (state.platesServed >= 3) {
+            goSubtitle.textContent = `🍽️ Tam ${state.platesServed} dolu tabak servis ettin!`;
+          } else {
+            goSubtitle.textContent = '🥟 Kazandığın altınlarla dükkandan tabağını büyüt!';
+          }
+
+          goScore.textContent = state.score;
+          goBest.textContent = state.bestScore;
+          goCaught.textContent = state.caughtTotal;
+          goPlates.textContent = state.platesServed;
+          goMaxCombo.textContent = `x${state.maxCombo}`;
+          menuBestScore.textContent = state.bestScore;
+          saveProfile();
+
+          overlayGameOver.classList.remove('hidden');
+        }
+
+        // --- Button Event Listeners ---
+        btnStart.addEventListener('click', startGame);
+        btnPlayAgain.addEventListener('click', startGame);
+        btnRestartPause.addEventListener('click', startGame);
+        btnMenuPause.addEventListener('click', returnToMenu);
+        btnMenuGameOver.addEventListener('click', returnToMenu);
+        btnPause.addEventListener('click', () => {
+          if (state.mode === 'playing') pauseGame();
+          else if (state.mode === 'paused') resumeGame();
+        });
+        btnResume.addEventListener('click', resumeGame);
+
+        btnMute.addEventListener('click', () => {
+          SoundFX.init();
+          SoundFX.muted = !SoundFX.muted;
+          btnMute.textContent = SoundFX.muted ? '🔇' : '🔊';
+        });
+
+        btnMusic.addEventListener('click', () => {
+          SoundFX.init();
+          SoundFX.musicEnabled = !SoundFX.musicEnabled;
+          btnMusic.classList.toggle('opacity-45', !SoundFX.musicEnabled);
+        });
+
+        btnCamera.addEventListener('click', () => {
+          cameraMode = (cameraMode + 1) % CAMERA_PRESETS.length;
+          cameraLabel.textContent = CAMERA_PRESETS[cameraMode].name;
+        });
+
+        btnDash.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerDash();
+        });
+
+        // --- Resize Handling ---
+        function onResize() {
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          camera.aspect = w / Math.max(1, h);
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+        window.addEventListener('resize', onResize);
+
+        // --- Main Animation Loop ---
+        let lastTime = performance.now();
+        let steamAccum = 0;
+        let wokSteamAccum = 0;
+        const desiredCamPos = new THREE.Vector3();
+        const desiredCamLook = new THREE.Vector3();
+
+        function animate(now) {
+          requestAnimationFrame(animate);
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+          state.elapsed += dt;
+
+          lanterns.forEach((l) => {
+            l.mesh.rotation.z = Math.sin(state.elapsed * 1.4 + l.phase) * 0.08;
+            l.mesh.rotation.x = Math.cos(state.elapsed * 1.1 + l.phase) * 0.05;
+          });
+
+          wokSteamAccum += dt;
+          if (wokSteamAccum > 0.35 && state.mode !== 'paused') {
+            wokSteamAccum = 0;
+            spawnSteamWisp(4.6, 2.3, -6.1, 0xfff5e4);
+          }
+
+          const preset = CAMERA_PRESETS[cameraMode];
+          desiredCamPos.copy(preset.pos);
+          desiredCamLook.copy(preset.look);
+          if (preset.track && state.mode === 'playing') {
+            desiredCamPos.x += basketPos.x * 0.42;
+            desiredCamPos.z += basketPos.y * 0.25;
+            desiredCamLook.x += basketPos.x * 0.35;
+            desiredCamLook.z += basketPos.y * 0.2;
+          }
+          camera.position.lerp(desiredCamPos, 1 - Math.exp(-6 * dt));
+          if (state.screenShake > 0) {
+            state.screenShake = Math.max(0, state.screenShake - dt * 3.5);
+            camera.position.x += (Math.random() - 0.5) * state.screenShake * 0.45;
+            camera.position.y += (Math.random() - 0.5) * state.screenShake * 0.35;
+          }
+          camera.lookAt(desiredCamLook);
+
+          feverLight.intensity = state.feverTime > 0 ? 1.5 + Math.sin(state.elapsed * 10) * 0.4 : 0;
+
+          if (state.mode === 'menu') {
+            showcaseDumpling.visible = true;
+            showcaseDumpling.rotation.y += dt * 1.1;
+            showcaseDumpling.position.y = 2.2 + Math.sin(state.elapsed * 2.5) * 0.22;
+            basket.rotation.y = Math.sin(state.elapsed * 0.8) * 0.3;
+            basket.scale.setScalar(getBasketScaleMultiplier());
+            steamAccum += dt;
+            if (steamAccum > 0.24) {
+              steamAccum = 0;
+              spawnSteamWisp(0, 0.85, 0.8);
+            }
+          }
+
+          if (state.mode === 'playing') {
+            SoundFX.tickMusic(dt, state.feverTime > 0 || state.bossTime > 0);
+            const diff = DIFFICULTY_CONFIGS[currentDifficulty] || DIFFICULTY_CONFIGS.normal;
+            const bScale = getBasketScaleMultiplier();
+
+            if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - dt);
+            if (state.slowMoTime > 0) state.slowMoTime = Math.max(0, state.slowMoTime - dt);
+
+            if (state.feverTime > 0) {
+              state.feverTime = Math.max(0, state.feverTime - dt);
+              basketObj.feverAura.visible = true;
+              basketObj.feverAura.rotation.z -= dt * 3.2;
+            } else {
+              basketObj.feverAura.visible = false;
+            }
+
+            if (state.magnetTime > 0) {
+              state.magnetTime = Math.max(0, state.magnetTime - dt);
+              basketObj.magnetAura.visible = true;
+              basketObj.magnetAura.rotation.z += dt * 2.8;
+              const pulse = 1 + Math.sin(state.elapsed * 8) * 0.06;
+              basketObj.magnetAura.scale.set(pulse, pulse, 1);
+            } else {
+              basketObj.magnetAura.visible = false;
+            }
+
+            basketObj.shieldDome.visible = state.hasShield;
+            if (state.hasShield) {
+              basketObj.shieldDome.rotation.z += dt * 2.5;
+              basketObj.shieldDome.position.y = 0.52 + Math.sin(state.elapsed * 6) * 0.06;
+            }
+
+            // Boss Wave Logic
+            if (state.bossTime > 0) {
+              state.bossTime = Math.max(0, state.bossTime - dt);
+              kingDumpling.visible = true;
+              kingDumpling.position.x = Math.sin(state.elapsed * 2.2) * 3.8;
+              kingDumpling.position.y = 6.8 + Math.cos(state.elapsed * 3.5) * 0.45;
+              kingDumpling.rotation.y += dt * 1.8;
+
+              state.bossShootTimer -= dt;
+              if (state.bossShootTimer <= 0) {
+                state.bossShootTimer = 0.55;
+                const dropRoll = Math.random();
+                const dropType = dropRoll < 0.26 ? 'burnt' : dropRoll < 0.72 ? 'golden' : 'shrimp';
+                const tx = THREE.MathUtils.clamp(kingDumpling.position.x + (Math.random() - 0.5) * 4.2, -ARENA_HALF_X + 0.9, ARENA_HALF_X - 0.9);
+                const tz = (Math.random() * 2 - 1) * (ARENA_HALF_Z - 0.9);
+                spawnSpecificItem(dropType, tx, tz, kingDumpling.position.y, 1.05);
+                spawnBurst(kingDumpling.position.x, kingDumpling.position.y, kingDumpling.position.z, 0xffd700, 6);
+              }
+
+              if (state.bossTime <= 0) {
+                kingDumpling.visible = false;
+                state.score += 300;
+                profile.coins += 30;
+                saveProfile();
+                SoundFX.serviceComplete();
+                showToast('👑 KRAL MANTI GEÇİLDİ! +300 Puan & +30 🪙');
+                unlockBadge('king', 'Kral Mantı Fatihi');
+              }
+            }
+
+            // Basket movement
+            const prevX = basketPos.x;
+            const prevZ = basketPos.y;
+            const moveSpeed = 11.4;
+
+            if (state.dashActiveTime > 0) {
+              state.dashActiveTime = Math.max(0, state.dashActiveTime - dt);
+              basketPos.x += state.dashDir.x * 24.5 * dt;
+              basketPos.y += state.dashDir.y * 24.5 * dt;
+              basketTarget.copy(basketPos);
+            } else if (pointerControlActive) {
+              const follow = 1 - Math.exp(-15 * dt);
+              basketPos.x += (basketTarget.x - basketPos.x) * follow;
+              basketPos.y += (basketTarget.y - basketPos.y) * follow;
+            } else {
+              let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+              let iz = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+              const ilen = Math.hypot(ix, iz);
+              if (ilen > 0) {
+                basketPos.x += (ix / ilen) * moveSpeed * dt;
+                basketPos.y += (iz / ilen) * moveSpeed * dt;
+              }
+            }
+
+            basketPos.x = THREE.MathUtils.clamp(basketPos.x, -ARENA_HALF_X + 0.8, ARENA_HALF_X - 0.8);
+            basketPos.y = THREE.MathUtils.clamp(basketPos.y, -ARENA_HALF_Z + 0.8, ARENA_HALF_Z - 0.8);
+
+            const vx = (basketPos.x - prevX) / Math.max(dt, 0.001);
+            const vz = (basketPos.y - prevZ) / Math.max(dt, 0.001);
+
+            basket.position.x = basketPos.x;
+            basket.position.z = basketPos.y;
+            basket.rotation.y = THREE.MathUtils.lerp(basket.rotation.y, 0, 8 * dt);
+            basket.rotation.z = THREE.MathUtils.lerp(basket.rotation.z, THREE.MathUtils.clamp(-vx * 0.02, -0.22, 0.22), 12 * dt);
+            basket.rotation.x = THREE.MathUtils.lerp(basket.rotation.x, THREE.MathUtils.clamp(vz * 0.02, -0.22, 0.22), 12 * dt);
+
+            if (state.basketBounce > 0) {
+              state.basketBounce = Math.max(0, state.basketBounce - dt * 5.5);
+              const s = Math.sin(state.basketBounce * Math.PI) * 0.14;
+              basket.scale.set(bScale * (1 + s), bScale * (1 - s * 0.8), bScale * (1 + s));
+            } else {
+              basket.scale.setScalar(bScale);
+            }
+
+            steamAccum += dt;
+            if (steamAccum > 0.2) {
+              steamAccum = 0;
+              spawnSteamWisp(basketPos.x, 0.85, basketPos.y, state.feverTime > 0 ? 0xfde68a : 0xffffff);
+            }
+
+            const worldTimeScale = state.slowMoTime > 0 ? 0.5 : 1.0;
+
+            if (state.bossTime <= 0) {
+              state.spawnTimer -= dt * worldTimeScale;
+              if (state.spawnTimer <= 0) {
+                spawnItem();
+                const baseInterval = Math.max(0.4, (1.25 - state.level * 0.08) * diff.spawnMul);
+                state.spawnTimer = baseInterval * (0.82 + Math.random() * 0.36);
+              }
+            }
+
+            const catchRadius = 1.38 * bScale;
+
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+              const item = fallingItems[i];
+
+              if (state.magnetTime > 0 && item.type !== 'burnt' && item.y < 7.5) {
+                const dx = basketPos.x - item.x;
+                const dz = basketPos.y - item.z;
+                const dist = Math.hypot(dx, dz);
+                if (dist > 0.05 && dist < 5.6) {
+                  const pull = 9.2 * dt;
+                  item.x += (dx / dist) * pull;
+                  item.z += (dz / dist) * pull;
+                }
+              }
+
+              item.y -= item.speed * dt * worldTimeScale;
+              item.mesh.position.set(item.x, item.y, item.z);
+              item.mesh.rotation.y += item.rotSpeed * dt;
+
+              item.ring.position.set(item.x, 0.1, item.z);
+              const heightRatio = THREE.MathUtils.clamp(item.y / 11, 0, 1);
+              const ringScale = 0.72 + heightRatio * 0.9;
+              item.ring.scale.set(ringScale, ringScale, 1);
+              item.ring.material.opacity = 0.25 + (1 - heightRatio) * 0.65;
+
+              const horizDist = Math.hypot(item.x - basketPos.x, item.z - basketPos.y);
+              if (item.y <= 1.1 && item.y >= 0.15 && horizDist <= catchRadius) {
+                const catchWorldPos = new THREE.Vector3(basketPos.x, 1.4, basketPos.y);
+
+                if (item.type === 'burnt') {
+                  if (state.hasShield) {
+                    state.hasShield = false;
+                    SoundFX.shieldBlock();
+                    spawnBurst(item.x, 0.9, item.z, 0xfef08a, 14);
+                    spawnShockwave(basketPos.x, basketPos.y, 0xfef08a);
+                    showFloatingText(catchWorldPos, '🛡️ Kalkan Korudu!', 'text-yellow-300');
+                    removeFallingItem(i);
+                    updateHUD();
+                    continue;
+                  }
+                  state.lives -= 1;
+                  state.combo = 1;
+                  state.feverTime = 0;
+                  state.screenShake = 1.0;
+                  SoundFX.hitBurnt();
+                  spawnBurst(item.x, 0.9, item.z, 0xff3b1f, 16);
+                  spawnShockwave(basketPos.x, basketPos.y, 0xef4444);
+                  showFloatingText(catchWorldPos, '🔥 YANDI! -1 Can', 'text-red-400');
+                  removeFallingItem(i);
+                  updateHUD();
+                  if (state.lives <= 0) {
+                    triggerGameOver();
+                    break;
+                  }
+                  continue;
+                }
+
+                state.basketBounce = 1.0;
+                const feverMul = state.feverTime > 0 ? 2 : 1;
+                const durBonus = getPowerDurationBonus();
+
+                if (item.type === 'magnet') {
+                  state.magnetTime = 6.0 + durBonus;
+                  SoundFX.catchMagnet();
+                  spawnBurst(item.x, 0.9, item.z, 0x22d3ee, 14);
+                  spawnShockwave(basketPos.x, basketPos.y, 0x22d3ee);
+                  showFloatingText(catchWorldPos, '🧲 Mıknatıs Aktif!', 'text-cyan-300');
+                } else if (item.type === 'slowmo') {
+                  state.slowMoTime = 5.0 + durBonus;
+                  SoundFX.catchSlowMo();
+                  spawnBurst(item.x, 0.9, item.z, 0x38bdf8, 14);
+                  spawnShockwave(basketPos.x, basketPos.y, 0x38bdf8);
+                  showFloatingText(catchWorldPos, '❄️ Zaman Yavaşladı!', 'text-sky-300');
+                } else if (item.type === 'shield') {
+                  state.hasShield = true;
+                  SoundFX.catchShield();
+                  spawnBurst(item.x, 0.9, item.z, 0xfde047, 14);
+                  spawnShockwave(basketPos.x, basketPos.y, 0xfde047);
+                  showFloatingText(catchWorldPos, '🛡️ Bambu Kalkanı!', 'text-yellow-300');
+                } else if (item.type === 'heal') {
+                  SoundFX.catchHeal();
+                  spawnBurst(item.x, 0.9, item.z, 0x34d399, 14);
+                  spawnShockwave(basketPos.x, basketPos.y, 0x34d399);
+                  addMiniDumplingToPile('heal');
+                  if (state.lives < 3) {
+                    state.lives += 1;
+                    showFloatingText(catchWorldPos, '💚 +1 Can!', 'text-emerald-300');
+                  } else {
+                    const bonus = 60 * feverMul;
+                    state.score += bonus;
+                    profile.coins += 5;
+                    saveProfile();
+                    showFloatingText(catchWorldPos, `💚 Şifa +${bonus}`, 'text-emerald-300');
+                  }
+                } else {
+                  let basePts = 10;
+                  let fillGain = 1;
+                  let coinGain = 1;
+                  if (item.type === 'golden') { basePts = 30; coinGain = 4; }
+                  else if (item.type === 'shrimp') { basePts = 20; coinGain = 2; }
+                  else if (item.type === 'baozi') { basePts = 15; fillGain = 2; coinGain = 2; }
+
+                  const earned = basePts * state.combo * feverMul;
+                  state.score += earned;
+                  state.caughtTotal += 1;
+                  state.basketFill += fillGain;
+                  state.combo = Math.min(8, state.combo + 1);
+                  state.maxCombo = Math.max(state.maxCombo, state.combo);
+
+                  profile.coins += coinGain;
+                  if (item.type === 'golden') {
+                    state.goldenCaught += 1;
+                    if (state.goldenCaught >= 5) unlockBadge('golden5', 'Altın Avcısı');
+                  }
+                  saveProfile();
+
+                  addMiniDumplingToPile(item.type);
+
+                  if (state.combo === 6 && state.feverTime <= 0) {
+                    state.feverTime = 6.5 + durBonus;
+                    SoundFX.feverStart();
+                    showToast('🔥 ALEV MODU AKTİF! 2x Puan!');
+                    unlockBadge('fever', 'Alev Şefi');
+                  }
+
+                  const currentOrder = CHEF_ORDERS[state.orderIndex % CHEF_ORDERS.length];
+                  if (item.type === currentOrder.type) {
+                    state.orderProgress += 1;
+                    if (state.orderProgress >= currentOrder.target) {
+                      const orderBonus = currentOrder.bonus * feverMul;
+                      state.score += orderBonus;
+                      profile.coins += 15;
+                      saveProfile();
+                      state.orderProgress = 0;
+                      state.orderIndex += 1;
+                      SoundFX.serviceComplete();
+                      showToast(`👨‍🍳 Şef Bonusu! +${orderBonus} Puan & +15 🪙`);
+                    }
+                  }
+
+                  if (item.type === 'golden') {
+                    SoundFX.catchGolden();
+                    spawnBurst(item.x, 0.9, item.z, 0xffd54f, 16);
+                    spawnShockwave(basketPos.x, basketPos.y, 0xfbbf24);
+                    showFloatingText(catchWorldPos, `✨ +${earned}`, 'text-amber-300');
+                  } else if (item.type === 'shrimp') {
+                    SoundFX.catchShrimp();
+                    spawnBurst(item.x, 0.9, item.z, 0xf472b6, 14);
+                    spawnShockwave(basketPos.x, basketPos.y, 0xf472b6);
+                    showFloatingText(catchWorldPos, `🦐 +${earned}`, 'text-pink-300');
+                  } else if (item.type === 'baozi') {
+                    SoundFX.catchNormal(state.combo + 2);
+                    spawnBurst(item.x, 0.9, item.z, 0xffffff, 12);
+                    spawnShockwave(basketPos.x, basketPos.y, 0xfef3c7);
+                    showFloatingText(catchWorldPos, `🥯 +${earned} (x2 Dolum)`, 'text-amber-100');
+                  } else {
+                    SoundFX.catchNormal(state.combo);
+                    spawnBurst(item.x, 0.9, item.z, 0xfff3db, 10);
+                    spawnShockwave(basketPos.x, basketPos.y, 0xfef3c7);
+                    showFloatingText(catchWorldPos, `+${earned}`, 'text-white');
+                  }
+
+                  // Complete Plate Service -> Fill one of the 6 3D Counter Plates!
+                  if (state.basketFill >= SERVICE_GOAL) {
+                    const bonus = 100 * state.level * feverMul;
+                    state.score += bonus;
+                    profile.coins += 12;
+                    saveProfile();
+
+                    const plateIdx = state.platesServed % counterPlates.length;
+                    const targetPlate = counterPlates[plateIdx];
+                    targetPlate.fillWithFeast();
+                    spawnBurst(targetPlate.group.position.x, 0.6, targetPlate.group.position.z, 0xfbbf24, 18);
+
+                    state.platesServed += 1;
+                    if (state.platesServed >= 6) unlockBadge('feast6', 'Ziyafet Ustası');
+
+                    state.basketFill = 0;
+                    state.level += 1;
+                    clearBasketPile();
+                    SoundFX.serviceComplete();
+                    spawnBurst(basketPos.x, 1.0, basketPos.y, 0xfbbf24, 22);
+                    unlockBadge('service1', 'İlk Servis');
+                    if (state.level % 2 === 0 && state.bossTime <= 0) {
+                      startBossWave();
+                    } else {
+                      showToast(`🍽️ Tabak #${state.platesServed} Servis Edildi! +${bonus} Bonus`);
+                    }
+                  }
+                }
+
+                removeFallingItem(i);
+                updateHUD();
+                continue;
+              }
+
+              if (item.y <= 0.1) {
+                if (['normal', 'golden', 'shrimp', 'baozi'].includes(item.type)) {
+                  if (state.combo > 1) {
+                    state.combo = 1;
+                    SoundFX.miss();
+                    showFloatingText(new THREE.Vector3(item.x, 0.6, item.z), 'Kombo Bozuldu', 'text-amber-200/70');
+                  }
+                  spawnBurst(item.x, 0.2, item.z, 0xd6b892, 6);
+                } else if (item.type === 'burnt') {
+                  spawnBurst(item.x, 0.2, item.z, 0x555555, 5);
+                }
+                removeFallingItem(i);
+                updateHUD();
+              }
+            }
+
+            updateHUD();
+          }
+
+          if (state.mode !== 'paused') {
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+              const sw = shockwaves[i];
+              sw.life -= dt;
+              if (sw.life <= 0) {
+                scene.remove(sw.mesh);
+                sw.mesh.geometry.dispose();
+                sw.mesh.material.dispose();
+                shockwaves.splice(i, 1);
+                continue;
+              }
+              const progress = 1 - sw.life / sw.maxLife;
+              const scale = 1 + progress * 0.9;
+              sw.mesh.scale.set(scale, scale, 1);
+              sw.mesh.material.opacity = (1 - progress) * 0.75;
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.life -= dt;
+              if (p.life <= 0) {
+                scene.remove(p.mesh);
+                p.mesh.material.dispose();
+                particles.splice(i, 1);
+                continue;
+              }
+              p.vy -= p.gravity * dt;
+              p.mesh.position.x += p.vx * dt;
+              p.mesh.position.y += p.vy * dt;
+              p.mesh.position.z += p.vz * dt;
+              const alpha = Math.max(0, p.life / p.maxLife);
+              p.mesh.material.opacity = alpha * 0.85;
+              p.mesh.scale.setScalar(0.5 + alpha * 0.8);
+            }
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
